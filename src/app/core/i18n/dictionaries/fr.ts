@@ -70,6 +70,8 @@ export const FR_DICT: Record<string, string> = {
   'docs.nav.sdk-activation': 'Activation et sessions',
   'docs.nav.sdk-features': 'Fonctionnalités et usage',
   'docs.nav.sdk-offline': 'Hors ligne et période de grâce',
+  'docs.nav.sdk-auto-updates': 'Ajouter les mises à jour en un clic',
+  'docs.nav.sdk-move-license': 'Déplacer la licence vers un autre appareil',
   'docs.nav.sdk-updates': 'Mise à jour auto et journalisation',
   'docs.nav.sdk-dotnet': 'Intégration .NET',
   'docs.nav.sdk-winforms': 'WinForms',

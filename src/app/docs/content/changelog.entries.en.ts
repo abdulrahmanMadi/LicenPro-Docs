@@ -2,6 +2,45 @@ import type { ChangelogEntry } from './changelog.types';
 
 export const CHANGELOG_ENTRIES_EN: ChangelogEntry[] = [
     {
+      version: '2.8.0',
+      date: 'November 22, 2026',
+      type: 'minor',
+      highlights: [
+        'Customers move a Node-Locked license to a new PC from the app; the product owner approves on the license page',
+        'SDK 1.16.1: after an approved move the new PC receives its own license file',
+        'Account Settings → Security lists signed-in devices and can sign them out'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'Device move requests card on the license page (From, To, Requested, Reason) with Approve move and Decline (optional reason shown to the customer); the product owner is notified',
+            'SDK 1.16.0: CompleteTransferAsync returns AwaitingApproval = true while the move waits for approval; call it again with the same code after approval',
+            'SDK 1.16.1: NodeLockedTransferCompletionResult.NewLicenseData (the license file for the new PC) and TransferCompletionResult.LicenseKey',
+            'Signed-in devices: browser, IP address, last activity and This device; Sign out one device or all other devices (stops within a minute)',
+            'BillCraft Desktop sample: Move license to another device window (MoveLicenseForm.cs)'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'SDK 1.16.0: update checks and the licensed download send the app API key, so the server returns the exact reason a license gets no update',
+            'SDK 1.16.0: transfer and update refusals show the server sentence instead of the raw response',
+            'SDK 1.16.1: LicenseTransferManager.CancelTransferAsync works with the app API key',
+            'SDK 1.15.0: when the server refuses to restore a session (seat taken while offline, device blocked, license withdrawn) the SDK unloads the license and raises SessionDisconnected with Reason SessionRefused',
+            'Moves are limited to 3 per license per year with 30 days between moves; a transfer code works 24 hours and an approval request 7 days'
+          ]
+        },
+        {
+          category: 'fixed',
+          items: [
+            'A Floating PC that came back online after its seat was taken kept showing valid, retrying (SDK 1.15.0)',
+            'After a move, a license file downloaded earlier could name the old PC and was refused on the new one (SDK 1.16.1 hands over a fresh file)'
+          ]
+        }
+      ]
+    },
+    {
       version: '2.7.0',
       date: 'October 29, 2026',
       type: 'minor',

@@ -2,6 +2,45 @@ import type { ChangelogEntry } from './changelog.types';
 
 export const CHANGELOG_ENTRIES_FR: ChangelogEntry[] = [
     {
+      version: '2.8.0',
+      date: '22 novembre 2026',
+      type: 'minor',
+      highlights: [
+        'Les clients déplacent une licence Node-Locked vers un nouveau PC depuis l’application ; le propriétaire du produit approuve sur la page de la licence',
+        'SDK 1.16.1 : après un déplacement approuvé, le nouveau PC reçoit son propre fichier de licence',
+        'Paramètres du compte → Sécurité liste les appareils connectés et permet de les déconnecter'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'Carte Device move requests sur la page de la licence (De, Vers, Demandé, Raison) avec Approve move et Decline (raison facultative montrée au client) ; le propriétaire du produit est notifié',
+            'SDK 1.16.0 : CompleteTransferAsync renvoie AwaitingApproval = true tant que le déplacement attend l’approbation ; rappelez-la avec le même code après l’approbation',
+            'SDK 1.16.1 : NodeLockedTransferCompletionResult.NewLicenseData (le fichier de licence du nouveau PC) et TransferCompletionResult.LicenseKey',
+            'Signed-in devices : navigateur, adresse IP, dernière activité et This device ; déconnexion d’un appareil ou de tous les autres (effet en moins d’une minute)',
+            'Exemple BillCraft Desktop : fenêtre Move license to another device (MoveLicenseForm.cs)'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'SDK 1.16.0 : la vérification des mises à jour et le téléchargement sous licence envoient la clé API de l’application ; le serveur donne la raison exacte quand une licence n’a pas de mise à jour',
+            'SDK 1.16.0 : les refus de déplacement et de mise à jour affichent la phrase du serveur au lieu de la réponse brute',
+            'SDK 1.16.1 : LicenseTransferManager.CancelTransferAsync fonctionne avec la clé API de l’application',
+            'SDK 1.15.0 : quand le serveur refuse de rétablir une session (siège pris pendant la coupure, appareil bloqué, licence retirée), le SDK décharge la licence et déclenche SessionDisconnected avec la raison SessionRefused',
+            'Déplacements limités à 3 par licence et par an, avec 30 jours entre deux ; un code de transfert vaut 24 heures et une demande d’approbation 7 jours'
+          ]
+        },
+        {
+          category: 'fixed',
+          items: [
+            'Un PC Floating revenu en ligne après la prise de son siège restait affiché comme valide, en nouvelle tentative (SDK 1.15.0)',
+            'Après un déplacement, un fichier de licence téléchargé avant pouvait nommer l’ancien PC et était refusé sur le nouveau (SDK 1.16.1 fournit un nouveau fichier)'
+          ]
+        }
+      ]
+    },
+    {
       version: '2.7.0',
       date: '29 octobre 2026',
       type: 'minor',

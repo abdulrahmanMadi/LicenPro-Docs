@@ -5,12 +5,6 @@ import { HTML as FIRST_ORGANIZATION_EN } from './static-pages/en/first-organizat
 import { HTML as FIRST_PRODUCT_EN } from './static-pages/en/first-product';
 import { HTML as FIRST_LICENSE_EN } from './static-pages/en/first-license';
 import { HTML as RSA_KEYS_EN } from './static-pages/en/rsa-keys';
-import { HTML as PERPETUAL_EN } from './static-pages/en/perpetual-license';
-import { HTML as TRIAL_EN } from './static-pages/en/trial-license';
-import { HTML as SUBSCRIPTION_EN } from './static-pages/en/subscription-license';
-import { HTML as FLOATING_EN } from './static-pages/en/floating-license';
-import { HTML as CONCURRENT_EN } from './static-pages/en/concurrent-license';
-import { HTML as NODE_LOCKED_EN } from './static-pages/en/node-locked-license';
 import { HTML as CREDIT_BASED_EN } from './static-pages/en/credit-based-license';
 import { HTML as USAGE_BASED_EN } from './static-pages/en/usage-based-license';
 import { HTML as SESSIONS_EN } from './static-pages/en/sessions-activations';
@@ -21,6 +15,12 @@ import { HTML as SDK_WPF_EN } from './static-pages/en/sdk-wpf';
 import { HTML as SDK_VBNET_EN } from './static-pages/en/sdk-vbnet';
 import { HTML as SDK_PYTHON_EN } from './static-pages/en/sdk-python';
 import { HTML as SDK_JAVA_EN } from './static-pages/en/sdk-java';
+import { HTML as SDK_AUTO_UPDATES_EN } from './static-pages/en/sdk-auto-updates';
+import { HTML as SDK_AUTO_UPDATES_AR } from './static-pages/ar/sdk-auto-updates';
+import { HTML as SDK_AUTO_UPDATES_FR } from './static-pages/fr/sdk-auto-updates';
+import { HTML as SDK_MOVE_LICENSE_EN } from './static-pages/en/sdk-move-license';
+import { HTML as SDK_MOVE_LICENSE_AR } from './static-pages/ar/sdk-move-license';
+import { HTML as SDK_MOVE_LICENSE_FR } from './static-pages/fr/sdk-move-license';
 import { HTML as QUICK_START_BEFORE_EN } from './static-pages/en/quick-start-before';
 import { HTML as QUICK_START_AFTER_EN } from './static-pages/en/quick-start-after';
 import { HTML as API_OVERVIEW_BEFORE_EN } from './static-pages/en/api-overview-before';
@@ -32,12 +32,6 @@ import { HTML as FIRST_ORGANIZATION_AR } from './static-pages/ar/first-organizat
 import { HTML as FIRST_PRODUCT_AR } from './static-pages/ar/first-product';
 import { HTML as FIRST_LICENSE_AR } from './static-pages/ar/first-license';
 import { HTML as RSA_KEYS_AR } from './static-pages/ar/rsa-keys';
-import { HTML as PERPETUAL_AR } from './static-pages/ar/perpetual-license';
-import { HTML as TRIAL_AR } from './static-pages/ar/trial-license';
-import { HTML as SUBSCRIPTION_AR } from './static-pages/ar/subscription-license';
-import { HTML as FLOATING_AR } from './static-pages/ar/floating-license';
-import { HTML as CONCURRENT_AR } from './static-pages/ar/concurrent-license';
-import { HTML as NODE_LOCKED_AR } from './static-pages/ar/node-locked-license';
 import { HTML as CREDIT_BASED_AR } from './static-pages/ar/credit-based-license';
 import { HTML as USAGE_BASED_AR } from './static-pages/ar/usage-based-license';
 import { HTML as SESSIONS_AR } from './static-pages/ar/sessions-activations';
@@ -58,12 +52,6 @@ import { HTML as FIRST_ORGANIZATION_FR } from './static-pages/fr/first-organizat
 import { HTML as FIRST_PRODUCT_FR } from './static-pages/fr/first-product';
 import { HTML as FIRST_LICENSE_FR } from './static-pages/fr/first-license';
 import { HTML as RSA_KEYS_FR } from './static-pages/fr/rsa-keys';
-import { HTML as PERPETUAL_FR } from './static-pages/fr/perpetual-license';
-import { HTML as TRIAL_FR } from './static-pages/fr/trial-license';
-import { HTML as SUBSCRIPTION_FR } from './static-pages/fr/subscription-license';
-import { HTML as FLOATING_FR } from './static-pages/fr/floating-license';
-import { HTML as CONCURRENT_FR } from './static-pages/fr/concurrent-license';
-import { HTML as NODE_LOCKED_FR } from './static-pages/fr/node-locked-license';
 import { HTML as CREDIT_BASED_FR } from './static-pages/fr/credit-based-license';
 import { HTML as USAGE_BASED_FR } from './static-pages/fr/usage-based-license';
 import { HTML as SESSIONS_FR } from './static-pages/fr/sessions-activations';
@@ -82,6 +70,9 @@ import { HTML as API_OVERVIEW_AFTER_FR } from './static-pages/fr/api-overview-af
 
 
 import * as EX_EN from './static-pages/en/license-examples';
+import * as LP_EN from './static-pages/en/license-pages';
+import * as LP_AR from './static-pages/ar/license-pages';
+import * as LP_FR from './static-pages/fr/license-pages';
 import * as EX_AR from './static-pages/ar/license-examples';
 import * as EX_FR from './static-pages/fr/license-examples';
 
@@ -117,36 +108,12 @@ const STATIC_PAGES: Record<string, PageMap> = {
     fr: withExample(FIRST_LICENSE_FR, EX_FR.EX_FIRST_LICENSE),
   },
   'rsa-keys': { en: RSA_KEYS_EN, ar: RSA_KEYS_AR, fr: RSA_KEYS_FR },
-  'perpetual-license': {
-    en: withExample(PERPETUAL_EN, EX_EN.EX_PERPETUAL),
-    ar: withExample(PERPETUAL_AR, EX_AR.EX_PERPETUAL),
-    fr: withExample(PERPETUAL_FR, EX_FR.EX_PERPETUAL),
-  },
-  'trial-license': {
-    en: withExample(TRIAL_EN, EX_EN.EX_TRIAL),
-    ar: withExample(TRIAL_AR, EX_AR.EX_TRIAL),
-    fr: withExample(TRIAL_FR, EX_FR.EX_TRIAL),
-  },
-  'subscription-license': {
-    en: withExample(SUBSCRIPTION_EN, EX_EN.EX_SUBSCRIPTION),
-    ar: withExample(SUBSCRIPTION_AR, EX_AR.EX_SUBSCRIPTION),
-    fr: withExample(SUBSCRIPTION_FR, EX_FR.EX_SUBSCRIPTION),
-  },
-  'floating-license': {
-    en: withExample(FLOATING_EN, EX_EN.EX_FLOATING),
-    ar: withExample(FLOATING_AR, EX_AR.EX_FLOATING),
-    fr: withExample(FLOATING_FR, EX_FR.EX_FLOATING),
-  },
-  'concurrent-license': {
-    en: withExample(CONCURRENT_EN, EX_EN.EX_CONCURRENT),
-    ar: withExample(CONCURRENT_AR, EX_AR.EX_CONCURRENT),
-    fr: withExample(CONCURRENT_FR, EX_FR.EX_CONCURRENT),
-  },
-  'node-locked-license': {
-    en: withExample(NODE_LOCKED_EN, EX_EN.EX_NODE_LOCKED),
-    ar: withExample(NODE_LOCKED_AR, EX_AR.EX_NODE_LOCKED),
-    fr: withExample(NODE_LOCKED_FR, EX_FR.EX_NODE_LOCKED),
-  },
+  'perpetual-license': { en: LP_EN.PERPETUAL, ar: LP_AR.PERPETUAL, fr: LP_FR.PERPETUAL },
+  'trial-license': { en: LP_EN.TRIAL, ar: LP_AR.TRIAL, fr: LP_FR.TRIAL },
+  'subscription-license': { en: LP_EN.SUBSCRIPTION, ar: LP_AR.SUBSCRIPTION, fr: LP_FR.SUBSCRIPTION },
+  'floating-license': { en: LP_EN.FLOATING, ar: LP_AR.FLOATING, fr: LP_FR.FLOATING },
+  'concurrent-license': { en: LP_EN.CONCURRENT, ar: LP_AR.CONCURRENT, fr: LP_FR.CONCURRENT },
+  'node-locked-license': { en: LP_EN.NODE_LOCKED, ar: LP_AR.NODE_LOCKED, fr: LP_FR.NODE_LOCKED },
   'credit-based-license': { en: CREDIT_BASED_EN, ar: CREDIT_BASED_AR, fr: CREDIT_BASED_FR },
   'usage-based-license': { en: USAGE_BASED_EN, ar: USAGE_BASED_AR, fr: USAGE_BASED_FR },
   'sessions-activations': { en: SESSIONS_EN, ar: SESSIONS_AR, fr: SESSIONS_FR },
@@ -157,6 +124,8 @@ const STATIC_PAGES: Record<string, PageMap> = {
   'sdk-vbnet': { en: SDK_VBNET_EN, ar: SDK_VBNET_AR, fr: SDK_VBNET_FR },
   'sdk-python': { en: SDK_PYTHON_EN, ar: SDK_PYTHON_AR, fr: SDK_PYTHON_FR },
   'sdk-java': { en: SDK_JAVA_EN, ar: SDK_JAVA_AR, fr: SDK_JAVA_FR },
+  'sdk-auto-updates': { en: SDK_AUTO_UPDATES_EN, ar: SDK_AUTO_UPDATES_AR, fr: SDK_AUTO_UPDATES_FR },
+  'sdk-move-license': { en: SDK_MOVE_LICENSE_EN, ar: SDK_MOVE_LICENSE_AR, fr: SDK_MOVE_LICENSE_FR },
 };
 
 const QUICK_START_PARTS: Record<AppLocale, QuickStartParts> = {

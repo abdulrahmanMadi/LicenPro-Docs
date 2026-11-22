@@ -2,6 +2,45 @@ import type { ChangelogEntry } from './changelog.types';
 
 export const CHANGELOG_ENTRIES_AR: ChangelogEntry[] = [
     {
+      version: '2.8.0',
+      date: '22 نوفمبر 2026',
+      type: 'minor',
+      highlights: [
+        'ينقل العملاء ترخيص Node-Locked إلى جهاز جديد من داخل التطبيق، ويوافق مالك المنتج من صفحة الترخيص',
+        'SDK 1.16.1: بعد الموافقة على النقل يتسلّم الجهاز الجديد ملف ترخيص خاصاً به',
+        'تعرض إعدادات الحساب (الأمان) الأجهزة المسجَّل دخولها وتتيح تسجيل خروجها'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'بطاقة Device move requests في صفحة الترخيص (من، إلى، وقت الطلب، السبب) مع Approve move وDecline (سبب اختياري يظهر للعميل)، ويصل إشعار لمالك المنتج',
+            'SDK 1.16.0: تُرجع CompleteTransferAsync القيمة AwaitingApproval = true ما دام النقل ينتظر الموافقة، ثم تُستدعى مرة أخرى بالرمز نفسه بعد الموافقة',
+            'SDK 1.16.1: الخاصية NodeLockedTransferCompletionResult.NewLicenseData (ملف الترخيص للجهاز الجديد) والخاصية TransferCompletionResult.LicenseKey',
+            'Signed-in devices: المتصفح وعنوان IP وآخر نشاط وعلامة This device، مع تسجيل خروج جهاز واحد أو كل الأجهزة الأخرى (يتوقف خلال دقيقة)',
+            'تطبيق BillCraft Desktop النموذجي: نافذة Move license to another device (الملف MoveLicenseForm.cs)'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'SDK 1.16.0: فحص التحديثات والتنزيل المرخّص يرسلان مفتاح API الخاص بالتطبيق، فيعيد الخادم السبب الدقيق لعدم توفر تحديث للترخيص',
+            'SDK 1.16.0: رسائل رفض النقل والتحديث تعرض جملة الخادم بدل الرد الخام',
+            'SDK 1.16.1: تعمل LicenseTransferManager.CancelTransferAsync بمفتاح API الخاص بالتطبيق',
+            'SDK 1.15.0: عندما يرفض الخادم استعادة جلسة (أُخذ المقعد أثناء الانقطاع، أو حُظر الجهاز، أو سُحب الترخيص) يُلغي SDK تحميل الترخيص ويطلق SessionDisconnected بالسبب SessionRefused',
+            'حد النقل 3 مرات لكل ترخيص في السنة مع 30 يوماً بين كل نقل والتالي، ورمز النقل صالح 24 ساعة وطلب الموافقة 7 أيام'
+          ]
+        },
+        {
+          category: 'fixed',
+          items: [
+            'جهاز Floating عاد اتصاله بعد أخذ مقعده كان يظل يعرض أنه صالح ويعيد المحاولة (SDK 1.15.0)',
+            'بعد النقل كان ملف ترخيص نُزّل سابقاً قد يحمل اسم الجهاز القديم فيُرفض على الجديد (SDK 1.16.1 يسلّم ملفاً جديداً)'
+          ]
+        }
+      ]
+    },
+    {
       version: '2.7.0',
       date: '29 أكتوبر 2026',
       type: 'minor',

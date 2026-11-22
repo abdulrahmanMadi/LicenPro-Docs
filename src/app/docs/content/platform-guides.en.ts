@@ -903,7 +903,9 @@ export const PLATFORM_GUIDES_EN: Record<string, DocTopic> = {
       <p>Display name, avatar, contact email, timezone preferences. Updates operator identity shown in audit logs and invitations—not license metadata or product RSA keys.</p>
 
       <h3>Security</h3>
-      <p>Password change, two-factor authentication, and review of active login sessions on your operator account.</p>
+      <p>Change your password (accounts that sign in with Google or Microsoft change it there), and see where your account is signed in.</p>
+      <p><strong>Signed-in devices</strong> lists every browser signed in to your account: the browser and system, the IP address, the last activity, and <strong>This device</strong> for the one you are using. <strong>Sign out</strong> ends one sign-in; <strong>Sign out of all other devices</strong> ends all but this one. A signed-out browser stops working within a minute. Sign out any device you do not recognize, then change your password.</p>
+      ${screenshot('account-signed-in-devices.png', 'Account Settings, Security, Signed-in devices: This device 1, Sign out 2, Sign out of all other devices 3; IP addresses hidden')}
 
       <h3>Notifications</h3>
       <p>Email and in-app preferences: license events, invitations, billing, marketing (per toggles). Does not change customer app telemetry.</p>

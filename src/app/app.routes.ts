@@ -45,6 +45,8 @@ export const routes: Routes = [
       { path: 'sdk/vbnet', ...staticPage('sdk-vbnet') },
       { path: 'sdk/python', ...staticPage('sdk-python') },
       { path: 'sdk/java', ...staticPage('sdk-java') },
+      { path: 'sdk/auto-updates', ...staticPage('sdk-auto-updates') },
+      { path: 'sdk/move-license', ...staticPage('sdk-move-license') },
       {
         path: 'sdk/:topic',
         loadComponent: () =>

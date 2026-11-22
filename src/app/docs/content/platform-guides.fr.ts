@@ -903,7 +903,9 @@ export const PLATFORM_GUIDES_FR: Record<string, DocTopic> = {
       <p>Nom affiché, avatar, email contact, préférences fuseau horaire. Met à jour identité opérateur affichée dans audit logs et invitations — pas métadonnées licence ni clés RSA produit.</p>
 
       <h3>Sécurité</h3>
-      <p>Changement mot de passe, authentification deux facteurs et revue sessions connexion actives sur votre compte opérateur.</p>
+      <p>Changez votre mot de passe (les comptes connectés avec Google ou Microsoft le changent chez eux) et voyez où votre compte est connecté.</p>
+      <p><strong>Signed-in devices</strong> liste chaque navigateur connecté à votre compte : navigateur et système, adresse IP, dernière activité, et <strong>This device</strong> pour celui que vous utilisez. <strong>Sign out</strong> ferme une connexion ; <strong>Sign out of all other devices</strong> les ferme toutes sauf celle-ci. Un navigateur déconnecté cesse de fonctionner en moins d’une minute. Déconnectez tout appareil que vous ne reconnaissez pas, puis changez votre mot de passe.</p>
+      ${screenshot('account-signed-in-devices.png', 'Paramètres du compte, Sécurité, Signed-in devices : This device 1, Sign out 2, Sign out of all other devices 3 ; adresses IP masquées')}
 
       <h3>Notifications</h3>
       <p>Préférences email et in-app : événements licence, invitations, facturation, marketing (selon bascules). Ne change pas télémétrie app cliente.</p>
