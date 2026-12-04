@@ -72,6 +72,7 @@ export const EN_DICT: Record<string, string> = {
   'docs.nav.sdk-offline': 'Offline & grace',
   'docs.nav.sdk-auto-updates': 'Add one-click updates',
   'docs.nav.sdk-move-license': 'Move license to another device',
+  'docs.nav.sdk-usage-counter': 'Count AI usage (Usage API)',
   'docs.nav.sdk-updates': 'Auto updater & logging',
   'docs.nav.sdk-dotnet': '.NET integration',
   'docs.nav.sdk-winforms': 'WinForms',

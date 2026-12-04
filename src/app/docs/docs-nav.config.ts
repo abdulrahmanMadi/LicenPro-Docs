@@ -106,6 +106,7 @@ export const DOCS_NAV: NavSection[] = [
       { id: 'sdk-auto-updates', label: 'Add one-click updates', icon: 'ki-outline ki-cloud-download', route: '/sdk/auto-updates' },
       { id: 'sdk-updates', label: 'Auto updater & logging', icon: 'ki-outline ki-cloud-download', route: '/sdk/updates-logging' },
       { id: 'sdk-move-license', label: 'Move license to another device', icon: 'ki-outline ki-arrows-circle', route: '/sdk/move-license' },
+      { id: 'sdk-usage-counter', label: 'Count AI usage (Usage API)', icon: 'ki-outline ki-chart-simple', route: '/sdk/usage-counter' },
       { id: 'sdk-dotnet', label: '.NET integration', icon: 'ki-outline ki-code', route: '/sdk/dotnet' },
       { id: 'sdk-winforms', label: 'WinForms', icon: 'ki-outline ki-mouse', route: '/sdk/winforms' },
       { id: 'sdk-wpf', label: 'WPF', icon: 'ki-outline ki-element-11', route: '/sdk/wpf' },

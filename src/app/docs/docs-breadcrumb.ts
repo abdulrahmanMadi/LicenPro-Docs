@@ -38,11 +38,12 @@ const STATIC_PATH_KEYS: Record<string, string> = {
   '/sdk/java': 'docs.nav.sdk-java',
   '/sdk/auto-updates': 'docs.nav.sdk-auto-updates',
   '/sdk/move-license': 'docs.nav.sdk-move-license',
+  '/sdk/usage-counter': 'docs.nav.sdk-usage-counter',
   '/api/overview': 'docs.nav.api-hub',
 };
 
 /** `/sdk/<slug>` routes that are static pages, not SDK topics. */
-const STATIC_SDK_SLUGS = ['dotnet', 'winforms', 'wpf', 'vbnet', 'python', 'java', 'auto-updates', 'move-license'];
+const STATIC_SDK_SLUGS = ['dotnet', 'winforms', 'wpf', 'vbnet', 'python', 'java', 'auto-updates', 'move-license', 'usage-counter'];
 
 /** SDK language pages that have their own sidebar section, like `.NET SDK`. */
 const LANGUAGE_SDK_SECTION_KEYS: Record<string, string> = {

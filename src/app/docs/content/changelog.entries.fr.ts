@@ -2,6 +2,43 @@ import type { ChangelogEntry } from './changelog.types';
 
 export const CHANGELOG_ENTRIES_FR: ChangelogEntry[] = [
     {
+      version: '2.9.0',
+      date: '4 décembre 2026',
+      type: 'minor',
+      highlights: [
+        'Compteur d\'usage : comptez les jetons IA et tout autre usage, depuis votre serveur (signé) ou depuis votre application (SDK 1.17) ; LicenPro compte et rapporte, vous facturez',
+        'Les plans de compteur donnent aux licences Credit-Based et Usage-Based un solde qui se renouvelle, avec report et alertes',
+        'SDK 1.17.0 : ReportAiUsageAsync et GetUsageAsync en .NET, VB.NET et Python'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'Onglet Usage API sur chaque produit : guide de mise en place, totaux par client et par modèle, derniers événements avec leur Source (Server ou App), exports CSV, points de contrôle quotidiens et relevés mensuels signés, webhooks',
+            'Déclaration signée par le serveur : identifiants Ed25519 avec portées write, read et admin, liste d\'adresses IP facultative, un nonce par requête, annulations au lieu de modifications',
+            'Déclaration par l\'application (désactivée par défaut) : Settings → Let the app report usage ; la licence décide à qui revient l\'usage',
+            'Page de licence : carte compteur IA avec les jetons du mois, les requêtes et les modèles',
+            'Onglet Meter Plans : allocation récurrente (jour, semaine, mois, année), périodes depuis le début de la licence ou selon le calendrier, règles de report, alertes de 50 à 100 %',
+            'SDK 1.17.0 : UsageEvent, UsageReportManager, LicenseClient.ReportUsageAsync, ReportAiUsageAsync et GetUsageAsync ; fonctions natives lp_client_report_usage et lp_client_usage ; Python report_usage, report_ai_usage et usage',
+            'BillCraft Desktop 1.8 : fenêtres Credits & usage et AI assistant'
+          ]
+        },
+        {
+          category: 'security',
+          items: [
+            'Le registre d\'usage est en ajout seul (déclencheurs de base de données) et chaîné par hachage ; un mois se clôt après la fenêtre des événements tardifs et son relevé est définitif',
+            'Limites de sécurité par produit : plus grande valeur par champ, plafond horaire par client (mis de côté pour revue, jamais compté en silence), modèles autorisés'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'BillCraft Desktop 1.8.1 : les fenêtres AI assistant et Credits s\'ouvrent en haut sur les petits écrans et leurs encadrés affichent toutes les lignes'
+          ]
+        }
+      ]
+    },
+    {
       version: '2.8.0',
       date: '22 novembre 2026',
       type: 'minor',

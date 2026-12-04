@@ -72,6 +72,7 @@ export const AR_DICT: Record<string, string> = {
   'docs.nav.sdk-offline': 'وضع عدم الاتصال وفترة السماح',
   'docs.nav.sdk-auto-updates': 'إضافة التحديث بضغطة واحدة',
   'docs.nav.sdk-move-license': 'نقل الترخيص إلى جهاز آخر',
+  'docs.nav.sdk-usage-counter': 'عدّ استخدام الذكاء الاصطناعي (Usage API)',
   'docs.nav.sdk-updates': 'التحديث التلقائي والسجلات',
   'docs.nav.sdk-dotnet': 'تكامل \u200E.NET',
   'docs.nav.sdk-winforms': 'WinForms',

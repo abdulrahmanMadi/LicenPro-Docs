@@ -2,6 +2,43 @@ import type { ChangelogEntry } from './changelog.types';
 
 export const CHANGELOG_ENTRIES_EN: ChangelogEntry[] = [
     {
+      version: '2.9.0',
+      date: 'December 4, 2026',
+      type: 'minor',
+      highlights: [
+        'Usage counter: count AI tokens and any other usage, from your server (signed) or from your app (SDK 1.17); LicenPro counts and reports, you bill',
+        'Meter plans give Credit-Based and Usage-Based licenses a balance that renews, with carry-over and usage alerts',
+        'SDK 1.17.0: ReportAiUsageAsync and GetUsageAsync in .NET, VB.NET and Python'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'Product → Usage API tab (every product): setup guide, totals per customer and model, latest events with their Source (Server or App), CSV exports, signed daily checkpoints and monthly statements, webhooks',
+            'Signed server reporting: Ed25519 credentials with write, read and admin scopes, optional IP allow-list, one nonce per request, reversals instead of edits',
+            'App reporting (off by default): Settings → Let the app report usage; the license decides who the usage belongs to',
+            'License page: AI & usage counter card with this month\'s tokens, requests and models',
+            'Meter Plans tab: recurring allowance (day, week, month, year), periods from the license start or on the calendar, carry-over rules, alerts at 50–100 %',
+            'SDK 1.17.0: UsageEvent, UsageReportManager, LicenseClient.ReportUsageAsync, ReportAiUsageAsync and GetUsageAsync; native lp_client_report_usage and lp_client_usage; Python report_usage, report_ai_usage and usage',
+            'BillCraft Desktop 1.8: Credits & usage window and AI assistant window'
+          ]
+        },
+        {
+          category: 'security',
+          items: [
+            'The usage record is append-only (database triggers) and hash-chained; a month closes after the late-events window and its statement is final',
+            'Safety limits per product: largest count per field, hourly cap per customer (held for review, never counted silently), allowed models'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'BillCraft Desktop 1.8.1: the AI assistant and Credits windows open at the top on small screens and their info boxes show every line'
+          ]
+        }
+      ]
+    },
+    {
       version: '2.8.0',
       date: 'November 22, 2026',
       type: 'minor',

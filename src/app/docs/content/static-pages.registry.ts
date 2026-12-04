@@ -21,6 +21,9 @@ import { HTML as SDK_AUTO_UPDATES_FR } from './static-pages/fr/sdk-auto-updates'
 import { HTML as SDK_MOVE_LICENSE_EN } from './static-pages/en/sdk-move-license';
 import { HTML as SDK_MOVE_LICENSE_AR } from './static-pages/ar/sdk-move-license';
 import { HTML as SDK_MOVE_LICENSE_FR } from './static-pages/fr/sdk-move-license';
+import { HTML as SDK_USAGE_COUNTER_EN } from './static-pages/en/sdk-usage-counter';
+import { HTML as SDK_USAGE_COUNTER_AR } from './static-pages/ar/sdk-usage-counter';
+import { HTML as SDK_USAGE_COUNTER_FR } from './static-pages/fr/sdk-usage-counter';
 import { HTML as QUICK_START_BEFORE_EN } from './static-pages/en/quick-start-before';
 import { HTML as QUICK_START_AFTER_EN } from './static-pages/en/quick-start-after';
 import { HTML as API_OVERVIEW_BEFORE_EN } from './static-pages/en/api-overview-before';
@@ -126,6 +129,7 @@ const STATIC_PAGES: Record<string, PageMap> = {
   'sdk-java': { en: SDK_JAVA_EN, ar: SDK_JAVA_AR, fr: SDK_JAVA_FR },
   'sdk-auto-updates': { en: SDK_AUTO_UPDATES_EN, ar: SDK_AUTO_UPDATES_AR, fr: SDK_AUTO_UPDATES_FR },
   'sdk-move-license': { en: SDK_MOVE_LICENSE_EN, ar: SDK_MOVE_LICENSE_AR, fr: SDK_MOVE_LICENSE_FR },
+  'sdk-usage-counter': { en: SDK_USAGE_COUNTER_EN, ar: SDK_USAGE_COUNTER_AR, fr: SDK_USAGE_COUNTER_FR },
 };
 
 const QUICK_START_PARTS: Record<AppLocale, QuickStartParts> = {

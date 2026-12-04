@@ -47,6 +47,7 @@ export const routes: Routes = [
       { path: 'sdk/java', ...staticPage('sdk-java') },
       { path: 'sdk/auto-updates', ...staticPage('sdk-auto-updates') },
       { path: 'sdk/move-license', ...staticPage('sdk-move-license') },
+      { path: 'sdk/usage-counter', ...staticPage('sdk-usage-counter') },
       {
         path: 'sdk/:topic',
         loadComponent: () =>

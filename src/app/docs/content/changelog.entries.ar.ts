@@ -2,6 +2,43 @@ import type { ChangelogEntry } from './changelog.types';
 
 export const CHANGELOG_ENTRIES_AR: ChangelogEntry[] = [
     {
+      version: '2.9.0',
+      date: '4 ديسمبر 2026',
+      type: 'minor',
+      highlights: [
+        'عدّاد الاستخدام: عدّ توكنات الذكاء الاصطناعي وأي استخدام آخر، من خادمك (بطلب موقّع) أو من تطبيقك (SDK 1.17)؛ يعدّ LicenPro ويُبلّغ وأنت تحاسب',
+        'باقات العدّاد تمنح تراخيص Credit-Based وUsage-Based رصيداً يتجدّد، مع الترحيل وتنبيهات الاستخدام',
+        'SDK 1.17.0: الدالتان ReportAiUsageAsync وGetUsageAsync في .NET وVB.NET وبايثون'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'تبويب Usage API في كل منتج: دليل الإعداد، والإجماليات لكل عميل ونموذج، وأحدث الأحداث مع مصدرها (Server أو App)، وتصدير CSV، ونقاط تحقق يومية وكشوف شهرية موقّعة، وwebhooks',
+            'التبليغ الموقّع من الخادم: مفاتيح Ed25519 بصلاحيات write وread وadmin، وقائمة عناوين IP اختيارية، وnonce لكل طلب، وأحداث عكسية بدل التعديل',
+            'تبليغ التطبيق (مغلق افتراضياً): Settings ← Let the app report usage؛ والترخيص هو الذي يحدد لمن يُحسب الاستخدام',
+            'صفحة الترخيص: بطاقة عدّاد الذكاء الاصطناعي بتوكنات الشهر وعدد الطلبات والنماذج',
+            'تبويب Meter Plans: رصيد متجدد (يومي أو أسبوعي أو شهري أو سنوي)، وفترات من بداية الترخيص أو حسب التقويم، وقواعد الترحيل، وتنبيهات من 50 إلى 100%',
+            'SDK 1.17.0: الأنواع UsageEvent وUsageReportManager والدوال LicenseClient.ReportUsageAsync وReportAiUsageAsync وGetUsageAsync؛ والدالتان الأصليتان lp_client_report_usage وlp_client_usage؛ وفي بايثون report_usage وreport_ai_usage وusage',
+            'BillCraft Desktop 1.8: نافذة Credits & usage ونافذة AI assistant'
+          ]
+        },
+        {
+          category: 'security',
+          items: [
+            'سجلّ الاستخدام للإضافة فقط (مُشغِّلات في قاعدة البيانات) ومربوط بسلسلة hash؛ ويُغلق الشهر بعد مهلة الأحداث المتأخرة فيصبح كشفه نهائياً',
+            'حدود أمان لكل منتج: أكبر رقم لكل حقل، وحدّ الساعة لكل عميل (يُحجز للمراجعة ولا يُحسب بصمت)، والنماذج المسموح بها'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'BillCraft Desktop 1.8.1: نافذتا AI assistant وCredits تفتحان من الأعلى على الشاشات الصغيرة، وتظهر كل أسطر مربع الشرح'
+          ]
+        }
+      ]
+    },
+    {
       version: '2.8.0',
       date: '22 نوفمبر 2026',
       type: 'minor',
