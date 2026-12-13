@@ -9,7 +9,7 @@ import { fig, said, status } from '../examples-helpers';
 const MASKED = `<p class="doc-figure-hint">كل الصور شاشات حقيقية. مفاتيح الترخيص والبريد الإلكتروني وأسماء الأجهزة ومعرّفات العتاد وعناوين IP مخفية.</p>`;
 
 const ACTIVATION_STEP = `
-  ${fig('walkthrough-activation-mode.png', 'معالج Generate License، خطوة Activation: بطاقتا Offline وOnline مع جدول المقارنة', 'الخطوة 2 — <strong><bdi>Activation</bdi></strong>. في وضع Online يفحص التطبيق الخادم ويمكنك إيقافه عند فحصه التالي. وفي وضع Offline يعمل التطبيق دون إنترنت بعد التشغيل الأول.')}`;
+  ${fig('walkthrough-activation-mode.png', 'معالج Generate License، خطوة Activation: بطاقتا Offline وOnline مع جدول المقارنة', 'الخطوة 2 — <strong><bdi>Activation</bdi></strong>. في وضع Online يفحص التطبيق الخادم ويمكنك إيقافه عند فحصه التالي. وفي وضع Offline يحتاج كل جهاز إلى الإنترنت مرة واحدة عند أول تفعيل، ثم يعمل التطبيق دون إنترنت.')}`;
 
 const BASIC_INFO_STEP = (note: string) => `
   ${fig('vendor-basic-info.png', 'معالج Generate License، خطوة Basic Info مع Product وSoftware Release وCustomer وLicense Name عليها العلامات من 1 إلى 4', 'الخطوة 3 — <strong><bdi>Basic Info</bdi></strong>.')}
@@ -71,7 +71,7 @@ export const PERPETUAL = `<header class="help-page-header">
   <div class="integration-grid">
     <div class="integration-card"><i class="ki-outline ki-key"></i><h4>شراء لمرة واحدة</h4><p>بلا تاريخ انتهاء ولا تجديد.</p></div>
     <div class="integration-card"><i class="ki-outline ki-screen"></i><h4>حد الأجهزة</h4><p>جهاز واحد افتراضياً؛ ارفعه لمزيد من الأجهزة.</p></div>
-    <div class="integration-card"><i class="ki-outline ki-wifi"></i><h4>Online أو Offline</h4><p>وضع Offline يعمل دون إنترنت بعد التشغيل الأول.</p></div>
+    <div class="integration-card"><i class="ki-outline ki-wifi"></i><h4>Online أو Offline</h4><p>وضع Offline يحتاج الإنترنت مرة واحدة لكل جهاز عند أول تفعيل، ثم يعمل دونه.</p></div>
   </div>
   ${MASKED}
 
@@ -96,6 +96,7 @@ export const PERPETUAL = `<header class="help-page-header">
       <tr><td>يتحقق الجهاز الأول</td><td>${status('VALID', 'ok')}</td><td>لا شيء. يظهر الجهاز تحت <strong>Active Devices</strong> (<bdi>1/1</bdi>).</td></tr>
       <tr><td>جهاز ثانٍ يستخدم المفتاح نفسه والحد 1</td><td>${status('INVALID', 'bad')} ${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td><td>البائع: يحرر الجهاز القديم (انظر أدناه) أو يرفع <strong>Device limit</strong>.</td></tr>
       <tr><td>يلغي البائع تفعيل جهاز</td><td>يعرض ذلك الجهاز ${status('DEACTIVATED', 'bad')} عند فحصه التالي.</td><td>يستطيع جهاز آخر الآن أن يتحقق.</td></tr>
+      <tr><td>ترخيص بوضع Offline على جهاز جديد دون إنترنت (أول تشغيل)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>اتصل بالإنترنت مرة واحدة: أول تفعيل على كل جهاز يُعدّ الترخيص، وبعدها يعمل دون إنترنت.</td></tr>
       <tr><td>ترخيص دائم بوضع Offline دون إنترنت</td><td>${status('VALID (AUTO)', 'ok')} — يواصل التطبيق العمل؛ ولا يصله الإلغاء إلا عندما يتصل بالإنترنت.</td><td>اختر Online إذا كنت بحاجة إلى إيقاف التطبيق فوراً.</td></tr>
     </tbody>
   </table>
@@ -189,6 +190,7 @@ export const SUBSCRIPTION = `<header class="help-page-header">
       <tr><td>ينقل البائع تاريخ الانتهاء (<strong>Edit License</strong> أو التمديد)</td><td>يصل التاريخ الجديد إلى التطبيق عند فحصه التالي عبر الإنترنت؛ دون ملف جديد.</td></tr>
       <tr><td>يمر وقت الانتهاء دون تجديد</td><td>${status('EXPIRED', 'bad')} — في اختبارنا عرضت لوحة التحكم <em>Expired</em> وتحول التطبيق إلى الأحمر في الثانية نفسها.</td></tr>
       <tr><td>جهاز ثانٍ بعد استنفاد حد الأجهزة</td><td>${status('INVALID', 'bad')} ${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td></tr>
+      <tr><td>ترخيص بوضع Offline على جهاز جديد دون إنترنت (أول تشغيل)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')} — اتصل بالإنترنت مرة واحدة: أول تفعيل على كل جهاز يُعدّ الترخيص، وبعدها يعمل دون إنترنت.</td></tr>
       <tr><td>اشتراك بوضع Offline دون إنترنت</td><td>يعمل حتى تاريخ الانتهاء المسجل في ملفه؛ ويسري التجديد والإلغاء في المرة التالية التي يتصل فيها الجهاز بالإنترنت.</td></tr>
     </tbody>
   </table>

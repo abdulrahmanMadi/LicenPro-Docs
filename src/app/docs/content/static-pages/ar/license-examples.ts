@@ -10,7 +10,7 @@ export const EX_FIRST_LICENSE = `
   <p>بعد النقر على <strong><bdi>Licenses → Generate License</bdi></strong>، تعرض النافذة <strong>License Key</strong> (مفتاح الترخيص)، وزر <strong>Send to customer</strong> (يتلقى العميل رسالة بريد إلكتروني ويجد الترخيص في البوابة)، وزر <strong>Download license file</strong> (ملف <code>.bin</code> ترسله بنفسك).</p>
   ${fig('walkthrough-license-created.png', 'نافذة License Generated Successfully مع المفتاح وزري Send to customer وDownload license file', 'License Generated Successfully — المفتاح وبريد العميل مخفيان.')}
   <p>في خطوة <strong>Activation</strong> من المعالج تختار Online أو Offline؛ ويشرح الجدول في تلك الخطوة الفرق بينهما.</p>
-  ${fig('walkthrough-activation-mode.png', 'معالج Generate License، خطوة Activation: بطاقتا Offline وOnline مع جدول المقارنة', 'خطوة Activation — يحتاج Online إلى الإنترنت ويتيح لك إيقاف التطبيق عند فحصه التالي؛ ويعمل Offline دون إنترنت.')}
+  ${fig('walkthrough-activation-mode.png', 'معالج Generate License، خطوة Activation: بطاقتا Offline وOnline مع جدول المقارنة', 'خطوة Activation — يحتاج Online إلى الإنترنت ويتيح لك إيقاف التطبيق عند فحصه التالي؛ ويحتاج Offline إلى الإنترنت مرة واحدة لكل جهاز عند أول تفعيل، ثم يعمل دونه.')}
 
   <h3>العميل يجد المفتاح وملف الترخيص</h3>
   <p>يسجل العميل الدخول إلى بوابة عملاء LicenPro بالبريد الإلكتروني الذي صدر الترخيص له.</p>

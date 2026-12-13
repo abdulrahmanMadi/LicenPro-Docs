@@ -10,7 +10,7 @@ export const EX_FIRST_LICENSE = `
   <p>After <strong>Licenses → Generate License</strong>, the dialog shows the <strong>License Key</strong>, a <strong>Send to customer</strong> button (the customer gets an e-mail and finds the license in the portal) and <strong>Download license file</strong> (a <code>.bin</code> file to send yourself).</p>
   ${fig('walkthrough-license-created.png', 'License Generated Successfully dialog with the key, Send to customer and Download license file', 'License Generated Successfully — key and customer e-mail hidden.')}
   <p>On the wizard's <strong>Activation</strong> step you choose Online or Offline; the table on that step explains the difference.</p>
-  ${fig('walkthrough-activation-mode.png', 'Generate License, Activation step: Offline and Online cards with the comparison table', 'Activation step — Online needs internet and lets you stop the app at its next check; Offline works without internet.')}
+  ${fig('walkthrough-activation-mode.png', 'Generate License, Activation step: Offline and Online cards with the comparison table', 'Activation step — Online needs internet and lets you stop the app at its next check; Offline needs internet once per device, at first activation, then works without it.')}
 
   <h3>The customer finds the key and the license file</h3>
   <p>The customer signs in to the LicenPro customer portal with the e-mail the license was issued to.</p>

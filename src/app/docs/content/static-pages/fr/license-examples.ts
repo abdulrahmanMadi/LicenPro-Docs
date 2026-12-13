@@ -10,7 +10,7 @@ export const EX_FIRST_LICENSE = `
   <p>Après <strong>Licenses → Generate License</strong>, la fenêtre affiche la <strong>License Key</strong>, un bouton <strong>Send to customer</strong> (le client reçoit un e-mail et retrouve la licence dans le portail) et <strong>Download license file</strong> (un fichier <code>.bin</code> que vous envoyez vous-même).</p>
   ${fig('walkthrough-license-created.png', 'Fenêtre License Generated Successfully avec la clé, Send to customer et Download license file', 'License Generated Successfully — la clé et l’e-mail du client sont masqués.')}
   <p>À l’étape <strong>Activation</strong> de l’assistant, vous choisissez Online ou Offline ; le tableau de cette étape explique la différence.</p>
-  ${fig('walkthrough-activation-mode.png', 'Generate License, étape Activation : cartes Offline et Online avec le tableau comparatif', 'Étape Activation — Online a besoin d’internet et vous permet d’arrêter l’app à sa prochaine vérification ; Offline fonctionne sans internet.')}
+  ${fig('walkthrough-activation-mode.png', 'Generate License, étape Activation : cartes Offline et Online avec le tableau comparatif', 'Étape Activation — Online a besoin d’internet et vous permet d’arrêter l’app à sa prochaine vérification ; Offline a besoin d’internet une fois par appareil, à la première activation, puis fonctionne sans.')}
 
   <h3>Le client trouve la clé et le fichier de licence</h3>
   <p>Le client se connecte au portail client LicenPro avec l’e-mail auquel la licence a été émise.</p>

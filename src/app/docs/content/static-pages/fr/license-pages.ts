@@ -9,7 +9,7 @@ import { fig, said, status } from '../examples-helpers';
 const MASKED = `<p class="doc-figure-hint">Toutes les images sont de vrais écrans. Les clés de licence, les e-mails, les noms d’appareil, les hardware ID et les adresses IP sont masqués.</p>`;
 
 const ACTIVATION_STEP = `
-  ${fig('walkthrough-activation-mode.png', 'Generate License, étape Activation : cartes Offline et Online avec le tableau comparatif', "Étape 2 — Activation. Online : l’app interroge le serveur et vous pouvez l’arrêter à sa prochaine vérification. Offline : fonctionne sans internet après le premier lancement.")}`;
+  ${fig('walkthrough-activation-mode.png', 'Generate License, étape Activation : cartes Offline et Online avec le tableau comparatif', "Étape 2 — Activation. Online : l’app interroge le serveur et vous pouvez l’arrêter à sa prochaine vérification. Offline : chaque PC a besoin d’internet une fois, à la première activation ; ensuite il fonctionne sans internet.")}`;
 
 const BASIC_INFO_STEP = (note: string) => `
   ${fig('vendor-basic-info.png', 'Generate License, étape Basic Info avec Product, Software Release, Customer et License Name repérés de 1 à 4', 'Étape 3 — Basic Info.')}
@@ -71,7 +71,7 @@ export const PERPETUAL = `<header class="help-page-header">
   <div class="integration-grid">
     <div class="integration-card"><i class="ki-outline ki-key"></i><h4>Un achat unique</h4><p>Pas de date de fin, pas de renouvellement.</p></div>
     <div class="integration-card"><i class="ki-outline ki-screen"></i><h4>Device limit</h4><p>1 PC par défaut ; augmentez-la pour plus de PC.</p></div>
-    <div class="integration-card"><i class="ki-outline ki-wifi"></i><h4>Online ou Offline</h4><p>Offline fonctionne sans internet après le premier lancement.</p></div>
+    <div class="integration-card"><i class="ki-outline ki-wifi"></i><h4>Online ou Offline</h4><p>Offline a besoin d’internet une fois par PC, à la première activation ; ensuite il fonctionne sans.</p></div>
   </div>
   ${MASKED}
 
@@ -96,6 +96,7 @@ export const PERPETUAL = `<header class="help-page-header">
       <tr><td>Le premier PC valide</td><td>${status('VALID', 'ok')}</td><td>Rien. Le PC apparaît sous Active Devices (1/1).</td></tr>
       <tr><td>Un deuxième PC utilise la même clé alors que la limite est 1</td><td>${status('INVALID', 'bad')} ${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td><td>Vendeur : libérez l’ancien PC (ci-dessous) ou augmentez la Device limit.</td></tr>
       <tr><td>Le vendeur désactive un PC</td><td>Ce PC affiche ${status('DEACTIVATED', 'bad')} à sa prochaine vérification.</td><td>Un autre PC peut maintenant valider.</td></tr>
+      <tr><td>Une licence Offline sur un nouveau PC sans internet (premier lancement)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>Connectez-vous une fois : la première activation sur chaque PC configure la licence. Ensuite, elle fonctionne sans internet.</td></tr>
       <tr><td>Perpetual Offline, sans internet</td><td>${status('VALID (AUTO)', 'ok')} — l’app continue de fonctionner ; une révocation ne l’atteint que lorsqu’elle se connecte.</td><td>Choisissez Online si vous devez pouvoir arrêter l’app immédiatement.</td></tr>
     </tbody>
   </table>
@@ -189,6 +190,7 @@ export const SUBSCRIPTION = `<header class="help-page-header">
       <tr><td>Le vendeur repousse la date de fin (Edit License ou Extend)</td><td>La nouvelle date arrive dans l’app à sa prochaine vérification en ligne ; pas de nouveau fichier.</td></tr>
       <tr><td>L’heure de fin passe sans renouvellement</td><td>${status('EXPIRED', 'bad')} — lors de notre test, le tableau de bord affichait <em>Expired</em> et l’app est passée au rouge dans la même seconde.</td></tr>
       <tr><td>Un deuxième PC alors que la Device limit est atteinte</td><td>${status('INVALID', 'bad')} ${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td></tr>
+      <tr><td>Une licence Offline sur un nouveau PC sans internet (premier lancement)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')} — Connectez-vous une fois : la première activation sur chaque PC configure la licence. Ensuite, elle fonctionne sans internet.</td></tr>
       <tr><td>Subscription Offline sans internet</td><td>Fonctionne jusqu’à la date de fin inscrite dans son fichier ; les renouvellements et les révocations prennent effet la prochaine fois que le PC est en ligne.</td></tr>
     </tbody>
   </table>
