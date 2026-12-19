@@ -10,15 +10,23 @@ export const HTML = `<header class="help-page-header">
     <i class="ki-outline ki-information"></i>
     <div>
       <span class="callout-title">Package and runtime</span>
-      <p>Install <code>LicenPro.SDK</code> from NuGet. It ships <code>net8.0</code> and <code>net9.0</code> builds, so the VB.NET project must target .NET 8 or later. Projects on .NET Framework, VB6 and VBA cannot use it.</p>
+      <p>Install <code>LicenPro.SDK</code> from NuGet. From version 1.19.0 it works in VB.NET projects on .NET Framework 4.6.2 or later, .NET Core 3.1 and .NET 6 to 10, 32-bit or 64-bit (<a href="/sdk/dotnet#frameworks" class="doc-inline-link">which .NET versions, 32-bit and 64-bit</a>). VB6 and VBA cannot use it.</p>
     </div>
   </div>
 
   <pre><code>dotnet add package LicenPro.SDK</code></pre>
 
+  <div class="help-callout warning">
+    <i class="ki-outline ki-key"></i>
+    <div>
+      <span class="callout-title">Do this first: the two keys</span>
+      <p>Build your product's <strong>public key</strong> into the app (<a href="/quick-start#public-key" class="doc-inline-link">step 3</a>) and put your <strong>API key</strong> in <code>licenpro.settings.json</code> beside the exe (<a href="/quick-start#api-key" class="doc-inline-link">step 4</a>). Without the API key the first activation is refused.</p>
+    </div>
+  </div>
+
   <h2>1. Startup</h2>
   <p>
-    Call <code>SdkBootstrap.OnApplicationStartup()</code> first in <code>Sub Main</code>, before any form is shown. It loads <code>licenpro.settings.json</code> and installs a downloaded update (the app then restarts as the new version).
+    Call <code>SdkBootstrap.OnApplicationStartup()</code> first in <code>Sub Main</code>, before any form is shown. It loads <code>licenpro.settings.json</code> and installs a downloaded mandatory update (the app then restarts as the new version).
     If your project uses the VB application framework instead of <code>Sub Main</code>, call it in the <code>Startup</code> event in <code>ApplicationEvents.vb</code>.
   </p>
 
@@ -28,7 +36,7 @@ Friend Module Program
 
     &lt;STAThread()&gt;
     Friend Sub Main(args As String())
-        ' First line: loads licenpro.settings.json and installs a downloaded update (then exits and restarts).
+        ' First line: loads licenpro.settings.json and installs a downloaded mandatory update (then exits and restarts).
         SdkBootstrap.OnApplicationStartup()
 
         Application.SetHighDpiMode(HighDpiMode.SystemAware)
@@ -78,8 +86,8 @@ Public Class MainForm
         MessageBox.Show(e.Notice.Message, e.Notice.Title)
     End Sub
 
-    Private Sub OnSessionDisconnected(sender As Object, reason As String)
-        lblStatus.Text = $"License session ended: {reason}"
+    Private Sub OnSessionDisconnected(sender As Object, message As String)
+        lblStatus.Text = message
     End Sub
 
     Private Sub MainForm_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
@@ -88,17 +96,9 @@ Public Class MainForm
     End Sub
 End Class</code></pre>
 
-  <div class="help-callout warning">
-    <i class="ki-outline ki-information"></i>
-    <div>
-      <span class="callout-title"><code>Dispose()</code> and <code>Using</code> need a package newer than 1.8.7</span>
-      <p><code>LicenseClient</code> implements <code>IDisposable</code> from the next <code>LicenPro.SDK</code> release. Version 1.8.7, the latest on NuGet today, only has <code>DisposeAsync()</code>: use the code in section 5 with it.</p>
-    </div>
-  </div>
-
   <p>
     A refused license is a result, not an exception: check <code>result.IsValid</code> and <code>result.Status</code>. <code>LicenseValidationFeedback.From(result)</code> turns a refusal into a title and message for a dialog.
-    For a license that is allowed offline, <code>ValidateOfflineAsync()</code> checks the signed file without calling the server. <code>Validate()</code> and <code>ValidateOffline()</code> are synchronous versions for console apps; in a form they would freeze the window until the server answers.
+    For an Offline license, <code>ValidateOfflineAsync()</code> checks the signed file without the server (a Node-Locked license still needs the server once on each device). <code>Validate()</code> and <code>ValidateOffline()</code> are synchronous versions for console apps; in a form they would freeze the window until the server answers.
   </p>
 
   <h2>3. Features</h2>
@@ -113,13 +113,12 @@ Dim edition As String = FeatureManager.GetFeatureString("Edition")    ' Nothing 
   <p>Subscribe with <code>AddHandler</code>, as in the main form above:</p>
   <ul>
     <li><code>LicenseExpiringSoon</code>: a subscription ends within <code>SubscriptionExpiryWarningDays</code> (default 7; set <code>IncludeTrialInExpiryWarnings</code> to include trials). <code>e.Notice</code> has <code>Title</code>, <code>Message</code> and <code>WholeDaysRemaining</code>.</li>
-    <li><code>SessionDisconnected</code>: a heartbeat reported the license invalid (its features are then disabled), a reconnect failed, or the server missed 3 heartbeats in a row (reason <code>Unreachable</code>; the license stays loaded and the SDK keeps retrying). The <code>String</code> argument is the reason.</li>
+    <li><code>SessionDisconnected</code>: a heartbeat reported the license invalid (its features are then disabled), the server refused a reconnect (<code>SessionRefused</code>; retries stop), or the server missed 3 heartbeats in a row (the license stays loaded and the SDK keeps retrying). The text is a message you can show. For the reason code, use <code>SessionManager.SessionDisconnected</code>: <code>e.Reason</code> (for example <code>Unreachable</code>) and <code>e.Message</code>.</li>
   </ul>
 
   <h2>5. Ending the license session</h2>
-  <p>Disposing the client tells the server that the session ended, so a Floating or Concurrent seat is released at once instead of after missed heartbeats.</p>
+  <p>Disposing the client tells the server that the session ended, so a Floating seat is released at once instead of after missed heartbeats. A Concurrent seat stays with the PC.</p>
 
-  <h3>Newer than 1.8.7: Dispose and Using</h3>
   <p>
     In a form, call <code>Dispose()</code> in <code>FormClosing</code>, as above. It is safe on the UI thread, and calling it again does nothing.
     For a short check, such as a console tool, a <code>Using</code> block ends the session at <code>End Using</code>:
@@ -132,7 +131,7 @@ Module Program
         Dim options As New LicenseClientOptions With {
             .LicenseFilePath = "license.bin",
             .PublicKey = "MIIBCgKCAQEA...",
-            .LicenseKey = "XXXX-XXXX-XXXX-XXXX"
+            .LicenseKey = "PASTE-THE-LICENSE-KEY"
         }
 
         Using client As New LicenseClient(options)
@@ -146,44 +145,6 @@ Module Program
     End Sub
 End Module</code></pre>
 
-  <h3>1.8.7 and earlier: DisposeAsync</h3>
-  <p>
-    These versions only implement <code>IAsyncDisposable</code>, so <code>Using</code> does not compile (error BC36010), and VB cannot <code>Await</code> inside <code>Finally</code>.
-    Call <code>Await client.DisposeAsync()</code> after the <code>Try</code> block instead:
-  </p>
-
-  <pre><code>Imports LicenPro.Exceptions
-Imports LicenPro.SDK
-
-Friend Module LicenseCheck
-    Public Async Function CheckLicenseAsync(options As LicenseClientOptions) As Task(Of String)
-        Dim client As New LicenseClient(options)
-        Dim outcome As String
-        Try
-            Dim result = Await client.ValidateAsync()
-            outcome = If(result.IsValid, "Licensed", result.ErrorMessage)
-        Catch ex As LicenseException
-            outcome = ex.Message
-        End Try
-
-        ' VB cannot Await inside Finally, so the session ends after the Try block.
-        Await client.DisposeAsync()
-        Return outcome
-    End Function
-End Module</code></pre>
-
-  <p>In a form, keep the window open until the session has ended:</p>
-
-  <pre><code>Private Async Sub MainForm_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
-    If _licenseClient Is Nothing Then Return
-
-    e.Cancel = True                 ' keep the form open until the session has ended
-    Dim client = _licenseClient
-    _licenseClient = Nothing
-    Await client.DisposeAsync()
-    Close()                         ' runs this handler again, now with no client
-End Sub</code></pre>
-
   <h2>6. Reading the C# pages in VB</h2>
   <p>The other SDK pages show C#. These are the constructs that change:</p>
   <table class="doc-table">
@@ -194,7 +155,7 @@ End Sub</code></pre>
       <tr><td><code>new LicenseClientOptions { LicenseKey = key }</code></td><td><code>New LicenseClientOptions With {.LicenseKey = key}</code></td></tr>
       <tr><td><code>client.LicenseExpiringSoon += OnExpiring;</code></td><td><code>AddHandler client.LicenseExpiringSoon, AddressOf OnExpiring</code></td></tr>
       <tr><td><code>await client.ValidateAsync()</code></td><td><code>Await client.ValidateAsync()</code> inside an <code>Async Sub</code> or <code>Async Function</code></td></tr>
-      <tr><td><code>using var client = new LicenseClient(options);</code></td><td><code>Using client As New LicenseClient(options)</code> … <code>End Using</code> (newer than 1.8.7)</td></tr>
+      <tr><td><code>using var client = new LicenseClient(options);</code></td><td><code>Using client As New LicenseClient(options)</code> … <code>End Using</code></td></tr>
       <tr><td><code>await client.DisposeAsync();</code> in <code>finally</code></td><td><code>Await client.DisposeAsync()</code> after <code>End Try</code></td></tr>
       <tr><td><code>ConsumeMeterWithRetryAsync("Export", requestId, quantity: 2)</code></td><td><code>ConsumeMeterWithRetryAsync("Export", requestId, quantity:=2)</code></td></tr>
       <tr><td><code>if (client is not null)</code></td><td><code>If client IsNot Nothing Then</code></td></tr>

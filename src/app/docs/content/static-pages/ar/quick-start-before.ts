@@ -1,1 +1,149 @@
-export const HTML = "<header class=\"help-page-header\">\n    <h1>البدء السريع</h1>\n    <p class=\"lead\">\n      LicenPro حلقة مغلقة: <strong>تُعدّ</strong> المنتجات والتراخيص في <strong>لوحة تحكم المورّد</strong>،\n      <strong>توزّع</strong> ملفات <code>license.bin</code> الموقّعة ومفاتيح الترخيص على العملاء،\n      وتطبيقك المُشحن <strong>يفرض</strong> الاستحقاقات بـ <strong>\u200E.NET SDK</strong> (التحقق بالمفتاح العام مع استدعاءات اختيارية إلى REST API المستضاف).\n      تتبع هذه الصفحة تلك الحلقة بنفس الترتيب الذي تتوقعه لوحة التحكم وSDK — المؤسسة أولاً، ثم المنتج والمفاتيح والترخيص والكود.\n    </p>\n  </header>\n\n  <div class=\"help-callout info\">\n    <i class=\"ki-outline ki-abstract-26\"></i>\n    <div>\n      <span class=\"callout-title\">النموذج الذهني</span>\n      <p>\n        <strong>المؤسسة</strong> هي حدود المستأجر — الأعضاء والدعوات وملكية المنتجات.\n        <strong>المنتج</strong> هو مرساة الإصدارات وتوقيع RSA وبيانات اعتماد API والاستحقاقات وكل ترخيص.\n        <strong>لوحة التحكم</strong> توقّع التراخيص بمفتاح خاص على الخادم؛ يحتاج <strong>SDK</strong> فقط <strong>المفتاح العام</strong> للمنتج و<strong>مفتاح الترخيص</strong> للعميل و<code>license.bin</code>.\n        التحقق عبر الإنترنت والأتمتة يستخدمان <code>https://licenpro.runasp.net/api</code> (أو قاعدة API المستضافة ذاتياً) — دائماً مع لاحقة <code>/api</code>.\n      </p>\n    </div>\n  </div>\n\n  <h2>سير عمل المورّد من البداية للنهاية</h2>\n  <p>\n    المسار أدناه يطابق <a href=\"/guides/platform/overview\" class=\"doc-inline-link\">نظرة عامة على النظام</a> ولوحة التحكم المباشرة على\n    <a href=\"https://app.licenpro.tech\" target=\"_blank\" rel=\"noopener noreferrer\">app.licenpro.tech</a>.\n    أكمل كل مرحلة قبل التالية؛ تخطّي مفاتيح RSA أو software release يمنع إصدار التراخيص.\n  </p>\n\n  <ol style=\"margin: 0.5rem 0 1.5rem 1.25rem;\">\n    <li><strong>الحساب والمؤسسة</strong> — سجّل الدخول وأنشئ مستأجراً أو انضم إليه.</li>\n    <li><strong>المنتج والإصدار الأول</strong> — عرّف التطبيق الذي ترخّصه وسطر الإصدار الأول.</li>\n    <li><strong>مفاتيح RSA</strong> — أنشئ مواد التوقيع لكل منتج (إلزامي قبل التراخيص).</li>\n    <li><strong>التراخيص</strong> — أصدر المفاتيح، وصدّر <code>license.bin</code>، وحدّد المقاعد والنوع والاستحقاقات.</li>\n    <li><strong>SDK bootstrap</strong> — وجّه العميل إلى API، حمّل الإعدادات، وتحقق في التطبيق.</li>\n    <li><strong>وقت التشغيل الاختياري</strong> — activations وsessions وwebhooks وأتمتة REST.</li>\n  </ol>\n\n  <h2>1. تسجيل الدخول وإنشاء مؤسسة</h2>\n  <p>\n    سجّل أو ادخل على <a href=\"https://app.licenpro.tech\" target=\"_blank\" rel=\"noopener noreferrer\">app.licenpro.tech</a>،\n    ثم أنشئ <strong>مؤسسة</strong> أو انضم إليها — مستأجرك للأعضاء والمنتجات والتراخيص.\n    إذا دعاك زميل مسبقاً، اقبل الدعوة بدلاً من إنشاء مؤسسة ثانية.\n  </p>\n  <p>\n    دليل كامل (معالج Identity &amp; Branding، تبويبات مساحة العمل، الأدوار، الدعوات، API):\n    <a href=\"/first-organization\" class=\"doc-inline-link\">أنشئ مؤسستك الأولى</a>.\n    مرجع المنصة: <a href=\"/guides/platform/organizations\" class=\"doc-inline-link\">المؤسسات</a> · <a href=\"/api/organizations\" class=\"doc-inline-link\">Institutions API</a>.\n  </p>\n\n  <h2>2. إنشاء منتجك الأول وإصداره</h2>\n  <p>\n    <strong>المنتج</strong> هو التطبيق الذي ترخّصه. كل زوج RSA وبيانات اعتماد API وسطر إصدار واستحقاق وترخيص ينتمي إلى product id واحد.\n    من الشريط الجانبي افتح <strong>Products</strong> → <strong>Create Product</strong>، أو أنشئ من تبويب <strong>Products</strong> في المؤسسة.\n  </p>\n  <ul style=\"margin: 0.5rem 0 1rem 1.25rem;\">\n    <li><strong>Product name</strong> (مطلوب) — تسمية فريدة في حسابك.</li>\n    <li><strong>Initial version</strong> (مطلوب عند الإنشاء) — أول <strong>software release</strong> (semver أو رقم build أو تنسيق مخصّص). تستهدف التراخيص وفحوصات التحديث <code>softwareReleaseId</code>.</li>\n    <li><strong>Release channel</strong> — مثلاً Stable أو Beta أو Alpha أو RC — لفصل builds الإنتاج والمعاينة.</li>\n    <li><strong>Product access type</strong> — <strong>Associated</strong> (تراخيص مرتبطة بمؤسسات محددة) أو <strong>Opened</strong> (أي حامل ترخيص صالح).</li>\n    <li><strong>Description &amp; image</strong> (اختياري) — توثيق داخلي وعلامة تجارية.</li>\n  </ul>\n  <p>\n    بعد الحفظ تدخل مساحة عمل المنتج (overview وfeatures وentitlements وreleases وlicenses وusers وaccess matrix وaudit).\n    دليل على مستوى الحقول: <a href=\"/first-product\" class=\"doc-inline-link\">أنشئ منتجك الأول</a> · <a href=\"/guides/platform/products\" class=\"doc-inline-link\">Products</a> · <a href=\"/guides/platform/releases\" class=\"doc-inline-link\">Releases</a>.\n  </p>\n\n  <h2>3. توليد مفاتيح RSA (قبل أي ترخيص)</h2>\n  <p>\n    لكل منتج هوية توقيع خاصة. من مساحة عمل المنتج افتح <strong>Settings</strong> / keys و<strong>generate an RSA key pair</strong>.\n    تحتفظ LicenPro بـ <strong>المفتاح الخاص</strong> على الخادم لتوقيع <code>license.bin</code>؛ يضمّ تطبيقك وSDK <strong>المفتاح العام</strong> فقط للتحقق.\n  </p>\n  <div class=\"help-callout warning\">\n    <i class=\"ki-outline ki-shield\"></i>\n    <div>\n      <span class=\"callout-title\">لا تشحن المفتاح الخاص</span>\n      <p>لا تلصق المفتاح الخاص في ثنائيات العملاء أو ملفات الإعداد أو التحكم بالمصدر. التدوير يتطلب إعادة إصدار تراخيص موقّعة بالزوج الجديد.</p>\n    </div>\n  </div>\n  <p>دليل كامل: <a href=\"/rsa-keys\" class=\"doc-inline-link\">RSA keys &amp; signing</a> · REST: <code>POST /api/Products/&#123;id&#125;/keys/generate</code> · <code>GET .../keys/public</code>.</p>\n\n  <h2>4. نسخ بيانات اعتماد API للمنتج</h2>\n  <p>\n    استدعاءات وقت التشغيل من SDK أو الخادم الخلفي (مثلاً <code>POST /api/Licenses/validate</code>) تستخدم رأس <strong>X-API-KEY</strong> للمنتج — وليس JWT تسجيل الدخول الشخصي.\n    أنشئ أو انسخ هذا المفتاح من منطقة <strong>API / credentials</strong> للمنتج في لوحة التحكم (أو صفحات الحساب التي تسرد مفاتيح المنتج).\n    احفظه في إعداد الخادم أو vault؛ ضمّنه في تطبيقات المستخدم النهائي فقط عندما تسمح عمداً باستدعاءات product API مجهولة من العميل.\n  </p>\n  <p>راجع <a href=\"/guides/platform/overview\" class=\"doc-inline-link\">Credentials at a glance</a> في نظرة عامة على النظام و<a href=\"/api/licenses\" class=\"doc-inline-link\">Licenses API</a>.</p>\n\n  <h2>5. إصدار ترخيص وتوزيع المخرجات</h2>\n  <p>\n    افتح المنتج → <strong>Licenses</strong> → <strong>Create License</strong>. اختر <strong>software release</strong> ونموذج الترخيص (perpetual أو trial أو subscription أو floating أو node-locked) والمقاعد وانتهاء الصلاحية والاستحقاقات الاختيارية.\n  </p>\n  <p>بعد الحفظ، وزّع على العملاء:</p>\n  <ul style=\"margin: 0.5rem 0 1rem 1.25rem;\">\n    <li><code>license.bin</code> — حمولة موقّعة؛ نزّل من تفاصيل الترخيص (مسار SDK دون اتصال).</li>\n    <li><strong>License key</strong> — مفتاح قابل للقراءة (مثلاً <code>LP-…</code>) لواجهة التفعيل.</li>\n    <li><strong>Public key</strong> — تصدير PEM أو Base64 من مفاتيح المنتج (تحقق SDK).</li>\n  </ul>\n  <p>\n    خطوة بخطوة: <a href=\"/first-license\" class=\"doc-inline-link\">أنشئ ترخيصك الأول</a>.\n    قواعد حسب النموذج: الشريط الجانبي <strong>License models</strong> · <a href=\"/guides/platform/licenses\" class=\"doc-inline-link\">Licenses (vendor)</a>.\n  </p>\n\n  <h2>6. إعداد SDK (قبل التحقق)</h2>\n  <p>تُحل الإعدادات بهذا الترتيب:</p>\n  <ol style=\"margin: 0.5rem 0 1rem 1.25rem;\">\n    <li><code>SdkConfiguration.Initialize(...)</code> صريح إذا استدعيته في الكود.</li>\n    <li>وإلا أول ملف في مجلد التطبيق: <code>licenpro.settings.json</code>، ثم <code>appsettings.json</code> (قسم <code>LicenPro</code> متداخل اختياري).</li>\n    <li>تُطبَّق القيم الافتراضية إذا لم يُعثر على شيء — أعد تعريف <code>ServerBaseEndpoint</code> للتجريب أو الاستضافة الذاتية.</li>\n  </ol>\n\n  <pre><code>// Typical explicit bootstrap (any host)\nusing LicenPro.Models.Utils;\nusing LicenPro.SDK;\n\nvar settings = new SdkSettings {\n    // Absolute URL ending with /api\n    ServerBaseEndpoint = \"https://licenpro.runasp.net/api\"\n};\nSdkConfiguration.Initialize(settings);</code></pre>\n\n  <div class=\"help-callout warning\">\n    <i class=\"ki-outline ki-information\"></i>\n    <div>\n      <span class=\"callout-title\">خطأ شائع</span>\n      <p>حذف <code>/api</code> أو التوجيه إلى نطاق تسويقي بدلاً من مضيف API يعطل التحقق وsessions وفحوصات التحديث. طابق URL مع نشرك.</p>\n    </div>\n  </div>\n\n  <h2>7. bootstrap سطح المكتب والتحقق</h2>\n  <p>\n    لـ WinForms أو WPF أو مضيفات سطح مكتب أخرى، استدعِ <code>SdkBootstrap.OnApplicationStartup()</code> مرة عند دخول العملية (قبل <code>Application.Run</code>).\n    يحمّل إعدادات JSON الافتراضية ويطبّق أي تحديث منتج مُجهَّز من تشغيل سابق.\n  </p>\n\n  <pre><code>using LicenPro.SDK.AppHosting;\n\nApplicationConfiguration.Initialize();\nSdkBootstrap.OnApplicationStartup();\nApplication.Run(new MainForm());</code></pre>\n\n  <p>\n    استخدم <code>LicenseClient</code> مع <code>LicenseClientOptions</code>: مسارات <code>license.bin</code>، والمفتاح العام، ومفتاح الترخيص، والنوع المتوقع اختيارياً، وproduct id اختياري للتحديثات، وضبط تحذير انتهاء الصلاحية.\n  التحقق الناجح قد يملأ <strong>license cache</strong> على القرص لـ <code>LicenseClient.TryAutoValidateAsync</code> في التشغيل التالي.\n  </p>\n  <p>\n    تعمّق: <a href=\"/sdk/dotnet\" class=\"doc-inline-link\">\u200E.NET SDK</a> · <a href=\"/sdk/configuration\" class=\"doc-inline-link\">Configuration &amp; bootstrap</a> ·\n    <a href=\"/sdk/license-client\" class=\"doc-inline-link\">LicenseClient lifecycle</a> · <a href=\"/sdk/winforms\" class=\"doc-inline-link\">WinForms</a> · <a href=\"/sdk/wpf\" class=\"doc-inline-link\">WPF</a> · <a href=\"/sdk/vbnet\" class=\"doc-inline-link\">VB.NET</a> · <a href=\"/sdk/python\" class=\"doc-inline-link\">Python</a>.\n  </p>" as const;
+import { fig } from '../examples-helpers';
+import { CSPROJ_PUBLIC_KEY, CSPROJ_SETTINGS, DESKTOP_STARTUP, GITIGNORE_SETTINGS, INSTALL_SDK, NEW_TEST_APP, SETTINGS_JSON, VALIDATE_PROGRAM } from '../setup-code';
+
+/** البدء السريع: من حساب فارغ إلى ترخيص تم التحقق منه. روجعت كل خطوة على لوحة التحكم وعلى SDK 1.18.0. */
+export const HTML = `<header class="help-page-header">
+    <h1>البدء السريع</h1>
+    <p class="lead">
+      اتبع هذه الخطوات بالترتيب، من حساب جديد إلى تطبيق يتحقق من ترخيصه: أنشئ <strong>منتجاً</strong> في
+      <strong>لوحة التحكم</strong>، وضع مفتاحين في مشروعك، وأنشئ <strong>ترخيصاً</strong>، ثم تحقق منه باستخدام <strong><bdi>.NET SDK</bdi></strong>.
+    </p>
+  </header>
+
+  <div class="help-callout info">
+    <i class="ki-outline ki-abstract-26"></i>
+    <div>
+      <span class="callout-title">أربعة أشياء يحتاج إليها تطبيقك</span>
+      <p>
+        <strong>المفتاح العام (Public key)</strong> — يُدمج داخل تطبيقك، ويثبت أن ملف الترخيص صادر منك.<br />
+        <strong>مفتاح API</strong> — يوضع في <code>licenpro.settings.json</code> بجوار ملف exe، ويتيح لتطبيقك الاتصال بخادم LicenPro.<br />
+        <strong>ملف الترخيص</strong> (<code>.bin</code>) و<strong>مفتاح الترخيص</strong> — ترسلهما إلى كل عميل.
+      </p>
+    </div>
+  </div>
+
+  <h2>قبل أن تبدأ</h2>
+  <ul style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>حساب على LicenPro: <a href="https://www.licenpro.tech" class="doc-inline-link" target="_blank" rel="noopener noreferrer">www.licenpro.tech</a>. الخطة المجانية (Free) تكفي لهذه الصفحة.</li>
+    <li>تطبيق <bdi>Windows</bdi> على <bdi>.NET Framework 4.6.2</bdi> أو أحدث، أو <bdi>.NET Core 3.1</bdi>، أو <bdi>.NET 6</bdi> حتى <bdi>.NET 10</bdi>، بنسخة <bdi>32-bit</bdi> أو <bdi>64-bit</bdi> (<code>LicenPro.SDK</code> الإصدار 1.19.0 أو أحدث؛ الإصدارات الأقدم تحتاج <bdi>.NET 8</bdi>). راجع <a href="/sdk/dotnet#frameworks" class="doc-inline-link">إصدارات .NET المدعومة و<bdi>32-bit</bdi> و<bdi>64-bit</bdi></a>.</li>
+  </ul>
+
+  <h2>1. أنشئ حسابك</h2>
+  <p>
+    أنشئ حساباً على <a href="https://www.licenpro.tech" class="doc-inline-link" target="_blank" rel="noopener noreferrer">www.licenpro.tech</a> ببريدك الإلكتروني أو عبر Google أو Microsoft. خانة <strong>Institution</strong> في النموذج اختيارية، ولا تفعل سوى حفظ اسم شركة. إذا استخدمت بريداً وكلمة مرور، فافتح رسالة التأكيد
+    وانقر الرابط الذي فيها: يُرفض تسجيل الدخول قبل ذلك. وهذا الرابط يسجّل دخولك أيضاً.
+  </p>
+  <p><strong>هل تعمل مع فريق؟</strong> أنشئ أيضاً <strong>مؤسسة</strong>: <a href="/first-organization" class="doc-inline-link">أنشئ مؤسستك الأولى</a>. هذا اختياري، ويمكنك فعله لاحقاً. تعمل المنتجات والتراخيص وتطبيقك من دونها.</p>
+
+  <h2>2. أنشئ منتجك</h2>
+  <p><strong>المنتج</strong> هو التطبيق الذي ترخّصه. من الشريط الجانبي افتح <strong>Products</strong> وانقر <strong>Create</strong>.</p>
+  <ul style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li><strong>Product Name</strong> — اسم تطبيقك. يجب أن يكون فريداً في LicenPro كله: إذا كان الاسم مستخدماً، فأضف إليه اسم شركتك.</li>
+    <li><strong>Initial Version</strong> — إصدارك الأول، مثل <code>1.0.0</code>، ومعه <strong>Release Level</strong> (اختر Stable للإصدار العادي).</li>
+    <li>إذا كانت لديك مؤسسة، فسيعرض النموذج أيضاً <strong>Add to institution</strong> (اختياري).</li>
+  </ul>
+  <p>انقر <strong>Create Product</strong>: يظهر المنتج في القائمة. تُنشأ معه مفاتيح التوقيع الخاصة به (RSA)، ولا تحتاج إلى توليد أي شيء.</p>
+  <p>الشرح الكامل: <a href="/first-product" class="doc-inline-link">أنشئ منتجك الأول</a>.</p>
+
+  <h2 id="public-key">3. ضع المفتاح العام داخل تطبيقك</h2>
+  <p>جرّب ذلك أولاً في تطبيق اختبار صغير. افتح نافذة الأوامر (terminal) وأنشئ واحداً:</p>
+  ${NEW_TEST_APP}
+  <p>نفّذ الخطوات 3 و4 و6 في هذا المجلد. وبعد ذلك تفعل الشيء نفسه في تطبيقك الحقيقي.</p>
+  <ol style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>افتح منتجك، ثم <strong>Settings</strong>، وانتقل إلى <strong>License signing keys (RSA)</strong>.</li>
+    <li>تحت <strong>Build into your app</strong> انسخ <strong>Public key (Base64)</strong>.</li>
+    <li>في مجلد المشروع، بجوار ملف <code>.csproj</code>، أنشئ ملفاً نصياً باسم <code>LicenPro.PublicKey.txt</code> والصق المفتاح فيه.</li>
+    <li>أضف الملف إلى <code>.csproj</code> كمورد مدمج (embedded resource):</li>
+  </ol>
+  ${CSPROJ_PUBLIC_KEY}
+  ${fig('product-keys-build-into-app.png', 'Product Settings، قسم License signing keys (RSA): جزء Build into your app وفيه المفتاح العام وزر Copy', '(1) المفتاح العام وبجواره زر <strong>Copy</strong>. المفتاح الظاهر في الصورة مجرد مثال.')}
+  <p>يمكنك أيضاً وضع المفتاح في الكود عبر <code>LicenseClientOptions.PublicKey</code>. وفي اللوحة نفسها ملف جاهز للغات <bdi>C#</bdi> و<bdi>VB.NET</bdi> و<bdi>Python</bdi> و<bdi>C++</bdi> و<bdi>Java</bdi>.</p>
+  <div class="help-callout warning">
+    <i class="ki-outline ki-shield"></i>
+    <div>
+      <span class="callout-title">من المفيد أن تعرف</span>
+      <p>
+        لا تضع المفتاح العام في <code>licenpro.settings.json</code> ولا في ملف نصي بجوار exe: يتجاهله SDK هناك، ويعرض تطبيقك الرسالة <strong>Public Key Not Configured</strong>.
+        تُنشأ المفاتيح مرة واحدة، ولا يوجد Regenerate في لوحة التحكم: فالتطبيقات المبنية بمفتاح قديم ترفض ملفات الترخيص الجديدة. وإذا لزم استبدالها يومًا فدعم LicenPro يفعل ذلك معك. المفتاح العام ليس سراً؛ أما المفتاح الخاص فيبقى على الخادم.
+      </p>
+    </div>
+  </div>
+
+  <h2 id="api-key">4. أنشئ مفتاح API وضعه بجوار تطبيقك</h2>
+  <p>يحتاج تطبيقك إلى مفتاح API لتفعيل الترخيص. من دونه يُرفض التفعيل الأول.</p>
+  <ol style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>من الشريط الجانبي افتح <strong>Settings</strong>، ثم <strong>API keys</strong>، وانقر <strong>Generate API Key</strong>.</li>
+    <li>اكتب له اسماً في <strong>Name</strong>، مثل اسم تطبيقك. اترك <strong>Expiration Date</strong> فارغاً: فعندما تنتهي صلاحية المفتاح يُرفض كل تطبيق يستخدمه عند فحصه التالي عبر الإنترنت.</li>
+    <li>انقر <strong>Generate Key</strong> وانسخ المفتاح. يظهر مرة واحدة فقط.</li>
+    <li>بجوار ملف <code>.csproj</code>، أنشئ ملفاً باسم <code>licenpro.settings.json</code> وضع مفتاحك فيه:</li>
+  </ol>
+  ${SETTINGS_JSON}
+  <ol start="5" style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>اجعل الملف يُنسخ إلى مجلد الإخراج، ليكون بجوار ملف exe:</li>
+  </ol>
+  ${CSPROJ_SETTINGS}
+  <ol start="6" style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>لا ترفع الملف إلى git. أضف هذا السطر إلى <code>.gitignore</code>:</li>
+  </ol>
+  ${GITIGNORE_SETTINGS}
+  ${fig('account-generate-api-key.png', 'نافذة Generate API Key: الاسم والوصف وتاريخ الانتهاء', 'نافذة <strong>Generate API Key</strong>: (1) الاسم، (2) اترك التاريخ فارغاً، (3) <strong>Generate Key</strong>.')}
+  <p>مفتاح API واحد يعمل مع كل المنتجات التي يديرها حسابك. ضع الملف في برنامج التثبيت أيضاً: يحتاج إليه التطبيق على جهاز عميلك.
+  يستطيع العميل فتح هذا الملف، وهذا متوقع: فبالمفتاح وحده لا يمكن لأحد دخول لوحة التحكم الخاصة بك أو إنشاء تراخيص (الاستثناء الوحيد: إذا فعّلت <strong>Self-service trials</strong>، فيستطيع التطبيق أن يبدأ به فترة تجريبية).
+  وإذا كان لديك ملف <code>appsettings.json</code>، فيمكنك وضع جزء <code>LicensingSecrets</code> نفسه فيه بدلاً من ذلك.</p>
+
+  <h3 id="api-key-messages">إذا رفض التطبيق مفتاح API</h3>
+  <table class="doc-table">
+    <thead><tr><th>الرسالة</th><th>السبب</th><th>ما عليك فعله</th></tr></thead>
+    <tbody>
+      <tr><td><code>Missing API key</code></td><td>لم يجد التطبيق مفتاحاً: ملف <code>licenpro.settings.json</code> ليس بجوار exe، أو <code>ApiKey</code> فارغ أو خارج <code>LicensingSecrets</code> (قسم <code>LicenPro</code> لا يصلح للمفتاح)، أو صيغة JSON غير سليمة.</td><td>انظر في المجلد الذي فيه exe (مثل <code>bin\\Debug\\net8.0</code>)، وافتح الملف وقارنه بالمثال أعلاه.</td></tr>
+      <tr><td><code>Invalid API key</code></td><td>المفتاح خاطئ أو أُلغي، أو ما زال نص المثال في الملف.</td><td>أنشئ مفتاحاً جديداً والصقه من جديد.</td></tr>
+      <tr><td><code>API key expired</code></td><td>كان للمفتاح تاريخ انتهاء.</td><td>أنشئ مفتاحاً بلا تاريخ وأرسل الملف الجديد إلى عملائك.</td></tr>
+      <tr><td><code>This API key does not belong to the product of this license.</code></td><td>أُنشئ المفتاح من حساب لا يدير هذا المنتج.</td><td>أنشئ المفتاح من الحساب المالك للمنتج.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. أنشئ ترخيصاً ونزّل ملفه</h2>
+  <ol style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>افتح منتجك، ثم <strong>Licenses</strong>، وانقر <strong>New License</strong>.</li>
+    <li>اختر نوع الترخيص. النوع <strong>Perpetual</strong> أو <strong>Trial</strong> مناسب لأول تجربة، وكلاهما متاح في الخطة المجانية. الأنواع الأخرى تحتاج إلى خطة Pro. انقر <strong>Next</strong>.</li>
+    <li>اترك <strong>Online</strong> كما هو وانقر <strong>Next</strong>.</li>
+    <li>اختر <strong>Software Release</strong>، واكتب <strong>License Name</strong>، وانقر <strong>Next</strong>.</li>
+    <li>انقر <strong>Generate License</strong>.</li>
+    <li>انقر <strong>Copy</strong> بجوار مفتاح الترخيص، ثم <strong>Download license file</strong>. تحصل على ملف ينتهي اسمه بـ <code>_license.bin</code>. وتجد الاثنين لاحقاً في صفحة الترخيص أيضاً.</li>
+  </ol>
+  <p>أرسل الملف ومفتاح الترخيص إلى عميلك. لا يحتاج العملاء أبداً إلى المفتاح العام ولا إلى مفتاح API.</p>
+  <p>خطوة بخطوة: <a href="/first-license" class="doc-inline-link">أنشئ ترخيصك الأول</a>. ولمعرفة أي نوع تختار: <a href="/perpetual-license" class="doc-inline-link">نماذج الترخيص</a> في الشريط الجانبي.</p>
+
+  <h2 id="validate">6. تحقق من الترخيص في تطبيقك</h2>
+  <p>في مجلد تطبيق الاختبار، ثبّت SDK:</p>
+  ${INSTALL_SDK}
+  <p>استبدل كل ما في <code>Program.cs</code> بهذا الكود، وضع فيه مسار ملفك ومفتاح الترخيص، ثم شغّله بالأمر <code>dotnet run</code>:</p>
+  ${VALIDATE_PROGRAM}
+  <p>
+    شغّله والإنترنت متصل. يكتب SDK أولاً بضعة أسطر من السجل (log)؛ ويجب أن يكون السطر الأخير <code>Licensed: Perpetual</code> (أو النوع الذي اخترته). ويظهر الجهاز في لوحة التحكم تحت <strong>Activations</strong>.
+    إذا رُفض الترخيص فالرسالة تذكر السبب: راجع الجدول في الخطوة 4، أو <a href="/first-license#problems" class="doc-inline-link">مشكلات أثناء الاختبار</a>.
+  </p>
+
+  <h2>7. أضفه إلى تطبيق سطح مكتب</h2>
+  <p>
+    استدعِ <code>SdkBootstrap.OnApplicationStartup()</code> مرة واحدة، قبل أن تُفتح أول نافذة. فهو يقرأ ملف الإعدادات ويكمل أي
+    <a href="/sdk/auto-updates" class="doc-inline-link">تحديث</a> معلّق. هذا ملف <code>Program.cs</code> لتطبيق WinForms؛ أما WPF فراجع <a href="/sdk/wpf" class="doc-inline-link">صفحة WPF</a>.
+  </p>
+  ${DESKTOP_STARTUP}
+  <p>
+    بعد ذلك أنشئ <code>LicenseClient</code> واحداً، ودع العميل يختار ملف الترخيص ويكتب مفتاح الترخيص، ثم استدعِ <code>ValidateAsync</code>.
+    ولكي لا يكتب العميل المفتاح عند كل تشغيل، تحقق باستخدام <code>LicenseClient.ValidateAndCacheAsync</code>، فهو يحتفظ أيضاً بنسخة على الجهاز، ثم استدعِ
+    <code>LicenseClient.TryAutoValidateAsync</code> عند التشغيل التالي.
+  </p>
+  <div id="install-folder" class="help-callout warning">
+    <i class="ki-outline ki-folder"></i>
+    <div>
+      <span class="callout-title">أين تثبّت تطبيقك</span>
+      <p>ثبّته في مجلد يستطيع العميل الكتابة فيه، مثل <code>%LocalAppData%\\Programs\\MyApp</code>، وليس في <code>Program Files</code>. يحتفظ SDK بمجلد <code>Logs</code> وبنسخته من الترخيص بجوار ملف exe. وحيث لا يستطيع المستخدم العادي الكتابة، يتوقف تطبيقك عند بدء التشغيل بالخطأ <code>UnauthorizedAccessException</code>، أو لا يستطيع حفظ الترخيص.</p>
+    </div>
+  </div>
+  <p>
+    التالي: <a href="/sdk/winforms" class="doc-inline-link">WinForms</a> · <a href="/sdk/wpf" class="doc-inline-link">WPF</a> · <a href="/sdk/dotnet" class="doc-inline-link"><bdi>.NET SDK</bdi></a> ·
+    <a href="/sdk/configuration" class="doc-inline-link">الإعداد</a> · <a href="/sdk/license-client" class="doc-inline-link">دورة حياة LicenseClient</a> · <a href="/sdk/vbnet" class="doc-inline-link">VB.NET</a> · <a href="/sdk/python" class="doc-inline-link">Python</a>.
+  </p>
+  <p>ما يحدث عندما يتحقق تطبيقك من ترخيص <strong>Online</strong>:</p>`;

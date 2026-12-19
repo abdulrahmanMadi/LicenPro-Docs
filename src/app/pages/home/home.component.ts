@@ -27,7 +27,7 @@ import { getHomeCards, type HomeCard } from '../../docs/content/home.content';
         <h2>{{ 'docs.home.help.title' | t }}</h2>
         <p>{{ 'docs.home.help.lead' | t }}</p>
         <div class="help-links">
-          <a href="https://licenpro.tech/support" class="help-item">
+          <a href="https://www.licenpro.tech/dashboard/support" class="help-item">
             <i class="ki-outline ki-support"></i>
             <span>{{ 'docs.home.help.support' | t }}</span>
           </a>

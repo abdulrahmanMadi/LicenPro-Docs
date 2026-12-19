@@ -17,917 +17,903 @@ const HOST = 'https://licenpro.runasp.net';
 export const PLATFORM_GUIDES_FR: Record<string, DocTopic> = {
   overview: {
     title: "Vue d'ensemble du système",
-    lead: "Comment le tableau de bord LicenPro, l'API REST hébergée et les SDK clients s'articulent — de la première configuration produit jusqu'à la validation à l'exécution dans votre application livrée. Des guides SDK existent aujourd'hui pour .NET, VB.NET et Python (aperçu) ; Java est prévu.",
+    lead: "Comment le tableau de bord LicenPro, l'API REST hébergée et les SDK clients fonctionnent ensemble — de la première configuration d'un produit jusqu'à la validation dans l'application que vous livrez. Des guides SDK existent aujourd'hui pour .NET, VB.NET et Python (pip install licenpro) ; Java et C++ sont en préversion.",
     body: `
       <figure class="doc-figure doc-figure--hero doc-figure-card">
-        <button type="button" class="doc-figure-view-link" data-doc-image-lightbox="/assets/docs/overview1.png" data-doc-image-alt="Flux LicenPro : tableau de bord pour la configuration éditeur, API REST pour les opérations runtime, et SDK clients dans les applications clientes (SDK multilingues et exemples prévus)" aria-label="Afficher le diagramme de flux en taille réelle">
-          <img src="assets/docs/overview1.png" alt="Flux LicenPro : tableau de bord pour la configuration éditeur, API REST pour les opérations runtime, et SDK clients dans les applications clientes (SDK multilingues et exemples prévus)" loading="lazy" decoding="async" />
+        <button type="button" class="doc-figure-view-link" data-doc-image-lightbox="/assets/docs/overview1.png" data-doc-image-alt="Flux LicenPro : tableau de bord pour la configuration par l'éditeur, API REST pour l'exécution, et SDK clients dans les applications des clients" aria-label="Afficher le diagramme de flux en taille réelle">
+          <img src="assets/docs/overview1.png" alt="Flux LicenPro : tableau de bord pour la configuration par l'éditeur, API REST pour l'exécution, et SDK clients dans les applications des clients" loading="lazy" decoding="async" />
         </button>
         <figcaption class="doc-figure-caption">Cliquez sur l'image pour ouvrir l'aperçu en pleine résolution.</figcaption>
       </figure>
       <div class="help-callout info help-callout--plain"><i class="ki-outline ki-information" aria-hidden="true"></i><div>
-        <span class="callout-title">Trois surfaces</span>
-        <p><strong>Tableau de bord</strong> (JWT) : les éditeurs y définissent produits, versions, clés et licences.
-        L'<strong>API REST</strong> est la frontière d'automatisation et runtime pour la validation, les activations, les sessions et la télémétrie.
-        Les <strong>SDK clients</strong> s'intègrent dans votre application et vérifient le matériel de licence signé avec la clé publique du produit. Le <strong>SDK .NET</strong> est disponible aujourd'hui ; LicenPro étend vers des <strong>SDK de première classe pour plus de langages et runtimes</strong> (par ex. VB, Java, Python), et cette documentation ajoutera des <strong>exemples spécifiques à chaque langage</strong> pour chaque stack aux côtés de l'API REST — tout environnement peut s'intégrer via HTTPS en attendant.</p>
+        <span class="callout-title">Trois parties</span>
+        <p>Le <strong>tableau de bord</strong> (JWT) est l'endroit où les éditeurs définissent les produits, les versions, les clés et les licences.
+        L'<strong>API REST</strong> sert à l'automatisation et à l'exécution : validation, activations, sessions et télémétrie.
+        Les <strong>SDK clients</strong> sont livrés dans votre application et vérifient les licences signées avec la clé publique du produit. Des SDK existent pour <strong>.NET</strong>, <strong>VB.NET</strong> et <strong>Python</strong> (<code>pip install licenpro</code>) ; Java et C++ sont en préversion. Tout autre langage peut appeler l'API REST.</p>
       </div></div>
       <div class="help-callout info help-callout--plain"><i class="ki-outline ki-key" aria-hidden="true"></i><div>
-        <span class="callout-title">Identifiants en un coup d'œil</span>
-        <p><strong>Appels HTTP tableau de bord et gestion</strong> : <code>Authorization: Bearer &lt;JWT&gt;</code> après connexion. Ce JWT est lié à <strong>votre session opérateur</strong> (qui vous êtes dans le portail éditeur). Utilisez-le pour les routes qui gèrent institutions, produits, licences, etc. — ne le collez jamais dans les applications clientes.</p>
-        <p><strong>Validation anonyme depuis serveurs ou SDK client</strong> : <code>X-API-KEY</code> du produit sur des routes comme <code>POST /api/Licenses/validate</code>. Vous <strong>créez et copiez cette clé depuis le tableau de bord</strong> dans la <strong>zone API / identifiants du produit</strong>, ou là où votre déploiement l'affiche pour l'utilisateur connecté (y compris pages <strong>compte ou profil</strong> listant les clés produit). Ce n'est <strong>pas</strong> votre mot de passe. Traitez-la comme un secret : stockez-la en config serveur ou coffre sécurisé ; intégrez-la aux binaires utilisateur final uniquement si vous l'embarquez volontairement pour des appels produit anonymes.</p>
-        <p><strong>Matériel de signature RSA</strong> : chaque produit a une <strong>clé privée de signature</strong> qui reste sur LicenPro / votre frontière hébergée — <strong>ne la distribuez jamais</strong> et <strong>ne la mettez jamais</strong> dans les binaires clients. Apps et SDK n'utilisent que la <strong>clé publique</strong> (ou matériel public équivalent) pour vérifier que <code>license.bin</code> a été signé pour ce produit. En bref : <strong>JWT</strong> = opérateur éditeur ; <strong>X-API-KEY</strong> = identité produit pour appels API anonymes ; <strong>clé publique</strong> = vérifier les licences sur le terrain ; <strong>clé privée</strong> = reste côté serveur uniquement.</p>
+        <span class="callout-title">Les clés en un coup d'œil</span>
+        <p><strong>Jeton de connexion (JWT)</strong> — pour les personnes qui utilisent le tableau de bord. Toutes les routes de gestion (institutions, produits, licences) le demandent : <code>Authorization: Bearer &lt;token&gt;</code>. Ne le mettez jamais dans l'application d'un client.</p>
+        <p><strong>Clé API</strong> — pour votre application. Créez-la dans <strong>Settings → API keys</strong> ; une seule clé fonctionne pour tous les produits gérés par votre compte. Le SDK l'envoie comme <code>X-API-KEY</code>. Elle fonctionne seulement sur les routes que le SDK utilise, comme <code>POST /api/Licenses/validate</code>. ${link('/quick-start#api-key', 'Où la mettre')}.</p>
+        <p><strong>Clé publique</strong> — une par produit, intégrée à votre application pour vérifier les fichiers de licence. <strong>Clé privée</strong> — reste sur le serveur LicenPro et signe les fichiers.</p>
       </div></div>
-      <p>Base API hébergée (cloud) : <code>${HOST}/api</code>. Résumés route par route : ${link('/api/overview', "Vue d\\\\'ensemble API REST")}.</p>
+      <p>Base de l'API hébergée (cloud) : <code>${HOST}/api</code>. Résumés route par route : ${link('/api/overview', "Vue d'ensemble REST API")}.</p>
 
       <h2>Qui fait quoi</h2>
       <figure class="doc-figure doc-figure--hero doc-figure-card">
-        <button type="button" class="doc-figure-view-link" data-doc-image-lightbox="/assets/docs/platform-overview-who-does-what.png" data-doc-image-alt="Qui fait quoi : opérateurs éditeur dans le tableau de bord, intégrateurs et automatisation depuis CI et facturation, applications clientes avec SDK ou HTTPS — le tout via l'API REST LicenPro" aria-label="Afficher le diagramme qui fait quoi en taille réelle">
-          <img src="assets/docs/platform-overview-who-does-what.png" alt="Qui fait quoi : opérateurs éditeur dans le tableau de bord, intégrateurs et automatisation depuis CI et facturation, applications clientes avec SDK ou HTTPS — le tout via l'API REST LicenPro" loading="lazy" decoding="async" />
+        <button type="button" class="doc-figure-view-link" data-doc-image-lightbox="/assets/docs/platform-overview-who-does-what.png" data-doc-image-alt="Qui fait quoi : opérateurs éditeur dans le tableau de bord, intégrateurs et automatisation depuis la CI et la facturation, applications des clients avec le SDK ou HTTPS — le tout via l'API REST LicenPro" aria-label="Afficher le diagramme qui fait quoi en taille réelle">
+          <img src="assets/docs/platform-overview-who-does-what.png" alt="Qui fait quoi : opérateurs éditeur dans le tableau de bord, intégrateurs et automatisation depuis la CI et la facturation, applications des clients avec le SDK ou HTTPS — le tout via l'API REST LicenPro" loading="lazy" decoding="async" />
         </button>
         <figcaption class="doc-figure-caption">Cliquez sur l'image pour ouvrir l'aperçu en pleine résolution.</figcaption>
       </figure>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Opérateurs éditeur</strong> — travaillent dans le tableau de bord navigateur sous votre institution ; création quotidienne de produits, versions, clés et licences.</li>
-        <li><strong>Intégrateurs et automatisation</strong> — appellent la même surface HTTPS depuis CI, facturation ou outils internes (JWT pour routes opérateur, ou clé produit uniquement où la route est conçue pour accès anonyme).</li>
-        <li><strong>Applications clientes</strong> — utilisent un SDK client supporté (aujourd'hui : .NET) ou appellent l'API REST depuis votre stack ; vérifient <code>license.bin</code> hors ligne avec la clé publique et rafraîchissent optionnellement l'état en ligne contre <code>${HOST}/api</code>. Plus de SDK par langage et exemples prévus (p.ex. VB, Java, Python).</li>
+        <li><strong>Opérateurs éditeur</strong> — les personnes de votre institution qui utilisent le tableau de bord pour créer les produits, les versions et les licences.</li>
+        <li><strong>Intégrateurs</strong> — appellent les routes de gestion depuis des outils internes avec un jeton de connexion du tableau de bord. Une clé API ne fonctionne pas sur ces routes.</li>
+        <li><strong>Applications des clients</strong> — utilisent le SDK (.NET, VB.NET, Python) ou appellent l'API REST ; elles vérifient <code>license.bin</code> hors ligne avec la clé publique et peuvent actualiser l'état en ligne auprès de <code>${HOST}/api</code>.</li>
       </ul>
 
       <h2>Phase 1 — Configurer (tableau de bord)</h2>
-      <p>C'est le côté gauche du diagramme : tout ce que vous faites avant qu'une machine cliente n'exécute votre app.</p>
+      <p>C'est le côté gauche du diagramme : tout ce que vous faites avant que l'ordinateur d'un client ne lance votre application.</p>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Institution</strong> — frontière locataire pour membres, invitations et produits.</li>
-        <li><strong>Produit</strong> — ancrage pour clés API, versions, droits et chaque licence émise.</li>
-        <li><strong>Versions</strong> — lignes de version pour cibler builds ou canaux dans licences et contrôles de mise à jour.</li>
-        <li><strong>Fonctionnalités et jeux de droits</strong> — regroupement optionnel de capacités en SKU assignés aux licences.</li>
-        <li><strong>Clés RSA</strong> — générer par produit avant d'émettre des licences ; seule la clé publique est distribuée aux apps.</li>
-        <li><strong>Licences</strong> — choisir le modèle (perpétuel, essai, abonnement, flottant, concurrent, nœud verrouillé, basé crédits, basé usage, …), définir limites, exporter <code>license.bin</code> et la clé de licence.</li>
+        <li><strong>Institution</strong> (facultative) — pour une équipe : ses membres, ses invitations et ses produits.</li>
+        <li><strong>Produit</strong> — le point d'attache des clés de signature, des versions, des droits et de chaque licence créée.</li>
+        <li><strong>Versions</strong> — les lignes de version, pour que les licences et les contrôles de mise à jour visent un build ou un canal précis.</li>
+        <li><strong>Fonctionnalités et jeux de droits</strong> — pour regrouper, si vous le voulez, des capacités en offres que vous assignez aux licences.</li>
+        <li><strong>Clés RSA</strong> — créées avec le produit ; copiez la clé publique dans votre application.</li>
+        <li><strong>Clé API</strong> — créez-la dans <strong>Settings → API keys</strong> et placez-la à côté de votre application (${link('/quick-start#api-key', 'comment faire')}).</li>
+        <li><strong>Licences</strong> — choisissez le modèle (Perpetual, Trial, Subscription, Floating, Concurrent, Node-Locked, Credit-Based, Usage-Based, …), fixez les limites, exportez <code>license.bin</code> et la clé de licence.</li>
       </ol>
-      <p>Lectures approfondies : ${link('/guides/platform/organizations', 'Institutions')} · ${link('/first-organization', 'Première institution')} · ${link('/guides/platform/products', 'Produits')} · ${link('/guides/platform/releases', 'Versions')} · ${link('/guides/platform/features-entitlements', 'Fonctionnalités et droits')} · ${link('/rsa-keys', 'Clés RSA')} · ${link('/guides/platform/licenses', 'Licences (éditeur)')} · ${link('/first-product', 'Premier produit')} · ${link('/first-license', 'Première licence')}.</p>
+      <p>Pour aller plus loin : ${link('/guides/platform/organizations', 'Institutions')} · ${link('/first-organization', 'Première institution')} · ${link('/guides/platform/products', 'Produits')} · ${link('/guides/platform/releases', 'Versions')} · ${link('/guides/platform/features-entitlements', 'Fonctionnalités et droits')} · ${link('/rsa-keys', 'Clés RSA')} · ${link('/guides/platform/licenses', 'Licences (éditeur)')} · ${link('/first-product', 'Premier produit')} · ${link('/first-license', 'Première licence')}.</p>
 
       <h2>Carte de navigation du tableau de bord</h2>
-      <p>Zones principales de la barre latérale et où en savoir plus :</p>
+      <p>Les parties principales de la barre latérale, et où en savoir plus :</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Accueil</strong> (<code>/dashboard</code>) — widgets KPI, licences/produits récents.</li>
-        <li><strong>Institutions</strong> — ${link('/guides/platform/organizations', 'Guide institutions')} · onglets : Aperçu, Produits, Membres, Invitations, Audit, Paramètres.</li>
-        <li><strong>Produits</strong> — ${link('/guides/platform/products', 'Guide produits')} · onglets : Aperçu, Fonctionnalités, Droits, Versions, Licences, Utilisateurs, Matrice d'accès, Audit, Paramètres.</li>
-        <li><strong>Versions</strong> — ${link('/guides/platform/releases', 'Guide versions')} (global + onglet par produit).</li>
-        <li><strong>Licences</strong> — ${link('/guides/platform/licenses', 'Guide licences')} · assistant + onglets détail (Aperçu, Activations, Sessions, Usage, Appareil).</li>
-        <li><strong>Activations</strong> — ${link('/guides/platform/activations', 'Guide activations')}.</li>
-        <li><strong>Sessions</strong> — ${link('/guides/platform/sessions', 'Guide sessions')}.</li>
-        <li><strong>Essais</strong> — ${link('/guides/platform/trials', 'Guide essais')}.</li>
-        <li><strong>Stockage</strong> — ${link('/guides/platform/storage', 'Guide stockage')} (Drive, OneDrive, serveur personnalisé, compatible S3).</li>
-        <li><strong>Analytique</strong> — ${link('/guides/platform/analytics', 'Guide analytique')}.</li>
-        <li><strong>Paramètres du compte</strong> — ${link('/guides/platform/account-settings', 'Paramètres du compte')} (profil, sécurité, forfait, clés API).</li>
-        <li><strong>Mon audit</strong> (<code>/dashboard/audit-logs</code>) — piste d'audit personnelle ; voir guide Analytique.</li>
+        <li><strong>Dashboard</strong> (<code>/dashboard</code>) — totaux, graphiques, activations récentes, principaux produits et licences qui se terminent bientôt.</li>
+        <li><strong>Institutions</strong> — ${link('/guides/platform/organizations', 'Guide Institutions')} · onglets : Overview, Products, Members, Invitations, Audit Logs, Settings.</li>
+        <li><strong>Products</strong> — ${link('/guides/platform/products', 'Guide Produits')} · onglets : Overview, Features, Entitlement Sets, Usage API, Releases, Licenses, Users, Access Matrix, Audit Logs, Settings. Meter Plans apparaît quand le produit a une licence Credit-Based ou Usage-Based.</li>
+        <li><strong>Releases</strong> — ${link('/guides/platform/releases', 'Guide Versions')} (liste globale + onglet par produit).</li>
+        <li><strong>Licenses</strong> — ${link('/guides/platform/licenses', 'Guide Licences')} · assistant + onglets de détail (Overview, Activations, Active Sessions, Device Binding, Access Attempts, Usage).</li>
+        <li><strong>Activations</strong> — ${link('/guides/platform/activations', 'Guide Activations')}.</li>
+        <li><strong>Sessions</strong> — ${link('/guides/platform/sessions', 'Guide Sessions')}.</li>
+        <li><strong>Trials</strong> — ${link('/guides/platform/trials', 'Guide Essais')}.</li>
+        <li><strong>Storage</strong> — ${link('/guides/platform/storage', 'Guide Stockage')} (Drive, OneDrive, serveur personnalisé, compatible S3).</li>
+        <li><strong>Analytics</strong> — ${link('/guides/platform/analytics', 'Guide Analytics')}.</li>
+        <li><strong>Settings</strong> — ${link('/guides/platform/account-settings', 'Paramètres du compte')} (profil, sécurité, plan, clés API).</li>
+        <li><strong>My Audit Logs</strong> (<code>/dashboard/audit-logs</code>) — vos actions, et ce que vos applications font avec vos clés API (plan Pro).</li>
       </ul>
+
+      <p>Un client qui n'a pas de produit à lui voit un menu plus court : Dashboard, My Licenses, Downloads, Support et Settings.</p>
 
       <h2>Phase 2 — Exploiter (API REST)</h2>
-      <p>Le centre du diagramme : la frontière hébergée à <code>${HOST}/api</code> (substituez votre hôte en auto-hébergement).</p>
+      <p>Le milieu du diagramme : le serveur LicenPro à l'adresse <code>${HOST}/api</code>.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Validation en ligne</strong> — <code>POST /api/Licenses/validate</code> avec <code>X-API-KEY</code> produit quand vous voulez que le serveur évalue politique, liaison matérielle ou révocation en temps réel.</li>
-        <li><strong>Activations et sessions</strong> — application optionnelle des sièges, concurrence flottante et visibilité type heartbeat pour support et conformité.</li>
-        <li><strong>Télémétrie et mises à jour</strong> — routes SDK pour paramètres, métadonnées de mise à jour et envoi optionnel de logs (voir sujets SDK).</li>
-        <li><strong>Automatisation</strong> — provisionner ou retirer des licences depuis jobs backend via routes gestion JWT selon votre RBAC.</li>
+        <li><strong>Validation en ligne</strong> — <code>POST /api/Licenses/validate</code> avec votre <code>X-API-KEY</code> : le serveur vérifie la licence, l'appareil et si elle a été révoquée.</li>
+        <li><strong>Activations et sessions</strong> — en option : limite des sièges, nombre d'utilisateurs Floating en même temps, et visibilité par heartbeat pour le support et la conformité.</li>
+        <li><strong>Télémétrie et mises à jour</strong> — les routes que le SDK utilise pour trouver les mises à jour et pour envoyer ses erreurs (activé par défaut ; définissez votre propre <code>Logger</code> pour changer cela).</li>
+        <li><strong>Automatisation</strong> — les routes de gestion demandent le jeton de connexion d'un utilisateur qui gère le produit.</li>
       </ul>
-      <p>Commencez ici : ${link('/api/overview', "Vue d\\\\'ensemble API REST")} · ${link('/api/licenses', 'API Licences')} · ${link('/api/activations-sessions', 'Activations et sessions')} · ${link('/api/telemetry', 'Télémétrie et logs')}.</p>
+      <p>Commencez ici : ${link('/api/overview', "Vue d'ensemble REST API")} · ${link('/api/licenses', 'API Licences')} · ${link('/api/activations-sessions', 'Activations et sessions')} · ${link('/api/telemetry', 'Télémétrie et journaux')}.</p>
 
       <h2>Phase 3 — Appliquer (SDK clients)</h2>
-      <p>Le côté droit : code embarqué dans votre processus. <strong>.NET</strong> est entièrement couvert sur ce site aujourd'hui ; d'autres SDK et <strong>exemples dédiés par langage</strong> (VB, Java, Python, etc.) apparaîtront ici à mesure de leur publication. En attendant, toute stack peut utiliser le même contrat HTTPS que l'API REST.</p>
-      <p>Les étapes suivantes utilisent les types et points d'entrée <strong>.NET</strong> actuels ; d'autres SDK reproduiront le même cycle de vie avec des API idiomatiques par langage.</p>
+      <p>Le côté droit du diagramme : le code livré dans votre application. Les étapes ci-dessous utilisent les noms <strong>.NET</strong> ; VB.NET et Python suivent les mêmes étapes.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Bootstrap une fois</strong> — résoudre <code>ServerBaseEndpoint</code> (doit inclure <code>/api</code>), charger les paramètres JSON si utilisés, puis exécuter <code>SdkBootstrap.OnApplicationStartup()</code> sur hôtes desktop avant l'UI.</li>
-        <li><strong>Confiance hors ligne</strong> — <code>LicenseClient</code> vérifie la signature RSA sur <code>license.bin</code> avec le matériel de clé publique embarqué ; pas de clé privée côté client.</li>
-        <li><strong>Rafraîchissement en ligne</strong> — chemins optionnels vers <code>${HOST}/api</code> pour rafraîchissement validation, activations, sessions, usage fonctionnalités et mises à jour sensibles à la licence.</li>
+        <li><strong>Un seul démarrage</strong> — appelez <code>SdkBootstrap.OnApplicationStartup()</code> dans les applications de bureau, avant la première fenêtre. L'adresse du serveur est déjà intégrée.</li>
+        <li><strong>Confiance hors ligne</strong> — <code>LicenseClient</code> vérifie la signature RSA de <code>license.bin</code> avec la clé publique intégrée ; aucune clé privée dans le client.</li>
+        <li><strong>Contrôles du serveur</strong> — une licence Online interroge le serveur à chaque fois. Une licence Offline a besoin du serveur une fois sur chaque appareil ; ensuite, l'application vérifie le fichier.</li>
       </ul>
-      <p>Poursuivre avec ${link('/sdk/overview', "Vue d\\\\'ensemble SDK .NET")} · ${link('/sdk/configuration', 'Configuration et bootstrap')} · ${link('/sdk/dotnet', 'Intégration .NET')} · ${link('/sdk/license-client', 'Cycle de vie LicenseClient')}.</p>
+      <p>Continuez avec ${link('/sdk/overview', "Vue d'ensemble du .NET SDK")} · ${link('/sdk/configuration', 'Configuration et initialisation')} · ${link('/sdk/dotnet', 'Intégration .NET')} · ${link('/sdk/license-client', 'Cycle de vie LicenseClient')}.</p>
 
-      <h2>Chemins runtime optionnels</h2>
-      <p>Après la boucle principale, les équipes ajoutent généralement un ou plusieurs des éléments suivants :</p>
+      <h2>Options à l'exécution</h2>
+      <p>Quand l'essentiel fonctionne, les équipes ajoutent en général un ou plusieurs de ces éléments :</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Activations et sessions</strong> — ${link('/sessions-activations', 'Guide sessions et activations')} et pages ${link('/guides/platform/activations', 'Activations')} / ${link('/guides/platform/sessions', 'Sessions')}.</li>
-        <li><strong>Modèles de licence</strong> — perpétuel, essai, abonnement, flottant, concurrent, nœud verrouillé, basé crédits, basé usage (barre latérale <em>Modèles de licence</em>).</li>
-        <li><strong>Webhooks</strong> — ${link('/webhooks', 'Webhooks')} pour événements de cycle de vie vers votre backend sans polling.</li>
-        <li><strong>Mises à jour et logging</strong> — ${link('/sdk/updates-logging', 'Mises à jour SDK et logging')} pour contrôles de mise à jour sensibles à la licence et logs structurés.</li>
+        <li><strong>Activations et sessions</strong> — ${link('/sessions-activations', 'Guide sessions et activations')} et les pages ${link('/guides/platform/activations', 'Activations')} / ${link('/guides/platform/sessions', 'Sessions')} de la plateforme.</li>
+        <li><strong>Modèles de licence</strong> — Perpetual, Trial, Subscription, Floating, Concurrent, Node-Locked, Credit-Based, Usage-Based (<em>Modèles de licence</em> dans la barre latérale).</li>
+        <li><strong>Webhooks</strong> — ${link('/webhooks', 'Webhooks')} du compteur d'utilisation : votre serveur est prévenu quand un jour ou un mois d'utilisation se termine.</li>
+        <li><strong>Mises à jour et journaux</strong> — ${link('/sdk/updates-logging', 'Mises à jour et journaux du SDK')} pour les contrôles de mise à jour liés à la licence et les journaux structurés.</li>
       </ul>
     `,
   },
   organizations: {
     title: "Institutions",
-    lead: "Frontière locataire pour votre équipe, vos produits, vos invitations et le contexte d'audit. Comprenez les rôles d'institution, chaque onglet du tableau de bord et le cycle de vie des membres de l'invitation au retrait.",
+    lead: "L'espace de votre équipe, de vos produits, de vos invitations et de votre historique d'audit. Comprenez les rôles d'une institution, chaque onglet du tableau de bord et le parcours d'un membre, de l'invitation au retrait.",
     body: `
-      <p>Chaque éditeur opère dans une <strong>institution</strong> — un locataire qui regroupe personnes, produits assignés, politiques et historique d'audit. Les licences sont émises sous des <strong>produits</strong>, mais l'institution définit qui peut les voir et les gérer.</p>
-      <p>Parcours d'intégration : ${link('/first-organization', 'Créer votre première institution')}.</p>
+      <p>Une <strong>institution</strong> regroupe les personnes de votre équipe et les produits qui lui sont assignés. Elle est <strong>facultative</strong> : vous pouvez créer des produits et des licences sans elle. Créez-la quand d'autres personnes doivent aussi gérer vos produits ; elle décide qui, dans votre équipe, peut les voir et les gérer.</p>
+      <p>Pas à pas : ${link('/first-organization', 'Créer votre première institution')}.</p>
 
-      <h2>Modèle de rôles (lisez ceci en premier)</h2>
-      <p>LicenPro utilise <strong>trois couches de permissions</strong>. La doc tableau de bord mentionne souvent « admin » dans plusieurs sens — mappez chaque action à la bonne couche :</p>
+      <h2>Modèle de rôles (à lire en premier)</h2>
+      <p>LicenPro utilise <strong>trois niveaux de permissions</strong>. La documentation du tableau de bord emploie souvent « admin » dans plus d'un sens — reliez chaque action au bon niveau :</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Rôle JWT système</strong> — <code>Admin</code> (opérateur plateforme) ou <code>User</code> (éditeur inscrit). Contrôle les éléments sidebar comme logs système, tickets et abonnés. Ne fait <em>pas</em> automatiquement quelqu'un propriétaire produit.</li>
-        <li><strong>Rôle institution</strong> — votre appartenance au locataire : <code>Owner</code>, <code>Admin</code>, <code>ProductOwner</code>, <code>Member</code>, <code>Viewer</code>, ou <code>ResellerAdmin</code> (backend). Stocké comme <code>myRole</code> sur l'enregistrement org.</li>
-        <li><strong>Propriété produit</strong> — listée dans <code>product.owners</code>. Requise pour CRUD licences, clés RSA, onglet Users, Matrice d'accès et la plupart des actions Paramètres — même si votre rôle org est Admin.</li>
+        <li><strong>Rôle système (JWT)</strong> — <code>Admin</code> (opérateur de la plateforme) ou <code>User</code> (éditeur inscrit). Contrôle des éléments de la barre latérale comme les journaux système, les tickets et les abonnés. Il ne fait <em>pas</em> automatiquement de quelqu'un le propriétaire d'un produit.</li>
+        <li><strong>Rôle dans l'institution</strong> — votre place dans l'institution : <strong>Owner</strong>, <strong>Institution Admin</strong>, <strong>Reseller Admin</strong>, <strong>Product Owner</strong> ou <strong>Member</strong>.</li>
+        <li><strong>Propriété du produit</strong> — la personne qui a créé le produit. Elle seule voit ses onglets Users, Access Matrix, Audit Logs et Settings (clés de signature). L'Owner, l'Admin et le Reseller Admin de l'institution peuvent gérer les licences, les versions et les fonctionnalités des produits assignés à l'institution ; un Product Owner peut le faire pour les produits qui lui sont assignés.</li>
       </ul>
       <div class="help-callout info help-callout--plain"><i class="ki-outline ki-information" aria-hidden="true"></i><div>
-        <span class="callout-title">UI vs API</span>
-        <p>Certaines gardes de route ne vérifient que que vous êtes un utilisateur plateforme connecté. <strong>Les contrôles faisant foi s'exécutent sur l'API.</strong> Si un bouton apparaît mais le serveur renvoie 403, votre rôle org ou produit manque cette permission.</p>
+        <span class="callout-title">Interface et API</span>
+        <p>Certaines pages vérifient seulement que vous êtes connecté à la plateforme. <strong>Les contrôles qui comptent se font dans l'API.</strong> Si un bouton apparaît mais que le serveur répond 403, votre rôle dans l'institution ou sur le produit n'a pas cette permission.</p>
       </div></div>
 
-      <h2>Cycle de vie de l'institution</h2>
+      <h2>Cycle de vie d'une institution</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Créer</strong> — assistant à <code>/dashboard/organizations</code> (Identité : nom, site web, rôle d'entrée par défaut ; Branding : logo, couleurs, description).</li>
-        <li><strong>Configurer</strong> — onglet paramètres : rôle membre par défaut (présélectionné à l'invitation), branding. On rejoint uniquement sur invitation.</li>
-        <li><strong>Inviter</strong> — une invitation avec un rôle, y compris pour les personnes qui ont déjà un compte LicenPro : personne n'est ajouté avant d'accepter. Les comptes la voient dans LicenPro (notification, puis <strong>Institutions → Invitations pour vous</strong> : Accepter ou Refuser) ; tout le monde peut accepter depuis le lien de l'e-mail <code>/auth/accept-invitation?token=…</code> (connexion requise).</li>
-        <li><strong>Assigner produits</strong> — lier produits à l'institution ; ajouter propriétaires produit et lignes access matrix par version.</li>
-        <li><strong>Exploiter</strong> — membres utilisent analytics aperçu org ; admins gèrent équipe et audit.</li>
-        <li><strong>Transférer ou supprimer</strong> — transfert de propriété (Owner) ; suppression org (Owner uniquement, destructif).</li>
+        <li><strong>Créer</strong> — assistant à <code>/dashboard/organizations</code> (Identity : nom, site web, rôle par défaut ; Branding : logo et description).</li>
+        <li><strong>Configurer</strong> — onglet Settings : rôle par défaut des membres (déjà choisi quand vous invitez quelqu'un), logo et description. On rejoint une institution uniquement sur invitation.</li>
+        <li><strong>Inviter</strong> (plan Pro) — une invitation avec un rôle, y compris pour les personnes qui ont déjà un compte LicenPro : personne n'est ajouté avant d'avoir accepté. Les comptes existants la voient dans LicenPro (notification, puis <strong>Institutions → Invitations for you</strong> : Accept ou Decline) ; tout le monde peut accepter depuis le lien de l'e-mail <code>/auth/accept-invitation?token=…</code> (connexion requise).</li>
+        <li><strong>Assigner des produits</strong> — liez des produits à l'institution ; ajoutez des propriétaires de produit et des accès par version dans Access Matrix.</li>
+        <li><strong>Exploiter</strong> — les membres travaillent sur les produits auxquels ils ont accès ; les admins gèrent l'équipe.</li>
+        <li><strong>Supprimer</strong> — seul l'Owner peut supprimer l'institution. La propriété ne peut pas passer à une autre personne.</li>
       </ol>
 
-      <h2>Onglets institution</h2>
-      <p>Chaque onglet est une route enfant sous le layout org. Les onglets <strong>Membres</strong>, <strong>Invitations</strong>, <strong>Journaux d'audit</strong> et <strong>Paramètres</strong> n'apparaissent que lorsque <code>myRole</code> est <code>Owner</code>, <code>Admin</code>, <code>ProductOwner</code> ou <code>ResellerAdmin</code>. <strong>Aperçu</strong> et <strong>Produits</strong> sont visibles à tous les membres.</p>
+      <h2>Onglets de l'institution</h2>
+      <p>Chaque onglet est une page de l'institution. Les onglets <strong>Members</strong>, <strong>Invitations</strong>, <strong>Audit Logs</strong> et <strong>Settings</strong> apparaissent seulement quand <code>myRole</code> est <code>Owner</code>, <code>Admin</code>, <code>ProductOwner</code> ou <code>ResellerAdmin</code>. <strong>Overview</strong> et <strong>Products</strong> sont visibles par tous les membres.</p>
 
-      <h3>Aperçu</h3>
-      <p>Onglet d'atterrissage par défaut à l'ouverture d'une institution. Répondez « que se passe-t-il dans ce locataire maintenant ? » avant d'approfondir produits ou licences.</p>
+      <h3>Overview</h3>
+      <p>Le premier onglet quand vous ouvrez une institution : un coup d'œil rapide sur ce qui se passe.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Cartes résumé</strong> — nombre de membres, produits assignés, totaux licences et tendances d'activation dans cette org.</li>
-        <li><strong>Mix licences</strong> — vue rapide des clés perpétuelles, essai, abonnement, flottantes et concurrentes liées aux produits org.</li>
-        <li><strong>Activité récente</strong> — raccourcis vers derniers événements licence et changements équipe sans ouvrir Journaux d'audit.</li>
-        <li><strong>Changement de contexte</strong> — si vous appartenez à plusieurs orgs, confirmez le nom org dans l'en-tête avant d'agir sur les données.</li>
+        <li><strong>Cartes</strong> — membres, produits assignés, membres actifs.</li>
+        <li><strong>Graphiques</strong> — activations dans le temps, et licences par statut (valides, expirées, révoquées).</li>
+        <li><strong>Changement d'institution</strong> — si vous faites partie de plusieurs institutions, vérifiez le nom dans l'en-tête avant d'agir sur les données.</li>
       </ul>
-      <p><strong>Tâches typiques :</strong> contrôle santé hebdomadaire, snapshot exécutif avant appel renouvellement, vérifier qu'une assignation produit est bien arrivée.</p>
+      <p><strong>Tâches courantes :</strong> contrôle hebdomadaire, résumé pour la direction avant un appel de renouvellement, vérifier qu'un nouveau produit est bien assigné.</p>
 
-      <h3>Produits</h3>
-      <p>Catalogue des produits logiciels liés à cette institution. L'assignation ici <em>n'émet pas</em> de licences — elle accorde à l'institution (et ses membres) visibilité et chemins d'accès aux produits déjà créés dans votre compte éditeur.</p>
+      <h3>Products</h3>
+      <p>Les produits assignés à cette institution. Assigner un produit ici ne crée <em>pas</em> de licences — cela donne à l'institution (et à ses membres) la visibilité et l'accès à des produits que vous avez déjà créés dans votre compte éditeur.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Assigner produit</strong> — Owner / Admin ouvre <strong>Assigner un produit</strong>, cherche le catalogue éditeur et lie un ou plusieurs produits. Les membres voient ensuite les produits assignés sur cet onglet et dans la sidebar (selon règles access matrix sur chaque produit).</li>
-        <li><strong>Désassigner</strong> — retire le lien org ; ne supprime pas le produit ni ses licences à l'échelle plateforme.</li>
-        <li><strong>Vue membre</strong> — Members et Viewers ne voient que les produits assignés ou accordés via lignes access matrix par version — pas chaque produit de votre compte.</li>
-        <li><strong>Étape suivante</strong> — après assignation, propriétaires produit ajoutent utilisateurs et lignes matrix dans l'espace produit (${link('/guides/platform/products', 'Guide produits')}).</li>
+        <li><strong>Assigner un produit</strong> — l'Owner, un Admin ou un Reseller Admin peut assigner les produits dont il est propriétaire : cliquez sur <strong>Assign Product</strong> et choisissez-en un ou plusieurs. Les membres voient les produits auxquels ils ont accès dans cet onglet et sur la page <strong>Products</strong>.</li>
+        <li><strong>Retirer un produit</strong> — supprime le lien avec l'institution ; ne supprime ni le produit ni ses licences sur la plateforme.</li>
+        <li><strong>Vue d'un membre</strong> — les Members voient seulement les produits qui leur sont assignés ou ouverts par version dans Access Matrix — pas tous les produits de votre compte.</li>
+        <li><strong>Étape suivante</strong> — après l'assignation, les propriétaires du produit ajoutent des utilisateurs et des accès dans l'espace du produit (${link('/guides/platform/products', 'Guide Produits')}).</li>
       </ul>
-      ${screenshot('platform-organization-assign-product.png', "Modale Assigner un produit : sélectionner les produits à lier à l\\\\'institution")}
+      ${screenshot('platform-organization-assign-product.png', "Fenêtre Assign Product : choisir les produits à lier à l'institution")}
 
-      <h3>Membres</h3>
-      <p>Annuaire équipe faisant foi pour l'institution : qui appartient, quel rôle org il détient, et quand il a rejoint.</p>
+      <h3>Members</h3>
+      <p>Les membres de l'institution : qui ils sont, leur rôle, et depuis quand ils en font partie.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Inviter</strong> — email + rôle : Member, Viewer, ProductOwner, Admin ou ResellerAdmin. Seul le propriétaire peut attribuer Admin ou ResellerAdmin.</li>
-        <li><strong>Changer rôle</strong> — Owner, Admin ou ResellerAdmin ; seul le propriétaire attribue Admin ou ResellerAdmin, et personne ne peut recevoir le rôle Owner.</li>
-        <li><strong>Retirer</strong> — Owner, Admin, ProductOwner, ResellerAdmin ; impossible de retirer Owner.</li>
-        <li><strong>Rôle vs accès produit</strong> — rôle org contrôle onglets org ; propriétaires produit et access matrix contrôlent le travail licence par produit.</li>
+        <li><strong>Add Member</strong> (plan Pro) — e-mail + rôle : Member, Product Owner, Admin ou Reseller Admin. Seul l'Owner peut donner Admin ou Reseller Admin.</li>
+        <li><strong>Changer un rôle</strong> — vous pouvez seulement donner ou changer des rôles inférieurs au vôtre. Personne ne peut devenir Owner.</li>
+        <li><strong>Retirer</strong> — la même règle : seulement des personnes dont le rôle est inférieur au vôtre. Un Product Owner peut seulement inviter et retirer des Members.</li>
+        <li><strong>Rôle et accès aux produits</strong> — le rôle dans l'institution contrôle ses onglets ; les propriétaires du produit et Access Matrix contrôlent le travail sur les licences de chaque produit.</li>
       </ul>
-      <p><strong>Guide rôles rapide :</strong> Member = contribuer sur produits assignés ; Viewer = lecture seule ; ProductOwner = gérer produits/licences sans admin org complet ; Admin = équipe + paramètres sauf actions Owner-only.</p>
-      ${screenshot('platform-organization-invite-member.png', "Modale Invite Team Member : email, rôle assigné et message d\\\\'invitation")}
+      <p><strong>Les rôles en bref :</strong> Member = utilise les produits auxquels il a accès ; Product Owner = gère les produits qui lui sont assignés ; Admin et Reseller Admin = équipe, paramètres et tous les produits assignés, sauf ce que seul l'Owner peut faire.</p>
+      ${screenshot('platform-organization-invite-member.png', "Fenêtre Invite Team Member : e-mail, rôle et message d'invitation")}
 
       <h3>Invitations</h3>
-      <p>File opérationnelle pour les personnes n'ayant pas encore accepté. Utilisez-la quand l'onboarding bloque ou pour révoquer une invite erronée.</p>
+      <p>La liste des personnes qui n'ont pas encore accepté. Utilisez-la quand quelqu'un n'a pas reçu l'invitation, ou pour annuler une erreur.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Statut</strong> — Pending, expirée ou révoquée ; filtrer et chercher par email destinataire.</li>
-        <li><strong>Renvoyer</strong> — génère un email token frais sans changer le rôle choisi.</li>
-        <li><strong>Révoquer</strong> — invalide le lien immédiatement ; le destinataire doit recevoir une nouvelle invite.</li>
-        <li><strong>Expiration</strong> — chaque ligne montre quand le token expire ; invites expirées inacceptables jusqu'au renvoi.</li>
-        <li><strong>Rôles dans l'UI</strong> — les mêmes rôles que l'onglet Members ; Admin et ResellerAdmin sont grisés pour tous sauf le propriétaire.</li>
+        <li><strong>Statut</strong> — Pending. Une invitation est valable 7 jours. Recherche par e-mail.</li>
+        <li><strong>Renvoyer</strong> — envoie un e-mail avec un nouveau lien, sans changer le rôle choisi.</li>
+        <li><strong>Cancel Invitation</strong> — désactive le lien immédiatement.</li>
+        <li><strong>Expiration</strong> — chaque ligne montre quand l'invitation se termine. Ensuite, elle quitte la liste : invitez la personne de nouveau.</li>
+        <li><strong>Rôles affichés</strong> — les mêmes que dans l'onglet Members ; Admin et ResellerAdmin sont grisés pour tout le monde sauf l'Owner.</li>
       </ul>
-      ${screenshot('platform-organization-invitations.png', 'Onglet Institution Team Invitations : invites en attente avec rôle, statut et expiration')}
+      ${screenshot('platform-organization-invitations.png', "Onglet Team Invitations : invitations en attente avec rôle, statut et date d'expiration")}
 
-      <h3>Journaux d'audit</h3>
-      <p>Piste immuable à portée org pour conformité et support : qui a changé appartenance équipe, produits assignés ou paramètres org.</p>
+      <h3>Audit Logs</h3>
+      <p>L'onglet montre <strong>vos propres actions</strong> dans cette institution. Il demande le plan Pro.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Colonnes</strong> — horodatage, action (p.ex. InvitationSent, LicenseCreated), produit, type entité, nom entité, adresse IP.</li>
-        <li><strong>Filtres</strong> — type action, type entité, plage dates et recherche texte libre sur utilisateur, entité ou produit.</li>
-        <li><strong>Export CSV</strong> — télécharger la vue filtrée pour SIEM ou analyse tableur.</li>
-        <li><strong>Détails</strong> — icône œil ouvre la charge utile structurée d'un événement.</li>
-        <li><strong>Associer Analytics</strong> — audit est ponctuel ; ${link('/guides/platform/analytics', 'Analytique')} montre tendances dans le temps.</li>
+        <li><strong>Colonnes</strong> — date et heure, action (par exemple InvitationSent, LicenseCreated), produit, type d'élément, nom de l'élément, adresse IP.</li>
+        <li><strong>Filtres</strong> — type d'action, type d'élément, période, et recherche libre.</li>
+        <li><strong>Export CSV</strong> — télécharger la vue filtrée pour un SIEM ou un tableur.</li>
+        <li><strong>Détails</strong> — l'icône en forme d'œil ouvre les données d'un événement.</li>
+        <li><strong>Avec Analytics</strong> — l'audit montre des événements précis ; ${link('/guides/platform/analytics', 'Analytics')} montre les tendances dans le temps.</li>
       </ul>
-      ${screenshot('platform-organization-audit-logs.png', "Onglet Institution Journaux d'audit : activité licences et invitations avec filtres et export")}
+      ${screenshot('platform-organization-audit-logs.png', "Onglet Audit Logs de l'institution : activité des licences et des invitations, avec filtres et export")}
 
-      <h3>Paramètres</h3>
-      <p>Configuration orientée Owner divisée en sous-sections (nav gauche dans Paramètres) :</p>
+      <h3>Settings</h3>
+      <p>La configuration, surtout pour l'Owner, en plusieurs parties (menu à gauche dans Settings) :</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Général</strong> — nom entité, ID registre, description rich-text et URL site public sur le profil org.</li>
-        <li><strong>Image de marque</strong> — logo et couleurs pour présentation org dans tableau de bord et invitations.</li>
-        <li><strong>Invitations</strong> — <code>defaultMemberRole</code> : le rôle présélectionné dans la fenêtre d'invitation. (Les réglages d'auto-inscription et d'approbation ne sont pas affichés : il n'y a pas de demande d'adhésion.)</li>
-        <li><strong>Gouvernance</strong> — transfert propriété et bascules politique avancées où votre déploiement les expose.</li>
-        <li><strong>Zone de danger</strong> — supprimer l'institution (propriétaire uniquement ; irréversible) : ses membres, affectations de produits et invitations en attente sont retirés ; les produits, versions et licences restent à leurs propriétaires.</li>
+        <li><strong>General Settings</strong> — nom, description et site web de l'institution.</li>
+        <li><strong>Branding</strong> — le logo de l'institution (PNG, JPG, GIF ou WebP, 2 Mo maximum).</li>
+        <li><strong>Invitations</strong> — le rôle déjà choisi quand vous ouvrez la fenêtre d'invitation.</li>
+        <li><strong>Delete institution</strong> — supprimer l'institution (Owner uniquement ; irréversible) : ses membres, ses assignations de produits et ses invitations en attente sont supprimés ; les produits, les versions et les licences restent à leurs propriétaires.</li>
       </ul>
-      <p><strong>Avant enregistrement :</strong> description et site web sont orientés client sur l'en-tête org ; le rôle par défaut s'applique à la prochaine invitation, pas aux membres existants.</p>
-      ${screenshot('platform-organization-settings-general.png', 'Configuration générale institution : nom, description, site web et sous-nav Branding')}
+      <p><strong>Avant d'enregistrer :</strong> vos membres voient la description et le site web sur la page de l'institution ; le rôle par défaut s'applique à la prochaine invitation, pas aux membres actuels.</p>
+      ${screenshot('platform-organization-settings-general.png', "Settings de l'institution, General Configuration : nom, description, site web et menu Branding")}
 
-      <h2>Matrice rôles institution</h2>
+      <h2>Tableau des rôles de l'institution</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Owner</strong> — contrôle locataire complet : supprimer org, transférer propriété, assigner Admin, toutes opérations invite/retire/rôle.</li>
-        <li><strong>Admin</strong> — inviter, changer rôles (jamais vers Owner ; Admin et ResellerAdmin réservés au propriétaire), retirer membres ; ne peut pas supprimer org.</li>
-        <li><strong>ProductOwner</strong> — inviter et retirer membres ; gérer produits/licences assignés ; pas suppression org ni promotion Admin.</li>
-        <li><strong>Member</strong> — voir aperçu org et produits assignés ; utiliser licences selon access matrix produit ; pas d'onglets gestion membres dans l'UI.</li>
-        <li><strong>Viewer</strong> — accès org lecture seule ; visibilité produit via access matrix uniquement.</li>
-        <li><strong>ResellerAdmin</strong> — mêmes droits qu'Admin : membres, produits, paramètres et licences des produits de l'institution. Pour un partenaire qui vend vos produits ; attribué par le propriétaire uniquement.</li>
+        <li><strong>Owner</strong> — tout, y compris supprimer l'institution et donner les rôles Admin et Reseller Admin.</li>
+        <li><strong>Institution Admin</strong> — invite, modifie et retire les Product Owners et les Members ; gère les paramètres et tous les produits assignés. Ne peut pas supprimer l'institution.</li>
+        <li><strong>Product Owner</strong> — invite et retire des Members ; gère les produits qui lui sont assignés.</li>
+        <li><strong>Member</strong> — voit la page Overview et les produits auxquels il a accès ; aucune gestion des membres.</li>
+        <li><strong>Reseller Admin</strong> — mêmes droits qu'un Admin : membres, produits, paramètres et licences des produits de l'institution. Prévu pour un partenaire qui vend vos produits ; donné par l'Owner uniquement.</li>
       </ul>
 
-      <h2>Workflow invitation (étape par étape)</h2>
+      <h2>Inviter quelqu'un (pas à pas)</h2>
       <ol style="margin-left:1.25rem;">
-        <li>Admin ouvre <strong>Membres</strong> ou <strong>Invitations</strong> → <strong>Inviter</strong>.</li>
-        <li>Saisir email, choisir rôle, message optionnel → envoyer.</li>
-        <li>Destinataire reçoit l'e-mail avec un lien token. S'il a déjà un compte, il reçoit aussi une notification et voit l'invitation sous <strong>Institutions → Invitations pour vous</strong>.</li>
-        <li>Destinataire accepte ou refuse dans LicenPro, ou se connecte (ou s'inscrit) depuis le lien de l'e-mail → <code>/auth/accept-invitation?token=…</code>.</li>
-        <li>À l'acceptation, l'utilisateur rejoint avec le rôle choisi et les admins sont informés. Au refus, l'invitant et les admins sont informés, et l'adresse peut être invitée à nouveau.</li>
-        <li>Opérateur peut renvoyer ou annuler lignes pending depuis <strong>Invitations</strong>.</li>
+        <li>Ouvrez <strong>Members</strong> → <strong>Add Member</strong>, ou <strong>Invitations</strong> → <strong>Invite Member</strong>. Inviter des personnes demande le plan Pro.</li>
+        <li>Saisissez l'e-mail, choisissez le rôle, ajoutez un message si vous le voulez → envoyez.</li>
+        <li>La personne reçoit l'e-mail avec un lien. Si elle a déjà un compte, elle reçoit aussi une notification et voit l'invitation sous <strong>Institutions → Invitations for you</strong>.</li>
+        <li>Elle accepte ou refuse dans LicenPro, ou se connecte (ou s'inscrit) depuis le lien de l'e-mail → <code>/auth/accept-invitation?token=…</code>.</li>
+        <li>Si elle accepte, elle rejoint l'institution avec le rôle choisi et les admins sont prévenus. Si elle refuse, la personne qui a invité et les admins sont prévenus, et cet e-mail peut être invité de nouveau.</li>
+        <li>Vous pouvez renvoyer ou annuler les invitations en attente depuis <strong>Invitations</strong>.</li>
       </ol>
 
       <h2>Automatisation REST</h2>
-      <p>Routes sous <code>/api/Organization/…</code> reflètent flux tableau de bord : CRUD, membres, invitations, politiques. Utilisez JWT opérateur ou clés API compte à portée (${link('/rsa-keys', 'Guide clés API')}).</p>
-      <p>${link('/api/organizations', 'API Institutions')} · ${link('/api/auth-users', 'Auth et utilisateurs')} · ${link('/guides/platform/products', 'Produits')} · ${link('/guides/platform/overview', "Vue d\\\\'ensemble système")}</p>
+      <p>Les routes sous <code>/api/organizations</code> font la même chose que le tableau de bord. Elles demandent votre jeton de connexion (JWT). Les clés API n'y fonctionnent pas : elles sont pour votre application et le SDK.</p>
+      <p>${link('/api/organizations', 'API Institutions')} · ${link('/api/auth-users', 'Connexion et utilisateurs')} · ${link('/guides/platform/products', 'Produits')} · ${link('/guides/platform/overview', "Vue d'ensemble du système")}</p>
     `,
   },
   products: {
     title: "Produits",
-    lead: "Ancrage pour clés RSA, versions, droits, licences et identifiants API. Chaque onglet produit, type d'accès, règle propriétaire et section paramètres expliqués.",
+    lead: "Le point d'attache des clés RSA, des versions, des droits et des licences. Chaque onglet, règle de propriété et partie des paramètres d'un produit est expliqué.",
     body: `
-      <p>Un <strong>produit</strong> est le logiciel que vous licencez. Tous les fichiers licence, le trafic de validation, les clés de signature RSA et les valeurs <code>X-API-KEY</code> produit appartiennent à un id produit. Les institutions assignent des produits aux locataires ; les <strong>propriétaires produit</strong> gèrent le licensing au quotidien.</p>
-      <p>Parcours : ${link('/first-product', 'Créer votre premier produit')} · ${link('/rsa-keys', 'Clés RSA &amp; identifiants API')}.</p>
+      <p>Un <strong>produit</strong> est le logiciel que vous licencez. Ses fichiers de licence, ses versions et ses clés de signature RSA n'appartiennent qu'à lui. Les institutions regroupent des produits pour une équipe ; les <strong>propriétaires du produit</strong> gèrent les licences au quotidien.</p>
+      <p>Pas à pas : ${link('/first-product', 'Créer votre premier produit')} · ${link('/rsa-keys', 'Clés RSA et clé API')}.</p>
 
-      <h2>Cycle de vie produit</h2>
+      <h2>Cycle de vie d'un produit</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Créer</strong> — nom, version/niveau version initiale, type d'accès (Associated vs Opened), description et image optionnelles.</li>
-        <li><strong>Configurer</strong> — Features, jeux de droits, paramètres mises à jour client, clés RSA dans Paramètres.</li>
-        <li><strong>Équipe</strong> — ajouter membres institution sur onglet <strong>Utilisateurs</strong> ; affiner accès version sur <strong>Matrice d'accès</strong>.</li>
-        <li><strong>Publier</strong> — livrer lignes de version sous onglet <strong>Versions</strong> (${link('/guides/platform/releases', 'Guide versions')}).</li>
-        <li><strong>Émettre licences</strong> — onglet <strong>Licences</strong> ou liste globale (${link('/guides/platform/licenses', 'Guide licences')}).</li>
-        <li><strong>Exploiter</strong> — activations, sessions, analytics filtrés à ce produit.</li>
-        <li><strong>Retirer</strong> — désactiver ou supprimer depuis zone de danger Paramètres (cascade versions et licences).</li>
+        <li><strong>Créer</strong> — nom, numéro et niveau de la première version, description et image facultatives.</li>
+        <li><strong>Configurer</strong> — fonctionnalités, jeux de droits, mises à jour des clients ; copiez la clé publique depuis Settings dans votre application.</li>
+        <li><strong>Équipe</strong> — ajoutez des membres de l'institution dans l'onglet <strong>Users</strong> ; précisez l'accès aux versions dans <strong>Access Matrix</strong>.</li>
+        <li><strong>Publier</strong> — créez des versions dans l'onglet <strong>Releases</strong> (${link('/guides/platform/releases', 'Guide Versions')}).</li>
+        <li><strong>Créer des licences</strong> — onglet <strong>Licenses</strong> ou liste globale (${link('/guides/platform/licenses', 'Guide Licences')}).</li>
+        <li><strong>Exploiter</strong> — activations, sessions et chiffres filtrés sur ce produit.</li>
+        <li><strong>Retirer</strong> — rendez-le inactif avec <strong>Edit product</strong>, ou supprimez-le dans Settings → <strong>Critical zone</strong> (ses versions et ses licences sont supprimées aussi).</li>
       </ol>
 
-      <h2>Types d'accès : Associated vs Opened</h2>
-      <p>Choisi à la création ; pilote UI et règles licence :</p>
+      <h2>Qui voit un produit</h2>
+      <p>Dans LicenPro, seuls votre équipe et vos clients voient un produit :</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Associated (Institution)</strong> — workflow éditeur complet. Tous onglets produit, tous types licence (selon forfait). Licences liées au contexte institution ; seuls utilisateurs institution assignés accèdent au produit.</li>
-        <li><strong>Opened (Tous les utilisateurs)</strong> — distribution simplifiée. Tableau de bord n'affiche que <strong>Aperçu</strong> et <strong>Versions</strong>. Création licence restreinte (p.ex. patterns perpétuel hors ligne) ; destiné aux catalogues logiciels largement ouverts.</li>
+        <li><strong>Votre équipe</strong> — le propriétaire du produit ; l'Owner, les Admins et les Reseller Admins de l'institution à laquelle il est assigné ; et les membres que vous ajoutez au produit.</li>
+        <li><strong>Vos clients</strong> — les personnes qui ont une licence pour ce produit. Ils n'ont pas besoin d'être membres de votre institution.</li>
       </ul>
 
-      <h2>Onglets produit (vue propriétaire complète)</h2>
-      <p>Visibilité onglets calculée dans le layout produit :</p>
+      <h2>Onglets du produit (vue complète du propriétaire)</h2>
+      <p>Les onglets visibles dépendent du produit et de votre rôle :</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Produits Opened</strong> — Aperçu + Versions uniquement.</li>
-        <li><strong>Utilisateur final</strong> (pas dans <code>owners[]</code>, pas Admin système) — Aperçu, Versions, Licences (pas Paramètres, Utilisateurs, Matrice d'accès, Audit, Fonctionnalités, Droits).</li>
-        <li><strong>Propriétaire produit ou Admin système</strong> — tous les onglets ci-dessous.</li>
+        <li><strong>Client ou membre</strong> — Overview, Releases, Licenses.</li>
+        <li><strong>Owner, Admin et Reseller Admin de l'institution, et Product Owner assigné au produit</strong> — aussi Features, Entitlement Sets et Usage API.</li>
+        <li><strong>Propriétaire du produit</strong> — tous les onglets, avec Users, Access Matrix, Audit Logs et Settings.</li>
+        <li><strong>Meter Plans</strong> apparaît quand le produit a une licence Credit-Based ou Usage-Based.</li>
       </ul>
 
-      <h3>Aperçu</h3>
-      <p>Onglet par défaut à l'ouverture d'un produit. Confirme type d'accès, liste propriétaires, ligne version courante et comptes licences avant d'émettre des clés ou modifier droits.</p>
+      <h3>Overview</h3>
+      <p>L'onglet affiché par défaut quand vous ouvrez un produit. Il montre les propriétaires, la version actuelle et le nombre de licences, avant que vous ne créiez des clés ou ne modifiiez des droits.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Badge statut</strong> — Active vs locked (limites abonnement/forfait peuvent bloquer gestion).</li>
-        <li><strong>Comptes rapides</strong> — versions, licences, activations récentes où l'UI les affiche.</li>
-        <li><strong>Owners</strong> — qui peut gérer clés RSA, Users, Matrice d'accès et CRUD licences.</li>
-        <li><strong>Atterrissage utilisateur final</strong> — Members assignés commencent souvent ici puis ouvrent Releases ou Licenses.</li>
+        <li><strong>Badge de statut</strong> — Active ou Inactive. Si votre plan Pro est terminé et que le produit est verrouillé, un message avec <strong>Renew Pro</strong> s'affiche au-dessus.</li>
+        <li><strong>Chiffres rapides</strong> — versions, licences, activations, utilisateurs et fonctionnalités.</li>
+        <li><strong>Propriétaires</strong> — qui peut ouvrir Users, Access Matrix, Audit Logs et Settings.</li>
+        <li><strong>Arrivée des utilisateurs</strong> — les Members assignés commencent souvent ici, puis ouvrent Releases ou Licenses.</li>
       </ul>
 
-      <h3>Fonctionnalités</h3>
-      <p>Catalogue de capacités pour ce produit. Chaque feature devient une clé stable que votre app vérifie à l'exécution via SDK <code>FeatureManager</code>.</p>
+      <h3>Features</h3>
+      <p>La liste des fonctionnalités de ce produit. Votre application vérifie une fonctionnalité par son <strong>nom</strong> avec <code>FeatureManager</code> du SDK.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Créer une fonctionnalité</strong> — nom, description et assignation à groupes de droits (tags Groub/Group dans l'UI).</li>
-        <li><strong>Rechercher</strong> — filtrer longs catalogues avant regroupement en sets.</li>
-        <li><strong>Ne sautez pas les clés</strong> — clés feature doivent rester stables entre versions ; renommer casse droits signés sur le terrain.</li>
+        <li><strong>Create Feature</strong> — nom, description, et les jeux de droits dont elle fait partie.</li>
+        <li><strong>Recherche</strong> — filtrer une longue liste avant de regrouper des fonctionnalités en jeux.</li>
+        <li><strong>Ne renommez pas</strong> une fonctionnalité après avoir livré votre application : votre code cherche le nom exact, majuscules comprises.</li>
       </ul>
-      <p>Approfondir : ${link('/guides/platform/features-entitlements', 'Fonctionnalités &amp; droits')}.</p>
+      <p>En détail : ${link('/guides/platform/features-entitlements', 'Fonctionnalités et droits')}.</p>
 
-      <h3>Jeux de droits</h3>
-      <p>SKU réutilisables regroupant features pour émission licence. Opérateurs choisissent un set dans l'assistant licence au lieu de basculer des dizaines de flags par client.</p>
+      <h3>Entitlement Sets</h3>
+      <p>Des offres réutilisables qui regroupent des fonctionnalités pour créer des licences. Vous choisissez un jeu dans l'assistant de licence au lieu de cocher des dizaines d'options pour chaque client.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Créer un jeu</strong> — nom, description, versions liées et features membres avec valeurs par feature.</li>
-        <li><strong>Portée version</strong> — sets peuvent cibler lignes version spécifiques (p.ex. 1.0.0 vs 1.0.3).</li>
-        <li><strong>Assistant licence</strong> — liste déroulante optionnelle étape 1 attache droits empaquetés aux nouvelles clés.</li>
-      </ul>
-
-      <h3>Versions</h3>
-      <p>Lignes de version pour ce produit. Chaque licence se lie à un id version pour validation, portée droits et contrôles mise à jour SDK.</p>
-      <ul style="margin-left:1.25rem;">
-        <li><strong>Nouvelle version</strong> — assistant multi-étapes : infos de base, jeux de droits, fichiers, notes.</li>
-        <li><strong>Colonnes tableau</strong> — version, type (Stable/Beta/…), statut publié, dates création/sortie, nombre licences.</li>
-        <li><strong>Liste globale</strong> — <strong>Versions</strong> sidebar montre vue cross-produit ; onglet produit est le chemin opérateur principal.</li>
-      </ul>
-      <p>Voir ${link('/guides/platform/releases', 'Guide versions')} pour brouillon vs publié et liaison artefacts.</p>
-
-      <h3>Licences</h3>
-      <p>Émettre, modifier, révoquer et télécharger matériel licence pour ce produit.</p>
-      <ul style="margin-left:1.25rem;">
-        <li><strong>Créer</strong> — assistant deux étapes (type, produit, version, jeu droits → sièges, expiration, notes).</li>
-        <li><strong>Distribuer</strong> — chaîne clé licence + <code>license.bin</code> signé depuis vue détail.</li>
-        <li><strong>Vue membre</strong> — utilisateurs assignés voient licences activables ; boutons gestion requièrent propriété.</li>
-        <li><strong>Types</strong> — perpetual, trial, subscription, floating, concurrent, node-locked, credit-based, usage-based (${link('/guides/platform/licenses', 'Guide licences')}).</li>
+        <li><strong>Create Set</strong> — nom, fonctionnalités incluses, description.</li>
+        <li><strong>Lier à une version</strong> — modifiez la version et choisissez le jeu à son étape <strong>Entitlement Sets</strong>.</li>
+        <li><strong>Assistant de licence</strong> — choisissez les jeux à la dernière étape, Details. Un jeu qui n'est pas lié à la version choisie n'y apparaît pas.</li>
       </ul>
 
-      <h3>Utilisateurs</h3>
-      <p>Intégrer membres institution sur ce produit. Utilisateurs ajoutés ici obtiennent portée produit mais <strong>pas d'accès version tant qu'Matrice d'accès n'accorde pas les versions</strong>.</p>
+      <h3>Releases</h3>
+      <p>Les versions de ce produit. Une licence couvre une ou plusieurs versions et, par défaut, reçoit aussi chaque nouvelle version publiée.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Sélectionner institution</strong> — liste déroulante des institutions où ce produit est assigné.</li>
-        <li><strong>Multi-sélection membres</strong> — choisir personnes pas encore sur le produit.</li>
-        <li><strong>État vide</strong> — quand chaque membre institution est déjà assigné, la modale indique onboarding terminé.</li>
-        <li><strong>Owners</strong> — listés dans <code>product.owners</code> ; séparés de l'assignation onglet Users.</li>
+        <li><strong>New Release</strong> — assistant en plusieurs étapes : informations de base, jeux de droits, fichiers, notes.</li>
+        <li><strong>Colonnes du tableau</strong> — version, type (Stable/Beta/…), statut, dates de création et de publication, licences liées, appareils.</li>
+        <li><strong>Page Releases de la barre latérale</strong> — les versions de tous les produits dont vous êtes propriétaire.</li>
       </ul>
-      ${screenshot('platform-product-add-user.png', 'Modale Add User : intégrer membres institution au produit')}
+      <p>Voir le ${link('/guides/platform/releases', 'Guide Versions')} pour la différence entre brouillon et publié, et pour lier des fichiers.</p>
 
-      <h3>Matrice d'accès</h3>
-      <p>Octrois fins par utilisateur et par version. Essentiel quand Members institution ne doivent voir que lignes version spécifiques ou quand Viewers ont besoin d'accès version lecture seule.</p>
+      <h3>Licenses</h3>
+      <p>Créer, modifier, révoquer et télécharger les licences de ce produit.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Gérer l'accès</strong> — liste cases à cocher de toutes versions publiées plus <strong>Accorder toutes les versions</strong> (inclut versions futures).</li>
-        <li><strong>Search versions</strong> — filtrer longues listes version dans la modale.</li>
-        <li><strong>Bannière statut</strong> — montre combien de versions un utilisateur a vs total disponible.</li>
-        <li><strong>Sans lignes matrix</strong> — Members assignés peuvent voir le produit mais pas activer licences sur versions bloquées.</li>
+        <li><strong>New License</strong> — quatre étapes : License Type, Activation, Basic Info, Details.</li>
+        <li><strong>Distribuer</strong> — clé de licence + <code>license.bin</code> signé, depuis la page de détail.</li>
+        <li><strong>Vue d'un membre</strong> — les membres voient les licences qui leur sont attribuées ; seules les personnes qui gèrent le produit peuvent créer ou modifier des licences.</li>
+        <li><strong>Types</strong> — Perpetual, Trial, Subscription, Floating, Concurrent, Node-Locked, Credit-Based, Usage-Based (${link('/guides/platform/licenses', 'Guide Licences')}).</li>
       </ul>
-      ${screenshot('platform-product-access-matrix-manage.png', 'Modale Manage Access : accorder accès version par utilisateur y compris versions futures')}
 
-      <h3>Journaux d'audit</h3>
-      <p>Piste audit à portée produit — plus étroite qu'audit institution mais inclut événements cycle vie licence liés à ce logiciel.</p>
+      <h3>Users</h3>
+      <p>Ajoutez des membres de votre institution à ce produit. Les personnes ajoutées ici voient le produit, mais n'ont <strong>accès à aucune version tant qu'Access Matrix ne leur en ouvre pas</strong>.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Actions typiques</strong> — LicenseCreated, LicenseDeleted, LicenseFileDownload, InvitationSent (quand contexte produit s'applique).</li>
-        <li><strong>Filtres &amp; export</strong> — même pattern qu'audit org : action, type entité, plage dates, export CSV.</li>
-        <li><strong>Workflow support</strong> — corréler ticket client avec IP et horodatage avant révocation clé.</li>
+        <li><strong>Select Institution</strong> — les institutions auxquelles ce produit est assigné.</li>
+        <li><strong>Choisir plusieurs membres</strong> — prenez des personnes qui ne sont pas encore sur le produit.</li>
+        <li><strong>Liste vide</strong> — quand tous les membres de l'institution sont déjà assignés, la fenêtre l'indique.</li>
+        <li><strong>Propriétaires</strong> — ils sont dans la liste avec le rôle Owner et ne peuvent pas être retirés ici.</li>
       </ul>
-      ${screenshot('platform-product-audit-logs.png', "Onglet Product Journaux d'audit : création licence, téléchargement et activité invitations")}
+      ${screenshot('platform-product-add-user.png', "Fenêtre Add User : choisir l'institution et ses membres")}
 
-      <h3>Paramètres</h3>
-      <p>Propriétaires produit configurent comportement runtime et matériel cryptographique. Utilisateurs finaux et non-propriétaires ne voient pas cet onglet.</p>
+      <h3>Access Matrix</h3>
+      <p>Des accès précis, par utilisateur et par version. Indispensable quand des membres ne doivent voir que certaines versions.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Général</strong> — nom, description, statut, type d'accès (où modifiable après création).</li>
-        <li><strong>Mises à jour produit client</strong> — bascule <strong>Proposer mises à jour produit aux clients</strong> ; si désactivé, APIs mise à jour ne renvoient pas d'upgrade pour ce produit.</li>
-        <li><strong>Clés signature licence (RSA)</strong> — générer, régénérer, télécharger PEM public ; clé privée ne quitte jamais le serveur (${link('/rsa-keys', 'Guide RSA')}).</li>
-        <li><strong>Zone de danger</strong> — supprimer produit ; versions et licences cascadent.</li>
+        <li><strong>Manage Access</strong> — la liste de toutes les versions, plus <strong>Grant to all versions</strong> (comprend les versions futures).</li>
+        <li><strong>Recherche de versions</strong> — filtrer une longue liste dans la fenêtre.</li>
+        <li><strong>Bandeau d'état</strong> — montre combien de versions l'utilisateur a déjà, sur le total disponible.</li>
+        <li><strong>Sans accès</strong> — un membre ne peut ni ouvrir ni télécharger cette version, sauf s'il a une licence valide qui la couvre. Access Matrix n'empêche pas d'activer une clé de licence dans votre application. Pour <strong>Node-Locked</strong>, elle décide aussi qui vous pouvez choisir comme client.</li>
       </ul>
-      <p><strong>Avertissement rotation :</strong> régénérer clés RSA invalide fichiers <code>license.bin</code> existants jusqu'à re-téléchargement licences et intégration nouvelle clé publique dans les apps.</p>
-      ${screenshot('platform-product-settings-rsa-keys.png', 'Paramètres produit : bascule mises à jour client et clés signature licence avec régénération et téléchargement clé publique')}
+      ${screenshot('platform-product-access-matrix-manage.png', "Fenêtre Manage Access : ouvrir des versions à un utilisateur, y compris les versions futures")}
+
+      <h3>Audit Logs</h3>
+      <p>L'historique de ce produit — plus étroit que celui de l'institution, mais avec les événements des licences de ce logiciel. Les journaux d'audit demandent le plan Pro.</p>
+      <ul style="margin-left:1.25rem;">
+        <li><strong>Actions courantes</strong> — License Created, License Deleted, License File Download.</li>
+        <li><strong>Filtres et export</strong> — comme pour l'institution : action, type d'élément, période, export CSV.</li>
+        <li><strong>Pour le support</strong> — comparez le ticket du client avec l'adresse IP et l'heure avant de révoquer une clé.</li>
+      </ul>
+      ${screenshot('platform-product-audit-logs.png', "Onglet Audit Logs du produit : qui a fait quoi, et quand")}
+
+      <h3>Settings</h3>
+      <p>Les propriétaires du produit y règlent son comportement et ses clés. Les utilisateurs finaux et les non-propriétaires ne voient jamais cet onglet.</p>
+      <ul style="margin-left:1.25rem;">
+        <li><strong>General</strong> — modifiez la description ici. Cliquez sur <strong>Edit product</strong> pour changer le nom, l'image ou le statut.</li>
+        <li><strong>Client product updates</strong> — l'interrupteur <strong>Offer product updates to clients</strong> ; quand il est désactivé, les routes de mise à jour ne proposent aucune nouvelle version de ce produit.</li>
+        <li><strong>Self-service trials</strong> — laisser un ordinateur démarrer son propre essai depuis votre application, sans compte (${link('/trial-license', 'Trial')}).</li>
+        <li><strong>Offline check-in</strong> — obliger les appareils hors ligne à se connecter une fois tous les quelques jours (${link('/sdk/offline-grace', 'Hors ligne et délai de grâce')}).</li>
+        <li><strong>License signing keys (RSA)</strong> — copiez la clé publique pour votre application ; la clé privée ne quitte jamais le serveur (${link('/rsa-keys', 'Guide RSA')}).</li>
+        <li><strong>Critical zone</strong> — supprimer le produit avec ses versions et ses licences.</li>
+      </ul>
+      <p>Les clés sont créées une seule fois ; il n'y a pas de bouton Regenerate. S'il faut les remplacer, ouvrez un ticket de support : les applications compilées avec l'ancienne clé refusent les nouveaux fichiers de licence. Voir ${link('/rsa-keys#replace-keys', 'Remplacer les clés')}.</p>
+      ${screenshot('product-keys-build-into-app.png', "Product Settings, License signing keys (RSA) : la partie Build into your app avec la clé publique et son bouton Copy")}
 
       <h2>Qui peut faire quoi sur les produits</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>System Admin (JWT)</strong> — contourne beaucoup de contrôles propriété sur API ; voit sidebar admin.</li>
-        <li><strong>Propriétaire produit</strong> — jeu d'onglets complet (sauf trim Opened) ; créer/modifier licences, clés RSA, Users, Matrice d'accès.</li>
-        <li><strong>Member assigné</strong> — Aperçu, Versions, Licences (consommer/activer selon matrix) ; pas Paramètres.</li>
-        <li><strong>Viewer</strong> — chemins lecture seule via access matrix ; pas création licence.</li>
-        <li><strong>Org Admin sans propriété</strong> — gestion équipe institution mais pas clés RSA produit sauf aussi listé comme owner.</li>
+        <li><strong>Propriétaire du produit</strong> — tout : licences, versions, fonctionnalités, Users, Access Matrix, Audit Logs, Settings.</li>
+        <li><strong>Owner, Admin, Reseller Admin de l'institution</strong> — licences, versions, fonctionnalités et jeux de droits de chaque produit assigné à l'institution.</li>
+        <li><strong>Product Owner (rôle dans l'institution)</strong> — la même chose, pour les produits qui lui sont assignés.</li>
+        <li><strong>Member</strong> — voit le produit et ses versions publiées, ouvre seulement les versions auxquelles il a accès, et voit ses propres licences.</li>
       </ul>
 
-      <h2>REST &amp; runtime</h2>
-      <p><code>/api/Products/…</code> — CRUD, routes clé RSA, paramètres. Apps clientes utilisent <code>X-API-KEY</code> produit sur routes licence anonymes — pas votre JWT opérateur.</p>
-      <p>${link('/api/catalog', 'API Produits &amp; versions')} · ${link('/api/licenses', 'API Licences')} · ${link('/sdk/dotnet', 'SDK .NET')} · ${link('/guides/platform/overview', "Vue d\\\\'ensemble système")}</p>
+      <h2>REST et exécution</h2>
+      <p><code>/api/Products/…</code> — produits, clés et paramètres, avec votre jeton de connexion. Votre application utilise une clé API (<code>X-API-KEY</code>) sur les routes du SDK.</p>
+      <p>${link('/api/catalog', 'API Produits et versions')} · ${link('/api/licenses', 'API Licences')} · ${link('/sdk/dotnet', '.NET SDK')} · ${link('/guides/platform/overview', "Vue d'ensemble du système")}</p>
     `,
   },
   releases: {
     title: "Versions",
-    lead: "Lignes de version logicielle ciblées par les licences et utilisées par le vérificateur de mises à jour. Liste globale vs onglet produit, niveaux de version et cycle de vie du brouillon à déprécié.",
+    lead: "Les versions du logiciel que les licences visent et que le contrôle de mise à jour utilise. Liste globale et onglet du produit, niveaux de version, et le chemin du brouillon à la publication.",
     body: `
-      <p>Une <strong>version logicielle</strong> est une ligne de version sous un produit — p.ex. <code>1.0.0 Stable</code> ou <code>2.0.0-beta</code>. Chaque licence émise référence un id version pour que validation, droits et contrôles mise à jour sachent quel canal build s'applique.</p>
+      <p>Une <strong>version</strong> (release) est une ligne de version d'un produit — par exemple <code>1.0.0 Stable</code> ou <code>2.0.0-beta</code>. Chaque licence créée fait référence à un id de version, pour que la validation, les droits et les contrôles de mise à jour sachent quel canal s'applique.</p>
 
-      <h2>Pourquoi les versions comptent dans le cycle de vie</h2>
+      <h2>Pourquoi les versions comptent</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Création produit</strong> — version initiale amorce la première version (voir ${link('/first-product', 'Premier produit')}).</li>
-        <li><strong>Création licence</strong> — opérateur choisit <code>softwareReleaseId</code> à l'étape 1 de l'assistant.</li>
-        <li><strong>Validation SDK</strong> — charge licence porte métadonnées version ; version app incompatible peut échouer contrôles politique.</li>
-        <li><strong>Mises à jour</strong> — gestionnaires mise à jour SDK et <code>/api/Updates/…</code> comparent version client au catalogue versions.</li>
-        <li><strong>Access matrix</strong> — accorder membres accès par ligne version, pas seulement par produit.</li>
+        <li><strong>Création du produit</strong> — le numéro de version initial crée la première version (voir ${link('/first-product', 'Premier produit')}).</li>
+        <li><strong>Création d'une licence</strong> — vous choisissez la version à l'étape Basic Info de l'assistant.</li>
+        <li><strong>Validation par le SDK</strong> — le fichier de licence dit quelles versions il couvre.</li>
+        <li><strong>Mises à jour</strong> — les gestionnaires de mise à jour du SDK et <code>/api/Updates/…</code> comparent la version du client à la liste des versions.</li>
+        <li><strong>Access Matrix</strong> — décidez quelles versions chaque membre peut voir et télécharger.</li>
       </ol>
 
-      <h2>Onglet Product Releases</h2>
-      <p>Surface opérateur principale pour gestion versions dans l'espace produit. L'élément sidebar <strong>Versions</strong> global montre les mêmes données sur tous les produits accessibles.</p>
-      ${screenshot('platform-product-releases-list.png', 'Onglet Product Releases : liste versions avec type, statut et comptes licences')}
+      <h2>Onglet Releases du produit</h2>
+      <p>L'endroit principal pour gérer les versions, dans l'espace du produit. La page <strong>Releases</strong> de la barre latérale liste les versions de tous les produits dont vous êtes propriétaire.</p>
+      ${screenshot('platform-product-releases-list.png', "Onglet Releases du produit : liste des versions avec type, statut et nombre de licences")}
 
-      <h2>Champs version (typiques)</h2>
+      <h2>Champs d'une version (courants)</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Chaîne version</strong> — sémantique (<code>1.0.0</code>), pré-version (<code>1.0.0-alpha.1</code>), simple (<code>1</code>) ou basée build (<code>1.0.0.1</code>) selon choix assistant.</li>
-        <li><strong>Niveau version</strong> — Stable (production), Beta, Alpha, RC — signale attentes support et politique mise à jour.</li>
-        <li><strong>Statut</strong> — Draft (caché aux utilisateurs finaux) vs Published (visible catalogues et assistant licence).</li>
-        <li><strong>Notes / changelog</strong> — texte opérateur sur page détail version et optionnellement dans métadonnées mise à jour.</li>
-        <li><strong>Jeux de droits</strong> — lier sets applicables à cette ligne version (voir étape 2 assistant).</li>
-        <li><strong>Artefacts</strong> — installateurs via ${link('/guides/platform/storage', 'Connecteurs stockage')} (Google Drive, OneDrive, serveur personnalisé, bucket compatible S3) au lieu de gros uploads API.</li>
+        <li><strong>Numéro de version</strong> — sémantique (<code>1.0.0</code>), préversion (<code>1.0.0-alpha.1</code>), simple (<code>1</code>) ou avec build (<code>1.0.0.1</code>), selon votre choix dans l'assistant.</li>
+        <li><strong>Niveau de version</strong> — Stable (production), Beta, Alpha, RC — indique le support attendu et la règle de mise à jour.</li>
+        <li><strong>Statut</strong> — Draft : les clients ne la voient pas. Published : les clients qui y ont accès peuvent l'obtenir. La première version, créée avec le produit, est un brouillon elle aussi.</li>
+        <li><strong>Changelog</strong> — vos clients le voient dans la fenêtre de mise à jour de l'application. <strong>Notes de version</strong> — un texte plus long, sur la page de la version.</li>
+        <li><strong>Jeux de droits</strong> — liez les jeux qui s'appliquent à cette version (voir l'étape 2 de l'assistant).</li>
+        <li><strong>Fichiers</strong> — les installeurs passent par les ${link('/guides/platform/storage', 'connecteurs de stockage')} (Google Drive, OneDrive, serveur personnalisé, bucket compatible S3) au lieu de gros envois par l'API.</li>
       </ul>
 
-      <h2>Workflow opérateur</h2>
+      <h2>Pas à pas</h2>
       <ol style="margin-left:1.25rem;">
-        <li>Ouvrir produit → onglet <strong>Versions</strong> (ou liste Releases globale).</li>
-        <li><strong>Créer version</strong> — étape 1 : format versionnement, numéro version, niveau version, brouillon vs publié.</li>
-        <li>Étape 2 : choisir jeux de droits applicables à ce build.</li>
-        <li>Étape 3 : attacher fichiers depuis stockage ou références upload.</li>
-        <li>Étape 4 : changelog et notes de version pour équipes support.</li>
-        <li>Émettre licences contre cet id version <em>avant</em> que clients mettent à jour builds app.</li>
-        <li>À la dépréciation, archiver ancienne version après migration licences ou forçage canal mise à jour.</li>
+        <li>Ouvrez le produit → onglet <strong>Releases</strong> (ou la liste globale Releases).</li>
+        <li><strong>Créer une version</strong> — étape 1 : format de version, numéro de version et niveau.</li>
+        <li>Étape 2 : choisissez les jeux de droits qui s'appliquent à cette version.</li>
+        <li>Étape 3 : envoyez le fichier de la version (<code>.zip</code> pour les mises à jour en un clic, 500 Mo maximum) ou choisissez-en un dans votre stockage.</li>
+        <li>Étape 4 : changelog et notes de version.</li>
+        <li>Une nouvelle version est toujours un brouillon. Quand elle est prête, ouvrez sa page et cliquez sur <strong>Publish Release</strong>.</li>
+        <li>Pour y faire passer les clients, utilisez <strong>Mandatory update</strong> ou <strong>Minimum supported version</strong> si nécessaire (ci-dessous).</li>
       </ol>
-      ${screenshot('platform-create-release-basic-info.png', 'Assistant Create Release étape 1 : format versionnement, niveau version et statut brouillon ou publié')}
+      ${screenshot('platform-create-release-basic-info.png', "Assistant Create Release, étape 1 : format de version, numéro de version et niveau")}
 
-      <h2>Page détail version</h2>
-      <p>Ouverte depuis une ligne du tableau versions ou liste globale. Montre tout ce dont le support a besoin pour une ligne version.</p>
+      <h2>Page d'une version</h2>
+      <p>S'ouvre depuis une ligne du tableau des versions ou de la liste globale. Elle montre tout ce dont le support a besoin pour une version.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Badges en-tête</strong> — style versionnement (Semantic), niveau (Stable) et statut Published.</li>
-        <li><strong>Changelog &amp; release notes</strong> — récit éditable pour opérateurs et clients.</li>
-        <li><strong>Jeux de droits</strong> — quels SKU s'appliquent à cette version.</li>
-        <li><strong>Carte fichiers</strong> — artefact stockage lié avec action téléchargement cloud (p.ex. fichier Google Drive).</li>
-        <li><strong>Edit</strong> — mettre à jour métadonnées sans recréer id version (préférer nouvelle version pour bumps breaking).</li>
+        <li><strong>Badges de l'en-tête</strong> — format de version (Semantic), niveau (Stable) et statut Published.</li>
+        <li><strong>Changelog et notes de version</strong> — texte modifiable pour votre équipe et vos clients.</li>
+        <li><strong>Jeux de droits</strong> — quelles offres s'appliquent à cette version.</li>
+        <li><strong>Carte des fichiers</strong> — le fichier lié dans le stockage, avec un bouton de téléchargement (par exemple un fichier Google Drive).</li>
+        <li><strong>Edit</strong> — modifier les informations sans recréer l'id de la version (créez plutôt une nouvelle version pour un changement incompatible).</li>
       </ul>
-      ${screenshot('platform-release-detail.png', 'Page détail version : changelog, notes, jeux de droits et téléchargement fichier Google Drive')}
+      ${screenshot('platform-release-detail.png', "Page d'une version : changelog, notes, jeux de droits et téléchargement du fichier Google Drive")}
 
-      <h2>Paquet de mise à jour (mise à jour en un clic)</h2>
-      <p>Joignez un <strong>zip du dossier de votre application</strong> comme fichier de la version pour que les applications sous licence installent cette version via « Update &amp; restart ». À la publication, LicenPro calcule le SHA-256 du zip et le signe avec la clé RSA du produit ; la carte <strong>Paquet de mise à jour</strong> de la page de la version affiche alors « Prêt pour la mise à jour en un clic ».</p>
+      <h2>Paquet de mise à jour (mises à jour en un clic)</h2>
+      <p>Envoyez un <strong>zip des fichiers contenus dans le dossier de votre application</strong> comme fichier de la version, pour que les applications sous licence installent cette version avec « Update &amp; restart ». Le <code>.exe</code> doit être au premier niveau du zip, pas dans un dossier, et sa version de fichier doit être la même que celle de la version. À la publication, LicenPro calcule l'empreinte du zip (SHA-256) et la signe avec la clé RSA du produit ; la carte <strong>Update package</strong> de la page de la version affiche alors « Ready for one-click update ».</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Exécutable principal</strong> — le fichier à la racine du zip lancé après la mise à jour. Laissez vide pour reprendre le nom de l'exécutable en cours.</li>
-        <li><strong>Mise à jour obligatoire</strong> — l'utilisateur ne peut ni la reporter ni l'ignorer ; une fois téléchargée, elle s'installe au prochain démarrage.</li>
-        <li><strong>Version minimale prise en charge</strong> — les clients plus anciens doivent installer cette mise à jour.</li>
-        <li><strong>Vérifier le paquet</strong> — après avoir remplacé le fichier d'une version publiée, vérifiez-le pour qu'il soit de nouveau haché et signé.</li>
-        <li><strong>Destinataires</strong> — la carte indique à combien de licences actives la mise à jour est proposée. Une licence reçoit les nouvelles versions quand <strong>Reçoit les nouvelles versions</strong> est activé (par défaut pour les nouvelles licences) ; les versions Beta et autres n'atteignent que les applications sur ce canal.</li>
+        <li><strong>Main executable</strong> — le fichier à la racine du zip qui démarre après la mise à jour. Laissez vide pour utiliser le nom de l'exécutable en cours.</li>
+        <li><strong>Mandatory update</strong> — l'utilisateur ne peut ni la reporter ni l'ignorer ; une fois téléchargée, elle s'installe au prochain démarrage.</li>
+        <li><strong>Minimum supported version</strong> — les clients plus anciens doivent installer cette mise à jour.</li>
+        <li><strong>Verify package</strong> — après avoir remplacé le fichier d'une version publiée, vérifiez-le pour que son empreinte soit recalculée et signée de nouveau.</li>
+        <li><strong>Audience</strong> — la carte montre à combien de licences actives la mise à jour est proposée. Une licence reçoit les nouvelles versions quand <strong>Receives new releases</strong> est activé (par défaut pour les nouvelles licences) ; les versions Beta et les autres niveaux n'atteignent que les applications sur ce canal.</li>
       </ul>
-      <p>Les fichiers de version proviennent de vos ${link('/guides/platform/storage', 'connecteurs de stockage')}. Côté application : ${link('/sdk/updates-logging', 'Mise à jour automatique')}.</p>
+      <p>Les fichiers des versions viennent de vos ${link('/guides/platform/storage', 'connecteurs de stockage')}. Côté application : ${link('/sdk/auto-updates', 'Ajouter les mises à jour en un clic')} (pas à pas) et ${link('/sdk/updates-logging', 'Mise à jour automatique')} (référence).</p>
 
       <h2>Rôles</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Propriétaire produit / Admin système</strong> — créer, modifier, supprimer versions.</li>
-        <li><strong>Member assigné avec ligne matrix</strong> — voir lignes version autorisées ; peut activer licences sur lignes permises uniquement.</li>
-        <li><strong>Viewer</strong> — lecture seule selon matrix.</li>
+        <li><strong>Les personnes qui gèrent le produit</strong> — créent, modifient et publient les versions. Seul un brouillon peut être supprimé.</li>
+        <li><strong>Member</strong> — voit et télécharge les versions publiées auxquelles il a accès.</li>
       </ul>
 
-      <h2>API &amp; SDK</h2>
-      <p>Routes catalogue sur <code>/api/Products/…</code> et endpoints spécifiques version dans ${link('/api/catalog', 'API catalogue')}. SDK : ${link('/sdk/updates-logging', 'Mises à jour &amp; logging')} pour contrôles mise à jour sensibles à la licence.</p>
+      <h2>API et SDK</h2>
+      <p>Routes : <code>/api/software-releases</code> (${link('/api/catalog', 'API catalogue')}).</p>
     `,
   },
   'features-entitlements': {
     title: "Fonctionnalités & jeux de droits",
-    lead: "Définissez capacités, regroupez-les en SKU, assignez jeux aux licences et appliquez-les dans le SDK à l'exécution.",
+    lead: "Définissez des fonctionnalités, regroupez-les en offres, mettez-les sur des licences et vérifiez-les dans votre application avec le SDK.",
     body: `
-      <p>Les <strong>features</strong> sont des bascules ou capacités atomiques (p.ex. <code>export_pdf</code>, <code>max_projects</code>). Les <strong>jeux de droits</strong> regroupent features pour assignation aux licences afin de livrer des packages sans recompiler pour chaque SKU.</p>
+      <p>Une <strong>fonctionnalité</strong> (feature) est une capacité de votre application, par exemple <code>ExportPdf</code>. Un <strong>jeu de droits</strong> (entitlement set) est un groupe de fonctionnalités. Vous mettez des jeux sur une licence, et votre application demande au SDK quelles fonctionnalités la licence contient.</p>
 
-      <h2>Cycle de vie configuration</h2>
+      <h2>Étapes</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Définir features</strong> sur onglet <strong>Fonctionnalités</strong> produit (<code>…/features</code>).</li>
-        <li><strong>Regrouper</strong> en jeux de droits sur onglet <strong>Jeux de droits</strong> (<code>…/entitlements</code>).</li>
-        <li><strong>Assigner</strong> jeu optionnel à la création/modification licence (étape 1 assistant ou détails).</li>
-        <li><strong>Distribuer</strong> <code>license.bin</code> — charge signée inclut matériel droits.</li>
-        <li><strong>Appliquer</strong> dans l'app via SDK <code>FeatureManager</code> ; pour les licences metered, facturez avec <code>MeterManager.ConsumeMeterAsync</code> (${link('/credit-based-license', 'Credit-Based')} / ${link('/usage-based-license', 'Usage-Based')}) — et non <code>FeatureUsageTracker</code>, obsolète et qui ne facture rien.</li>
+        <li><strong>Créer les fonctionnalités</strong> — produit → <strong>Features</strong> → <strong>Create Feature</strong>.</li>
+        <li><strong>Créer un jeu</strong> — produit → <strong>Entitlement Sets</strong> → <strong>Create Set</strong>, et choisissez ses fonctionnalités.</li>
+        <li><strong>Lier le jeu à une version</strong> — modifiez la version et choisissez le jeu à son étape <strong>Entitlement Sets</strong>.</li>
+        <li><strong>Le mettre sur une licence</strong> — dans l'assistant de licence, choisissez les jeux à la dernière étape, <strong>Details</strong>. Seuls les jeux liés à la version choisie y apparaissent. Vous pouvez en choisir plusieurs.</li>
+        <li><strong>Le vérifier dans votre application</strong> — <code>FeatureManager.IsFeatureEnabled("ExportPdf")</code>.</li>
       </ol>
 
       <h2>Onglet Features</h2>
-      <p>Propriétaires produit définissent le catalogue capacités avant regroupement SKU. Utilisateurs finaux et non-propriétaires ne voient pas cet onglet.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Clé feature</strong> — identifiant stable référencé en code (<code>FeatureManager.IsEnabled("key")</code>).</li>
-        <li><strong>Nom affiché &amp; description</strong> — documentation opérateur et contexte support.</li>
-        <li><strong>Assigner aux groupes</strong> — tags bleus (p.ex. Groub1, Groub2) pré-groupe features pour rédaction jeux de droits.</li>
-        <li><strong>Créer une fonctionnalité</strong> — ajoute ligne au tableau searchable avec date création et menu actions.</li>
-        <li><strong>Type / défaut</strong> — portes booléennes, limites numériques ou valeurs structurées selon modèle produit.</li>
+        <li><strong>Name</strong> — votre code vérifie ce nom exact ; les majuscules comptent. Ne renommez pas une fonctionnalité après avoir livré votre application.</li>
+        <li><strong>Description</strong> — pour vous et votre équipe.</li>
+        <li><strong>Entitlement sets</strong> — les étiquettes bleues montrent les jeux qui contiennent la fonctionnalité.</li>
+        <li><strong>Token cost</strong> — affiché pour les produits qui ont des licences Credit-Based : combien de crédits coûte une utilisation.</li>
       </ul>
-      <p><strong>Conseil design :</strong> préférez moins de clés bien nommées à des dizaines de bascules chevauchantes — clients reçoivent droits via sets, pas lignes feature individuelles.</p>
-      ${screenshot('platform-product-features.png', 'Onglet Product Features : définir features et assigner aux groupes de droits')}
+      <p>Une fonctionnalité est seulement activée ou désactivée. Pour donner des limites différentes, créez une fonctionnalité par niveau, par exemple <code>Projects10</code> et <code>ProjectsUnlimited</code>.</p>
+      ${screenshot('platform-product-features.png', "Onglet Features du produit : les fonctionnalités et les jeux de droits dont elles font partie")}
 
-      <h2>Onglet Jeux de droits</h2>
-      <p>Regroupez features en packages réutilisables que les opérateurs attachent à la création licence.</p>
+      <h2>Onglet Entitlement Sets</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Créer un jeu</strong> — nom, description et tags version liés (1.0.0, 1.0.3, …).</li>
-        <li><strong>Colonne Features</strong> — nombre capacités dans chaque set (p.ex. « 3 features »).</li>
-        <li><strong>Ajouter features</strong> — choisir dans catalogue avec valeurs par feature (activé, limites).</li>
-        <li><strong>Assistant licence</strong> — sets enregistrés apparaissent dans liste déroulante étape 1.</li>
-        <li><strong>Impact modification</strong> — changements affectent émissions <strong>nouvelles</strong> ; licences signées existantes gardent ancien matériel jusqu'à réémission ou refresh en ligne.</li>
+        <li><strong>Create Set</strong> — nom, fonctionnalités incluses, description.</li>
+        <li><strong>Releases</strong> — les étiquettes montrent les versions auxquelles le jeu est lié. Le lien se fait depuis la version, pas ici.</li>
+        <li><strong>Features</strong> — combien de fonctionnalités le jeu contient.</li>
+        <li><strong>Après la modification d'un jeu</strong> — chaque licence qui a ce jeu reçoit le changement dans son prochain fichier de licence. Téléchargez le fichier de nouveau et envoyez-le au client ; jusque-là, l'application garde les anciennes fonctionnalités.</li>
       </ul>
-      ${screenshot('platform-product-entitlement-sets.png', 'Onglet Jeux de droits : regrouper features en sets réutilisables liés aux versions')}
+      ${screenshot('platform-product-entitlement-sets.png', "Onglet Entitlement Sets : les jeux avec leurs fonctionnalités et les versions liées")}
 
-      <h2>Application runtime</h2>
-      <ul style="margin-left:1.25rem;">
-        <li><strong>Hors ligne</strong> — droits dans <code>license.bin</code> signé ; SDK vérifie signature puis lit charge feature.</li>
-        <li><strong>Refresh en ligne</strong> — validation ou endpoints feature peuvent mettre à jour droits quand abonnement change en cours de terme.</li>
-        <li><strong>Suivi usage</strong> — compteurs optionnels envoyés aux routes télémétrie (${link('/api/telemetry', 'API Télémétrie')}).</li>
-      </ul>
+      <h2>Licences mesurées</h2>
+      <p>Pour débiter des crédits ou des utilisations pour une fonctionnalité, appelez <code>LicenseClient.ConsumeMeterAsync</code> : voir ${link('/credit-based-license', 'Credit-Based')} et ${link('/usage-based-license', 'Usage-Based')}. N'utilisez pas <code>FeatureUsageTracker</code> pour facturer : il n'envoie rien au serveur.</p>
 
       <h2>Rôles</h2>
-      <p>Seuls <strong>propriétaires produit</strong> et <strong>Admin système</strong> voient onglets Features et Entitlements. Members consomment droits via licences détenues — ne les rédigent pas.</p>
+      <p>Les personnes qui gèrent le produit voient ces deux onglets. Les membres et les clients ne les voient pas.</p>
 
-      <p>${link('/sdk/features-usage', 'SDK : Features &amp; usage')} · ${link('/api/catalog', 'Catalogue REST')} · ${link('/guides/platform/licenses', 'Licences (éditeur)')} · ${link('/guides/platform/products', 'Produits')}</p>
+      <p>${link('/sdk/features-usage', 'SDK : fonctionnalités et utilisation')} · ${link('/api/catalog', 'Catalogue REST')} · ${link('/guides/platform/licenses', 'Licences (éditeur)')} · ${link('/guides/platform/products', 'Produits')}</p>
     `,
   },
   licenses: {
     title: "Licences (espace éditeur)",
-    lead: "Émettre, distribuer, révoquer et surveiller licences depuis le tableau de bord. Couvre l'assistant création en quatre étapes, onglets détail (dont Usage pour types mesurés), types licence et vues éditeur vs utilisateur final.",
+    lead: "Créer, distribuer, révoquer et suivre les licences depuis le tableau de bord. Cette page couvre l'assistant de création en quatre étapes, les onglets de détail (dont Usage pour les types mesurés), les types de licence, et ce que voient l'éditeur et l'utilisateur final.",
     body: `
-      <p>Les éditeurs créent des <strong>licences</strong> contre un produit et une version logicielle, puis distribuent la <strong>clé licence</strong> et <code>license.bin</code> signé. Le <em>type</em> licence pilote expiration, sièges, activations, sessions et règles validation SDK.</p>
-      <p>Parcours : ${link('/first-license', 'Générer votre première licence')} · Guides modèles : ${link('/perpetual-license', 'Perpetual')}, ${link('/trial-license', 'Trial')}, ${link('/subscription-license', 'Subscription')}, ${link('/floating-license', 'Floating')}, ${link('/concurrent-license', 'Concurrent')}, ${link('/node-locked-license', 'Node-Locked')}, ${link('/credit-based-license', 'Credit-Based')}, ${link('/usage-based-license', 'Usage-Based')}.</p>
+      <p>L'éditeur crée des <strong>licences</strong> pour un produit et une version, puis distribue la <strong>clé de licence</strong> et le fichier signé <code>license.bin</code>. Le <em>type</em> de licence détermine l'expiration, les sièges, les activations, les sessions et les règles de validation du SDK.</p>
+      <p>Pas à pas : ${link('/first-license', 'Générer votre première licence')} · Guides des modèles : ${link('/perpetual-license', 'Perpetual')}, ${link('/trial-license', 'Trial')}, ${link('/subscription-license', 'Subscription')}, ${link('/floating-license', 'Floating')}, ${link('/concurrent-license', 'Concurrent')}, ${link('/node-locked-license', 'Node-Locked')}, ${link('/credit-based-license', 'Credit-Based')}, ${link('/usage-based-license', 'Usage-Based')}.</p>
 
-      <h2>Modèles licence en un coup d'œil</h2>
+      <h2>Les modèles de licence en un coup d'œil</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Perpetual</strong> — achat unique ; en ligne ou hors ligne ; expiration optionnelle maintenance.</li>
-        <li><strong>Trial</strong> — évaluation limitée dans le temps ; prolonger ou convertir en payant.</li>
-        <li><strong>Subscription</strong> — terme récurrent ; renouveler ou révoquer au churn.</li>
-        <li><strong>Floating</strong> — pool partagé ; sièges appliqués par <em>sessions live</em> ; toujours en ligne.</li>
-        <li><strong>Concurrent</strong> — clé équipe partagée ; sièges appliqués par <em>activations appareil</em>.</li>
-        <li><strong>Node-Locked</strong> — une machine par licence ; liaison matérielle + transfert ; auto-bind ou approbation propriétaire ; tentatives partage depuis autres machines enregistrées et signalées au propriétaire.</li>
-        <li><strong>Credit-Based</strong> (<code>MeteredToken</code>) — en ligne uniquement ; portefeuille crédits partagé ; tarification tokens par feature. ${link('/credit-based-license', 'Guide complet')}.</li>
-        <li><strong>Usage-Based</strong> (<code>MeteredCount</code>) — en ligne uniquement ; compteur usage partagé ; un usage par consume. ${link('/usage-based-license', 'Guide complet')}.</li>
+        <li><strong>Perpetual</strong> — payée une fois ; n'expire jamais ; en ligne ou hors ligne ; limite d'appareils (1 par défaut).</li>
+        <li><strong>Trial</strong> — évaluation limitée dans le temps ; à prolonger ou à convertir en licence payante.</li>
+        <li><strong>Subscription</strong> — durée renouvelable ; à renouveler, ou à révoquer si le client part.</li>
+        <li><strong>Floating</strong> — sièges partagés ; comptés par les <em>sessions ouvertes</em> ; toujours en ligne.</li>
+        <li><strong>Concurrent</strong> — une clé partagée par l'équipe ; sièges comptés par les <em>activations d'appareils</em>.</li>
+        <li><strong>Node-Locked</strong> — un ordinateur par licence ; liée au matériel, avec déplacement possible ; liaison automatique ou avec votre accord ; les tentatives de partage depuis d'autres ordinateurs sont enregistrées et signalées au propriétaire.</li>
+        <li><strong>Credit-Based</strong> (<code>MeteredToken</code>) — en ligne uniquement ; réserve de crédits partagée ; prix en crédits par fonctionnalité. ${link('/credit-based-license', 'Guide complet')}.</li>
+        <li><strong>Usage-Based</strong> (<code>MeteredCount</code>) — en ligne uniquement ; compteur d'utilisations partagé ; une utilisation par consommation. ${link('/usage-based-license', 'Guide complet')}.</li>
       </ul>
 
-      <h2>Cycle de vie licence (vue éditeur)</h2>
+      <p>Avec le plan <strong>Free</strong>, vous pouvez créer des licences Perpetual et Trial (jusqu'à 7 licences et 7 activations). Tous les autres types demandent que le propriétaire du produit ait le plan Pro.</p>
+
+      <h2>Cycle de vie d'une licence (côté éditeur)</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Prérequis</strong> — produit, version, clés RSA générées (${link('/rsa-keys', 'Clés RSA')}).</li>
-        <li><strong>Créer</strong> — assistant quatre étapes (Activation → License Type → Basic Info → Details).</li>
-        <li><strong>Distribuer</strong> — copier clé licence ; télécharger <code>license.bin</code> depuis vue détail.</li>
-        <li><strong>Activer (client)</strong> — SDK ou <code>POST /api/Licenses/validate</code> avec <code>X-API-KEY</code> produit.</li>
-        <li><strong>Exploiter</strong> — surveiller activations/sessions ; prolonger essais ; ajuster sièges où permis.</li>
-        <li><strong>Révoquer / supprimer</strong> — invalidation immédiate chemins en ligne ; fichiers offline échouent au prochain refresh en ligne.</li>
-        <li><strong>Transférer</strong> — réassigner utilisateur issued-to ou appareil node-locked selon politique.</li>
+        <li><strong>Avant de commencer</strong> — un produit avec une version. Ses clés RSA sont créées avec lui.</li>
+        <li><strong>Créer</strong> — assistant en quatre étapes (License Type → Activation → Basic Info → Details).</li>
+        <li><strong>Distribuer</strong> — copiez la clé de licence ; téléchargez <code>license.bin</code> depuis la page de détail.</li>
+        <li><strong>Activer (client)</strong> — votre application valide la licence avec le SDK et votre clé API.</li>
+        <li><strong>Exploiter</strong> — suivez les activations et les sessions ; prolongez les essais ; ajustez les sièges quand c'est possible.</li>
+        <li><strong>Révoquer / supprimer</strong> — effet immédiat en ligne ; les fichiers hors ligne sont refusés à la prochaine actualisation en ligne.</li>
+        <li><strong>Déplacer</strong> — changer le client de la licence, ou l'appareil d'une licence Node-Locked, quand les règles le permettent.</li>
       </ol>
 
       <h2>Où travailler dans le tableau de bord</h2>
-      <p>Utilisez liste sidebar <strong>Licences</strong> pour recherche cross-produit, ou ouvrez produit → onglet <strong>Licences</strong> quand vous connaissez le contexte logiciel. Clients finaux utilisent <strong>My Licenses</strong> (pas l'espace éditeur) pour clés émises sur leur compte.</p>
-      ${screenshot('platform-licenses-list.png', 'Liste Licenses — colonnes Type, Mode, Status et Activations (p.ex. 2/∞ perpetual, 1/1 node-locked)')}
+      <p>Utilisez la liste <strong>Licenses</strong> de la barre latérale pour chercher dans tous les produits, ou ouvrez un produit → onglet <strong>Licenses</strong> quand vous connaissez déjà le logiciel. Les clients utilisent <strong>My Licenses</strong> pour les licences attribuées à leur e-mail.</p>
+      ${screenshot('platform-licenses-list.png', "Liste Licenses — colonnes Type, Mode et Status")}
 
-      <h2>Assistant création — Étape 1 : Activation</h2>
-      <p>Choisissez comment la licence est validée à l'exécution :</p>
+      <h2>Assistant de création — étape 1 : License Type</h2>
+      <p>Choisissez d'abord un type ; <strong>Next</strong> reste désactivé jusque-là. Tout ce qui suit (sièges, sessions, crédits, liaison à un appareil) dépend de ce choix. Les types que votre plan ne comprend pas portent un badge <strong>Pro</strong>.</p>
+      ${screenshot('license-type-perpetual.png', "Étape 1, License Type : les cartes, avec la carte Perpetual marquée")}
+
+      <h2>Assistant de création — étape 2 : Activation</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Online</strong> — validation serveur, activations et sessions ; requis pour Floating, Subscription, Credit-Based et Usage-Based.</li>
-        <li><strong>Offline</strong> — <code>license.bin</code> signé uniquement ; Perpetual, Trial et Node-Locked peuvent utiliser mode offline.</li>
+        <li><strong>Online</strong> — le serveur vérifie la licence à chaque fois ; les activations et les sessions apparaissent dans le tableau de bord.</li>
+        <li><strong>Offline</strong> — l'application vérifie le fichier de licence signé. Chaque appareil a besoin d'Internet une fois, à la première activation. Possible pour Perpetual, Trial, Subscription, Node-Locked et Concurrent (avec une limite : voir ${link('/concurrent-license#offline', 'Concurrent hors ligne')}).</li>
       </ul>
-      ${screenshot('platform-create-license-step1-activation.png', 'Étape 1 — Mode activation Online vs Offline')}
+      <p>Floating, Credit-Based et Usage-Based fonctionnent toujours en ligne.</p>
+      ${screenshot('walkthrough-activation-mode.png', "Étape 2, Activation : les cartes Online et Offline")}
 
-      <h2>Assistant création — Étape 2 : License Type</h2>
-      <p>Choisissez la carte modèle — tout en aval (sièges, sessions, tokens, liaison) suit ce choix.</p>
+      <h2>Assistant de création — étape 3 : Basic Info</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Cartes type</strong> — Perpetual, Trial, Subscription, Floating, Concurrent, Node-Locked, <strong>Credit-Based</strong>, <strong>Usage-Based</strong> (forfait peut restreindre types).</li>
-        <li>Types online-only désactivés quand Offline activation sélectionné à l'étape 1.</li>
+        <li><strong>License name</strong> — obligatoire ; apparaît dans les listes. Le fichier que vous téléchargez s'appelle <code>&lt;license name&gt;_license.bin</code>.</li>
+        <li><strong>Product</strong> — déjà rempli quand vous partez d'un produit. <strong>Software release</strong> — choisissez-la toujours.</li>
+        <li><strong>Receives new releases</strong> — activé par défaut : la licence reçoit chaque nouvelle version publiée.</li>
+        <li><strong>Client</strong> — pour Perpetual : <strong>Customer email (optional)</strong>. Pour Node-Locked : <strong>Enduser Customer</strong>, choisi dans la liste. Pour les autres types : <strong>Customer / Institution</strong>, obligatoire ; saisissez l'e-mail du client.</li>
+        <li><strong>Issuer</strong> — le nom de votre entreprise, facultatif ; l'application peut l'afficher.</li>
       </ul>
-      ${screenshot('platform-create-license-step-license-type.png', 'Étape 2 — Cartes type licence incluant Credit-Based et Usage-Based')}
+      ${screenshot('vendor-basic-info.png', "Étape 3, Basic Info : (1) produit, (2) version, (3) client, (4) nom de la licence")}
 
-      <h2>Assistant création — Étape 3 : Basic Info</h2>
+      <h2>Assistant de création — étape 4 : Details</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Product</strong> — requis depuis liste globale ; pré-rempli en contexte produit.</li>
-        <li><strong>Software release</strong> — requis ; lie validation et contrôles mise à jour à une ligne version.</li>
-        <li><strong>Issuer</strong> — nom éditeur optionnel sur métadonnées licence.</li>
-        <li><strong>Issued to</strong> — email, sélecteur utilisateur final ou auto (selon type).</li>
-        <li><strong>Entitlement set</strong> — package optionnel depuis onglet Jeux de droits produit.</li>
+        <li><strong>Durée</strong> — la période d'essai ou la durée de l'abonnement. Perpetual n'a pas de date de fin.</li>
+        <li><strong>Sièges</strong> — Perpetual : <strong>Device limit</strong>, obligatoire. Subscription : <strong>Device limit</strong>, 1 par défaut ; vide veut dire illimité. Trial : laissez 1, car un essai fonctionne sur un seul PC. Concurrent et Floating : <strong>Max Users</strong>, obligatoire. Node-Locked : toujours un seul appareil.</li>
+        <li><strong>Crédits ou utilisations</strong> — Credit-Based et Usage-Based : <strong>Initial credits balance</strong> ou <strong>Initial uses balance</strong>, et un <strong>Meter plan</strong> si vous voulez une quantité chaque mois.</li>
+        <li><strong>Device binding mode</strong> — Node-Locked uniquement : <em>Auto-bind</em> ou <em>Product owner approval</em>.</li>
+        <li><strong>Entitlement Sets</strong> — les fonctionnalités de cette licence. Seuls les jeux liés à la version choisie apparaissent.</li>
+        <li><strong>Notes</strong> — pour votre équipe.</li>
       </ul>
-      ${screenshot('platform-create-license-step-basic-info.png', 'Étape 3 — Basic Info : produit, version, issued-to, nom licence')}
+      <p>Cliquez sur <strong>Generate License</strong>. Copiez ensuite la clé de licence et téléchargez le fichier de licence.</p>
+      ${screenshot('vendor-details-perpetual.png', "Étape 4, Details d'une licence Perpetual : (1) la limite d'appareils")}
 
-      <h2>Assistant création — Étape 4 : Details</h2>
-      <p>Limites opérationnelles et libellés dont opérateurs et support dépendent après émission.</p>
+      <h2>Onglets de détail d'une licence (éditeur)</h2>
+      <p>S'ouvrent depuis n'importe quelle ligne de licence. Les onglets visibles dépendent du type de licence.</p>
+
+      <h3>Overview (toujours)</h3>
+      <p>Un résumé sur une seule page pour le travail de tous les jours.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>License name</strong> — libellé interne (requis) ; apparaît listes et audit logs.</li>
-        <li><strong>Duration / expiry</strong> — durée abonnement, période essai ou aucune pour perpétuel.</li>
-        <li><strong>Seats &amp; limits</strong> — max activations (concurrent/node-locked), max utilisateurs concurrents (floating), solde tokens (credit-based), plafonds usage (usage-based).</li>
-        <li><strong>Node-Locked — device binding mode</strong> — <em>Liaison auto à la première validation</em> ou <em>Approbation propriétaire produit</em> (étape Details uniquement).</li>
-        <li><strong>Perpetual online</strong> — username/password optionnels pour validation identifiants.</li>
-        <li><strong>Notes</strong> — notes opérateur rich-text (contexte ventes, tickets support).</li>
-        <li><strong>Success screen</strong> — copier clé licence ; ouvrir détail pour télécharger <code>license.bin</code>.</li>
-      </ul>
-      ${screenshot('platform-create-license-step-details-binding.png', 'Étape 4 — Node-Locked Details : Auto-bind vs Approbation propriétaire produit')}
-
-      <h2>Onglets détail licence (éditeur)</h2>
-      <p>Ouverts depuis toute ligne licence. Visibilité onglets dépend du type licence et si vous êtes propriétaire produit ou Admin système.</p>
-
-      <h3>Aperçu (toujours)</h3>
-      <p>Résumé single-pane pour ops éditeur quotidiennes.</p>
-      <ul style="margin-left:1.25rem;">
-        <li>Clé licence, badge statut, type, version, issued-to, expiration.</li>
-        <li>Télécharger <code>license.bin</code>, révoquer, supprimer, transférer utilisateur, lien édition.</li>
-        <li>Copier clé pour livraison email ; audit log corrèle téléchargements avec IP.</li>
+        <li>Clé de licence, badge de statut, type, version, client, expiration.</li>
+        <li>Télécharger <code>license.bin</code>, révoquer, supprimer, changer d'utilisateur, lien de modification.</li>
+        <li>Copier la clé pour l'envoyer par e-mail ; le journal d'audit relie les téléchargements à une adresse IP.</li>
       </ul>
 
       <h3>Activations</h3>
-      <p>Sièges appareil et environnement pour modèles liaison. Visible quand type licence supporte suivi matériel et vous avez droits owner/Admin.</p>
+      <p>Les appareils qui utilisent cette licence. L'onglet apparaît pour les licences Online de tous les types sauf Floating, et pour Concurrent dans les deux modes.</p>
       <ul style="margin-left:1.25rem;">
-        <li>Lignes par appareil avec block/unblock et notes support.</li>
-        <li>Surface principale pour math sièges ${link('/concurrent-license', 'Concurrent')} (activations, pas sessions).</li>
-        <li><strong>Node-Locked</strong> — approuver appareils pending quand mode liaison est Approbation propriétaire produit.</li>
-        <li><strong>Perpetual online</strong> — piste audit machines (p.ex. <code>2/∞</code> dans liste licences).</li>
+        <li><strong>View</strong> ouvre l'appareil ; <strong>Deactivate</strong> libère son siège.</li>
+        <li>Pour <strong>bloquer</strong> un appareil, utilisez la page <strong>Activations</strong> de la barre latérale.</li>
+        <li>Pour <strong>approuver</strong> un appareil Node-Locked, utilisez l'onglet <strong>Device Binding</strong>.</li>
       </ul>
-      ${screenshot('platform-node-locked-activations-tab.png', 'Détail licence — onglet Activations avec lignes appareil et statut')}
+      ${screenshot('platform-node-locked-activations-tab.png', "Détail d'une licence — onglet Activations avec les appareils et leur statut")}
       <p>Voir ${link('/guides/platform/activations', 'Activations')}.</p>
 
-      <h3>Sessions</h3>
-      <p>Connexions en ligne live avec horodatages heartbeat. Affichées pour licences online-capable — surtout ${link('/floating-license', 'Floating')} où sièges suivent <em>sessions live</em>, et pour ${link('/perpetual-license', 'Perpetual online')} / ${link('/node-locked-license', 'Node-Locked online')} monitoring.</p>
+      <h3>Active Sessions</h3>
+      <p>Les connexions ouvertes, avec l'heure du dernier heartbeat. Affichées pour les licences qui peuvent être en ligne — surtout ${link('/floating-license', 'Floating')}, où les sièges suivent les <em>sessions ouvertes</em>, et pour suivre ${link('/perpetual-license', 'Perpetual en ligne')} / ${link('/node-locked-license', 'Node-Locked en ligne')}.</p>
       <ul style="margin-left:1.25rem;">
-        <li>Déconnecter clients bloqués retenant sièges après crash app.</li>
-        <li>Corréler id session avec logs API pour support.</li>
-        <li>Bascule <strong>Direct</strong> et auto-refresh sur page Sessions globale.</li>
+        <li>Déconnecter les clients qui gardent un siège après un plantage de l'application.</li>
+        <li>Cliquez sur l'icône en forme d'œil pour ouvrir une session : version de l'application, adresse IP, lieu et identifiant matériel, et <strong>Disconnect</strong>.</li>
+        <li>Filtrer par en ligne ou hors ligne.</li>
       </ul>
-      ${screenshot('platform-node-locked-sessions-tab.png', 'Détail licence — onglet Active Sessions avec heartbeat et déconnexion')}
+      ${screenshot('platform-node-locked-sessions-tab.png', "Détail d'une licence — onglet Active Sessions avec une session ouverte")}
       <p>Voir ${link('/guides/platform/sessions', 'Sessions')}.</p>
 
       <h3>Usage</h3>
-      <p>Licences <strong>Credit-Based</strong> et <strong>Usage-Based</strong> uniquement : solde tokens ou compteurs mesurés, historique consommation et ajustements opérateur. Voir guides ${link('/credit-based-license', 'Credit-Based')} et ${link('/usage-based-license', 'Usage-Based')}.</p>
+      <p>Licences <strong>Credit-Based</strong> et <strong>Usage-Based</strong> uniquement : solde de crédits ou compteurs, historique de consommation et ajustements faits par l'éditeur. Voir les guides ${link('/credit-based-license', 'Credit-Based')} et ${link('/usage-based-license', 'Usage-Based')}.</p>
 
-      <h3>Appareil</h3>
-      <p>Licences <strong>Node-locked</strong> uniquement : empreinte matérielle liée, historique activation, workflows transfert/délier quand politique permet changement machine, et carte <strong>Tentatives d'accès non autorisées</strong> listant machines refusées car licence liée ailleurs. Tentatives portent IDs matériel tenté et lié, IP, point d'entrée et compteur par machine ; propriétaires produit notifiés in-app une fois par machine fautive par jour et peuvent marquer chacune reviewed. Voir ${link('/node-locked-license', 'Détection partage licence node-locked')}.</p>
+      <h3>Device Binding et Access Attempts</h3>
+      <p>Licences <strong>Node-Locked</strong> uniquement. <strong>Device Binding</strong> montre l'appareil lié et son historique ; quand un appareil attend votre accord, cliquez ici sur <strong>Approve Device</strong> ou <strong>Reject</strong>. Pour délier ou déplacer la licence, utilisez la carte <strong>Transfer</strong> dans <strong>Overview</strong>.</p>
+      <p><strong>Access Attempts</strong> liste les autres appareils qui ont essayé la même licence et ont été refusés, avec l'identifiant matériel de l'appareil refusé, l'adresse IP et le nombre de tentatives. Vous recevez une notification et pouvez marquer chaque ligne comme vue. Voir ${link('/node-locked-license', "Détection du partage d'une licence Node-Locked")}.</p>
 
-      <h2>Cycle de vie statut licence</h2>
+      <h2>Statuts d'une licence</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Active</strong> — valide pour validation dans limites politique.</li>
-        <li><strong>Expired</strong> — après expiration (trial/subscription) ; validation échoue.</li>
-        <li><strong>Revoked</strong> — arrêt forcé opérateur ; validation en ligne échoue immédiatement.</li>
-        <li><strong>Suspended / locked</strong> — holds facturation ou conformité (selon déploiement).</li>
+        <li><strong>Valid</strong> — la licence fonctionne.</li>
+        <li><strong>Expired</strong> — la date de fin est passée ; renouvelez-la ou prolongez-la.</li>
+        <li><strong>Revoked</strong> — arrêtée définitivement. Cette action est irréversible.</li>
+        <li><strong>Invalid</strong> — suspendue. Remettez-la sur Valid dans <strong>Edit</strong> pour qu'elle fonctionne de nouveau.</li>
       </ul>
 
       <h2>Rôles</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Propriétaire produit / Admin système</strong> — créer, modifier, révoquer, supprimer, voir onglet Activations.</li>
-        <li><strong>Member assigné</strong> — peut voir licences sur versions permises ; typiquement pas création.</li>
-        <li><strong>Utilisateur final</strong> — routé vers <code>/dashboard/my-licenses</code> pour clés émises sur son compte.</li>
+        <li><strong>Les personnes qui gèrent le produit</strong> — créent, modifient, révoquent et suppriment les licences.</li>
+        <li><strong>Member</strong> — voit les licences qui lui sont attribuées ; ne peut pas en créer.</li>
+        <li><strong>Client</strong> — voit la page <strong>My Licenses</strong>, avec les licences attribuées à son e-mail.</li>
       </ul>
 
-      <h2>Validation anonyme (runtime client)</h2>
-      <p>Apps appellent <code>POST ${HOST}/api/Licenses/validate</code> avec <code>X-API-KEY</code> produit — jamais clé privée RSA ni JWT opérateur.</p>
+      <h2>Ce que votre application appelle</h2>
+      <p>Les applications appellent <code>POST ${HOST}/api/Licenses/validate</code> avec votre clé API (<code>X-API-KEY</code>) ; le SDK le fait pour vous.</p>
       <p>${link('/api/licenses', 'API Licences')} · ${link('/sdk/license-client', 'SDK LicenseClient')} · ${link('/guides/platform/products', 'Produits')}</p>
     `,
   },
   activations: {
     title: "Activations",
-    lead: "Appareils et environnements ayant consommé un siège licence. Surveillance globale, onglet par licence, block/unblock, approbation node-locked et comportement Perpetual vs Concurrent.",
+    lead: "Les appareils et environnements qui ont pris un siège de licence. Suivi global, onglet par licence, blocage et déblocage, et comment chaque type de licence compte les appareils.",
     body: `
-      <p>Une <strong>activation</strong> enregistre qu'une machine, utilisateur ou environnement spécifique a réclamé une capacité sur une licence. Modèles node-locked et concurrent dépendent des activations ; perpetual online les suit pour conformité et audit.</p>
-      <p>Parcours combiné avec sessions : ${link('/sessions-activations', 'Guide sessions &amp; activations')} · ${link('/perpetual-license', 'Perpetual')} · ${link('/node-locked-license', 'Node-Locked')}.</p>
+      <p>Une <strong>activation</strong> enregistre qu'un ordinateur, un utilisateur ou un environnement précis a pris une place sur une licence. Les modèles Node-Locked et Concurrent dépendent des activations ; Perpetual en ligne les suit pour la conformité et l'audit.</p>
+      <p>Guide commun avec les sessions : ${link('/sessions-activations', 'Guide sessions et activations')} · ${link('/perpetual-license', 'Perpetual')} · ${link('/node-locked-license', 'Node-Locked')}.</p>
 
-      <h2>Cycle de vie activation</h2>
+      <h2>Cycle de vie d'une activation</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Client active</strong> — validation SDK ou <code>ActivationManager</code> avec empreinte matérielle / id appareil.</li>
-        <li><strong>Serveur enregistre</strong> — ligne activation : id licence, infos appareil, horodatage, statut (active, pending approval, blocked).</li>
-        <li><strong>Application</strong> — limites sièges bloquent nouvelles activations quand max atteint.</li>
-        <li><strong>Approbation Node-Locked</strong> — ligne pending jusqu'à approbation propriétaire produit (quand mode liaison l'exige).</li>
-        <li><strong>Bloquer</strong> — opérateur bloque appareil suspect ; client échoue au prochain contrôle en ligne.</li>
-        <li><strong>Désactiver</strong> — client ou opérateur libère siège pour réutilisation.</li>
+        <li><strong>Le client active</strong> — validation du SDK ou <code>ActivationManager</code>, avec l'empreinte matérielle ou l'id de l'appareil.</li>
+        <li><strong>Le serveur enregistre</strong> — une ligne d'activation : id de la licence, informations de l'appareil, heure, statut (actif, inactif, bloqué).</li>
+        <li><strong>Limite</strong> — quand le maximum de sièges est atteint, les nouvelles activations sont refusées.</li>
+        <li><strong>Accord pour Node-Locked</strong> — l'appareil attend que vous l'approuviez dans la licence, onglet <strong>Device Binding</strong> (quand la licence demande un accord).</li>
+        <li><strong>Bloquer</strong> — vous bloquez un appareil suspect ; le client est refusé au prochain contrôle en ligne.</li>
+        <li><strong>Désactiver</strong> — le client ou vous libérez le siège pour un autre appareil.</li>
       </ol>
 
       <h2>Page Activations globale</h2>
-      <p>Sidebar : <strong>Activations</strong>. Vue cross-produit quand vous ne savez pas encore quelle clé licence est impliquée.</p>
-      ${screenshot('platform-activations-global-list.png', 'Activations globales — recherche, filtres, clé licence, appareil, colonnes statut')}
+      <p>Barre latérale : <strong>Activations</strong>. Une vue de tous les produits, quand vous ne savez pas encore de quelle clé de licence il s'agit.</p>
+      ${screenshot('platform-activations-global-list.png', "Page Activations globale — recherche, filtres, colonnes appareil, utilisateur, adresse IP et statut")}
       <ul style="margin-left:1.25rem;">
-        <li><strong>Rechercher</strong> — clé licence, empreinte appareil, email utilisateur, nom machine.</li>
-        <li><strong>Status filter</strong> — active, blocked, pending, deactivated.</li>
-        <li><strong>Date presets</strong> — 7D / 30D / 90D / all / plage custom pour fenêtres incident.</li>
-        <li><strong>Block / unblock</strong> — refus forcé au prochain contrôle en ligne sans supprimer historique.</li>
-        <li><strong>Edit notes</strong> — annotations support visibles aux autres opérateurs.</li>
-        <li><strong>Drill-down</strong> — ouvrir détail activation ou sauter vers licence parente.</li>
+        <li><strong>Recherche</strong> — nom de l'appareil, empreinte, adresse IP, utilisateur système.</li>
+        <li><strong>Filtre de statut</strong> — Active, Inactive, Blocked.</li>
+        <li><strong>Périodes</strong> — 7D / 30D / 90D / tout / période personnalisée, pour étudier un incident.</li>
+        <li><strong>Bloquer / débloquer</strong> — au bout de la ligne, cliquez sur <strong>View Details</strong> (l'icône en forme de flèche), puis sur <strong>Block Device</strong> ou <strong>Remove Block</strong>. Un appareil bloqué est refusé à son prochain contrôle en ligne, pour toutes les licences qu'il utilise.</li>
+        <li><strong>Modifier les notes</strong> — ouvrez la licence → <strong>Activations</strong> → <strong>View</strong> → <strong>Edit Details</strong>.</li>
+        <li><strong>Licence d'un appareil</strong> — dans la même fenêtre, <strong>View license</strong> l'ouvre.</li>
       </ul>
-      <p>Scopes API listent produits que vous possédez ou administrez.</p>
+      <p>Vous voyez les appareils des produits dont vous êtes propriétaire ou que vous gérez.</p>
 
-      <h2>Onglet Activations par licence</h2>
-      <p>Chemin plus rapide quand support a déjà la clé licence. Mêmes sémantiques block/unblock et approbation que liste globale mais pré-filtré à une licence.</p>
-      ${screenshot('platform-node-locked-activations-tab.png', 'Onglet Activations par licence — lignes appareil pour une licence')}
+      <h2>Onglet Activations d'une licence</h2>
+      <p>Plus rapide quand le support a déjà la clé de licence. Il montre les appareils d'une seule licence, avec <strong>View</strong> et <strong>Deactivate</strong>.</p>
+      ${screenshot('platform-node-locked-activations-tab.png', "Onglet Activations d'une licence — les appareils d'une seule licence")}
 
-      <h2>Par modèle licence</h2>
+      <h2>Par modèle de licence</h2>
       <table>
-        <thead><tr><th>Modèle</th><th>Rôle activations</th><th>Affichage liste typique</th></tr></thead>
+        <thead><tr><th>Modèle</th><th>Rôle des activations</th><th>Affichage habituel dans la liste</th></tr></thead>
         <tbody>
-          <tr><td><strong>Node-Locked</strong></td><td>Application principale — un appareil lié ; approuver liaisons pending</td><td><code>1/1</code></td></tr>
-          <tr><td><strong>Concurrent</strong></td><td>Plafond sièges sur appareils enregistrés</td><td><code>3/5</code></td></tr>
-          <tr><td><strong>Perpetual online</strong></td><td>Audit / max activations optionnel</td><td><code>2/∞</code> ou plafonné</td></tr>
-          <tr><td><strong>Floating</strong></td><td>Registre appareils ; sièges souvent depuis sessions</td><td>Variable</td></tr>
-          <tr><td><strong>Credit-Based / Usage-Based</strong></td><td>Suivi appareil optionnel ; usage sur onglet Usage</td><td>—</td></tr>
-          <tr><td><strong>Offline perpetual / trial</strong></td><td>Peut ne pas créer lignes en ligne</td><td>—</td></tr>
+          <tr><td><strong>Node-Locked</strong></td><td>Un seul appareil lié</td><td><code>1/1</code></td></tr>
+          <tr><td><strong>Concurrent</strong></td><td>Nombre maximum d'appareils enregistrés</td><td><code>3/5</code></td></tr>
+          <tr><td><strong>Perpetual en ligne</strong></td><td>Limite d'appareils, 1 par défaut</td><td><code>1/1</code></td></tr>
+          <tr><td><strong>Floating</strong></td><td>Non utilisées ; les sièges viennent des sessions</td><td><code>2/5</code> (sessions ouvertes / Max Users)</td></tr>
+          <tr><td><strong>Credit-Based / Usage-Based</strong></td><td>Chaque appareil est enregistré ; il n'y a pas de limite d'appareils</td><td>nombre d'appareils</td></tr>
+          <tr><td>Licences <strong>Offline</strong> (sauf Concurrent)</td><td>Pas d'onglet Activations, et la limite d'appareils n'est pas appliquée</td><td><code>0/1</code></td></tr>
         </tbody>
       </table>
 
       <h2>Rôles</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Propriétaire produit / Admin</strong> — voir liste globale, block/unblock, approuver appareils node-locked, onglet par licence.</li>
-        <li><strong>Member / Viewer</strong> — pas d'UI gestion activations.</li>
+        <li><strong>Les personnes qui gèrent le produit</strong> — voient la liste, bloquent, débloquent et désactivent des appareils.</li>
+        <li><strong>Member</strong> — pas de page Activations.</li>
       </ul>
 
-      <p>${link('/api/activations-sessions', 'API Activations &amp; sessions')} · ${link('/sdk/activation-session', 'Activation SDK')} · ${link('/guides/platform/sessions', 'Sessions')}</p>
+      <p>${link('/api/activations-sessions', 'API Activations et sessions')} · ${link('/sdk/activation-session', 'Activation avec le SDK')} · ${link('/guides/platform/sessions', 'Sessions')}</p>
     `,
   },
   sessions: {
     title: "Sessions",
-    lead: "Connexions en ligne live pour application heartbeat, concurrence flottante, monitoring Perpetual/Node-Locked et visibilité support temps réel.",
+    lead: "Les connexions ouvertes, en direct : contrôle par heartbeat, nombre d'utilisateurs Floating en même temps, suivi de Perpetual et Node-Locked, et visibilité en temps réel pour le support.",
     body: `
-      <p>Une <strong>session</strong> représente une connexion client en ligne active — utilisateur, appareil, version app, dernier heartbeat. Sessions complètent activations : licences floating limitent utilisateurs <em>concurrents</em> ; licences perpetual et node-locked en ligne utilisent sessions pour monitoring live et nettoyage.</p>
-      <p>Parcours combiné : ${link('/sessions-activations', 'Guide sessions &amp; activations')} · ${link('/perpetual-license', 'Perpetual online')} · ${link('/node-locked-license', 'Node-Locked online')}.</p>
+      <p>Une <strong>session</strong> est la connexion en ligne active d'un client — utilisateur, appareil, version de l'application, dernier heartbeat. Les sessions complètent les activations : les licences Floating limitent les sessions <em>ouvertes en même temps</em> ; les licences Perpetual et Node-Locked en ligne utilisent les sessions pour que vous voyiez qui est en ligne.</p>
+      <p>Guide commun : ${link('/sessions-activations', 'Guide sessions et activations')} · ${link('/perpetual-license', 'Perpetual en ligne')} · ${link('/node-locked-license', 'Node-Locked en ligne')}.</p>
 
-      <h2>Cycle de vie session</h2>
+      <h2>Cycle de vie d'une session</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Démarrer</strong> — SDK <code>SessionManager</code> ouvre session après validation/activation réussie.</li>
-        <li><strong>Battement</strong> — ping périodique maintient session vivante ; heartbeats stale marquent offline.</li>
-        <li><strong>Concurrent check</strong> — modèle floating compte sessions actives vs <code>maxActiveUsers</code>.</li>
-        <li><strong>Terminer</strong> — arrêt client ou appel end explicite libère siège.</li>
-        <li><strong>Disconnect (operator)</strong> — terminaison forcée depuis tableau de bord pour sessions bloquées.</li>
-        <li><strong>Nettoyage</strong> — retirer lignes offline stale après confirmation support que client est parti.</li>
+        <li><strong>Début</strong> — <code>SessionManager</code> du SDK ouvre la session après une validation ou une activation réussie.</li>
+        <li><strong>Heartbeat</strong> — un signal régulier garde la session ouverte ; sans signal récent, elle passe hors ligne.</li>
+        <li><strong>Contrôle des places</strong> — pour Floating, les sessions ouvertes sont comparées à <strong>Max Users</strong>.</li>
+        <li><strong>Fin</strong> — la fermeture de l'application ou un appel explicite libère le siège.</li>
+        <li><strong>Disconnect (opérateur)</strong> — fermer une session bloquée depuis le tableau de bord.</li>
       </ol>
 
       <h2>Page Sessions globale</h2>
-      <p>Sidebar : <strong>Sessions</strong> (Active Sessions). Monitoring style NOC de qui est en ligne maintenant.</p>
-      ${screenshot('platform-sessions-global-list.png', 'Active Sessions globales — bascule Live, recherche, âge heartbeat, déconnexion')}
+      <p>Barre latérale : <strong>Sessions</strong> (Active Sessions). Elle montre qui est en ligne maintenant. Elle demande que le propriétaire du produit ait le plan Pro.</p>
+      ${screenshot('platform-sessions-global-list.png', "Page Active Sessions globale — interrupteur Live, recherche, âge du heartbeat, déconnexion")}
       <ul style="margin-left:1.25rem;">
-        <li><strong>Direct</strong> — auto-refresh tant qu'activé (week-ends release, migrations licences).</li>
-        <li><strong>Online / offline filter</strong> — focus clients live vs lignes historiques.</li>
-        <li><strong>Rechercher</strong> — clé licence, email utilisateur, nom machine, version app.</li>
-        <li><strong>Déconnecter</strong> — terminaison à distance ; client échoue au prochain heartbeat.</li>
-        <li><strong>Details panel</strong> — chaîne version, IP/geo si collecté, id session pour corrélation API.</li>
+        <li><strong>Live</strong> — actualisation automatique tant que l'option est activée (jours de publication, migrations de licences).</li>
+        <li><strong>Recherche</strong> — utilisateur, appareil, nom de la licence, adresse IP, système d'exploitation.</li>
+        <li><strong>Disconnect</strong> — cliquez sur l'icône en forme de flèche au bout de la ligne, puis sur <strong>Disconnect</strong>. Floating : le siège est libre et l'application s'arrête à son prochain heartbeat. Autres types : seule la session se ferme ; la licence reste valide et l'application se reconnecte à sa prochaine validation.</li>
+        <li><strong>Détails</strong> — version de l'application, adresse IP, lieu et identifiant matériel.</li>
       </ul>
 
-      <h2>Onglet Sessions par licence</h2>
-      <p>Mêmes données que page globale limitées à une licence — idéal pour une clé perpetual, node-locked ou floating.</p>
-      ${screenshot('platform-node-locked-sessions-tab.png', 'Onglet Active Sessions par licence avec heartbeat et actions déconnexion')}
+      <h2>Onglet Sessions d'une licence</h2>
+      <p>Les mêmes données que la page globale, pour une seule licence — pratique pour une clé Perpetual, Node-Locked ou Floating.</p>
+      ${screenshot('platform-node-locked-sessions-tab.png', "Onglet Active Sessions d'une licence avec heartbeat et boutons de déconnexion")}
 
-      <h2>Quand sessions comptent</h2>
+      <h2>Quand les sessions comptent</h2>
       <table>
-        <thead><tr><th>Modèle</th><th>Rôle sessions</th></tr></thead>
+        <thead><tr><th>Modèle</th><th>Rôle des sessions</th></tr></thead>
         <tbody>
-          <tr><td><strong>Floating</strong></td><td>Application principale — sessions live concurrentes = nombre sièges</td></tr>
-          <tr><td><strong>Perpetual online</strong></td><td>Visibilité, détection abus, déconnexion support</td></tr>
-          <tr><td><strong>Node-Locked online</strong></td><td>Une session active typique ; heartbeat prouve client encore actif</td></tr>
-          <tr><td><strong>Subscription</strong></td><td>Détecter clients stale après grâce annulation</td></tr>
-          <tr><td><strong>Credit-Based / Usage-Based</strong></td><td>Suivi session optionnel aux côtés mesure onglet Usage</td></tr>
+          <tr><td><strong>Floating</strong></td><td>Contrôle principal — sessions ouvertes en même temps = nombre de sièges</td></tr>
+          <tr><td><strong>Perpetual en ligne</strong></td><td>Visibilité, détection des abus, déconnexion par le support</td></tr>
+          <tr><td><strong>Node-Locked en ligne</strong></td><td>En général une seule session active ; le heartbeat prouve que l'application est encore ouverte</td></tr>
+          <tr><td><strong>Subscription</strong></td><td>Montre qui utilise l'application en ce moment</td></tr>
+          <tr><td><strong>Credit-Based / Usage-Based</strong></td><td>Toujours une session tant que l'application est ouverte ; les crédits et les utilisations sont dans l'onglet Usage</td></tr>
         </tbody>
       </table>
 
       <h2>Rôles</h2>
-      <p>Visibilité : Admin système, org Admin, propriétaire produit (filtré API). Members/Viewers ne gèrent pas sessions.</p>
+      <p>Le propriétaire du produit et l'Owner, les Admins et les Reseller Admins de l'institution voient les sessions ici. Un Product Owner de l'institution les voit sur la page de chaque licence. Les Members ne les voient pas.</p>
 
-      <p>${link('/api/activations-sessions', 'Sujet REST')} · ${link('/sdk/activation-session', 'Sessions SDK')} · ${link('/guides/platform/activations', 'Activations')}</p>
+      <p>${link('/api/activations-sessions', 'Sujet REST')} · ${link('/sdk/activation-session', 'Sessions avec le SDK')} · ${link('/guides/platform/activations', 'Activations')}</p>
     `,
   },
   trials: {
     title: "Essais",
-    lead: "Licences d'évaluation limitées dans le temps, campagnes d'essai, workflows prolongation et conversion, et différences avec licences abonnement.",
+    lead: "Les licences d'évaluation limitées dans le temps, les campagnes d'essai, la prolongation et la conversion, et la différence entre un essai et un abonnement.",
     body: `
-      <p>Les <strong>licences Trial</strong> sont des droits limités dans le temps pour évaluation. La zone <strong>Trials</strong> du tableau de bord agrège licences trial pour monitoring ; création utilise souvent l'assistant licence standard type <strong>Trial</strong> ou routes trial dédiées.</p>
+      <p>Les <strong>licences Trial</strong> donnent des droits limités dans le temps, pour évaluer votre logiciel. La page <strong>Trials</strong> du tableau de bord montre un seul essai en cours par version, et ses essais terminés. Toutes les licences Trial sont dans <strong>Licenses</strong>, avec le filtre de type.</p>
 
-      <h2>Cycle de vie essai</h2>
+      <h2>Cycle de vie d'un essai</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Émettre</strong> — assistant licence type Trial + durée essai (jours/heures).</li>
-        <li><strong>Activer</strong> — client utilise clé ; horloge démarre selon politique (date émission vs première activation).</li>
-        <li><strong>Surveiller</strong> — <code>/dashboard/trials</code> filtre Active, Expired, Converted, Cancelled.</li>
-        <li><strong>Prolonger</strong> — opérateur ajoute du temps pour suivi ventes (API + UI).</li>
-        <li><strong>Terminer tôt</strong> — opérateur annule essai avant expiration naturelle.</li>
-        <li><strong>Convertir</strong> — remplacer par licence perpetual/subscription payante ; transférer droits/liaisons appareil où supporté.</li>
+        <li><strong>Créer</strong> — assistant de licence, type Trial + durée de l'essai (jours/heures).</li>
+        <li><strong>Activer</strong> — le client utilise la clé. Le temps commence quand vous créez la licence d'essai, pas quand le client l'active.</li>
+        <li><strong>Suivre</strong> — <code>/dashboard/trials</code> filtre Active, Expired, Converted, Cancelled.</li>
+        <li><strong>Prolonger</strong> — vous ajoutez du temps pour le suivi commercial (API + interface).</li>
+        <li><strong>Terminer plus tôt</strong> — vous annulez l'essai avant sa fin normale.</li>
+        <li><strong>Convertir</strong> — crée une <strong>nouvelle licence</strong> (Perpetual, Node-Locked ou Subscription) avec une <strong>nouvelle clé</strong>. Les jeux de droits sont copiés. LicenPro envoie la nouvelle clé par e-mail quand l'essai contient l'e-mail du client ; sinon, envoyez-la vous-même.</li>
       </ol>
 
-      <h2>Opérations page Trials</h2>
-      <p>Sidebar : <strong>Trials</strong>. Agrège licences trial-type pour que ventes et support ne chassent pas dans la liste licences complète.</p>
+      <h2>Que faire dans la page Trials</h2>
+      <p>Barre latérale : <strong>Trials</strong>. Extend et Convert apparaissent seulement tant que l'essai est <strong>Active</strong>.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Filter by status</strong> — Active, Expired, Converted, Cancelled.</li>
-        <li><strong>Rechercher</strong> — email client, clé licence, nom produit.</li>
-        <li><strong>Extend trial</strong> — repousser date expiration ; écrit entrée audit.</li>
-        <li><strong>End trial</strong> — expiration immédiate ; validation échoue au prochain contrôle SDK ou API.</li>
-        <li><strong>Créer</strong> — utiliser assistant licence type <strong>Trial</strong> ou raccourci page Trials si proposé.</li>
-        <li><strong>Open license detail</strong> — contexte activations/sessions complet pour escalades.</li>
+        <li><strong>Filtrer par statut</strong> — Active, Expired, Converted, Cancelled.</li>
+        <li><strong>Recherche</strong> — nom de l'essai, version, produit, nom de la licence, clé de licence.</li>
+        <li><strong>Prolonger l'essai</strong> — repousse la date de fin ; ajoute une ligne au journal d'audit.</li>
+        <li><strong>Terminer l'essai</strong> — l'application s'arrête à son prochain contrôle en ligne. Un essai Offline qui ne se connecte pas fonctionne jusqu'à sa date de fin.</li>
+        <li><strong>Create trial license</strong> — ouvre l'assistant de licence avec le type <strong>Trial</strong> déjà choisi.</li>
+        <li><strong>Ouvrir le détail de la licence</strong> — toutes les activations et sessions, pour les cas difficiles.</li>
       </ul>
 
-      <h2>Trial vs subscription</h2>
+      <h2>Essai ou abonnement</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Trial</strong> — SKU évaluation ; souvent mono-siège ; entonnoirs marketing ; peut expirer auto sans paiement.</li>
-        <li><strong>Subscription</strong> — terme récurrent lié au renouvellement facturation ; voir ${link('/subscription-license', 'Modèle Subscription')}.</li>
+        <li><strong>Trial</strong> — offre d'évaluation ; souvent un seul siège ; pour attirer des clients ; peut expirer sans paiement.</li>
+        <li><strong>Subscription</strong> — durée renouvelable liée au renouvellement du paiement ; voir ${link('/subscription-license', 'Modèle Subscription')}.</li>
       </ul>
 
       <h2>Rôles</h2>
-      <p>Comme gestion licences : <strong>propriétaires produit</strong> et <strong>Admin système</strong> prolongent/terminent essais. Members n'accèdent pas aux actions admin trial.</p>
+      <p>Le propriétaire du produit peut prolonger, terminer et convertir ses essais. Les Members ne le peuvent pas.</p>
 
-      <p>${link('/api/trials-transfers', 'API Essais &amp; transferts')} · ${link('/trial-license', 'Modèle Trial')} · ${link('/guides/platform/licenses', 'Licences (éditeur)')} · ${link('/guides/platform/analytics', 'Analytique')}</p>
+      <p>${link('/api/trials-transfers', 'API Essais et déplacements')} · ${link('/trial-license', 'Modèle de licence Trial')} · ${link('/guides/platform/licenses', 'Licences (éditeur)')} · ${link('/guides/platform/analytics', 'Analytics')}</p>
     `,
   },
   analytics: {
-    title: "Analytique & statistiques",
-    lead: "KPI adoption, tendances activations, mix licences, exports et rapports planifiés à travers institutions et produits.",
+    title: "Analytics & statistiques",
+    lead: "Chiffres d'adoption, tendances des activations, répartition des licences et exports, pour les produits d'une institution.",
     body: `
-      <p>Le tableau de bord <strong>Analytics</strong> consolide métriques opérationnelles : combien de licences actives, où activations pic, pression conversion essai et adoption par produit. Complète listes ponctuelles (Licenses, Activations) avec vues séries temporelles.</p>
+      <p>La page <strong>Analytics</strong> réunit les chiffres d'exploitation : combien de licences sont actives, quand les activations augmentent, où en est la conversion des essais, et l'adoption de chaque produit. Elle complète les listes (Licenses, Activations) avec des vues dans le temps.</p>
 
-      <h2>Route tableau de bord</h2>
-      <p>Ouvrez <strong>Analytics</strong> depuis la sidebar. Page unique avec sections filtrables — pas de sous-onglets. Utilisez sélecteur institution et plage dates avant export ou planification rapports.</p>
+      <h2>Où la trouver</h2>
+      <p>Ouvrez <strong>Analytics</strong> dans la barre latérale. Une seule page, avec des parties à filtrer — sans sous-onglets.</p>
 
-      <h2>Sections page</h2>
+      <h2>Parties de la page</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Sélecteur institution</strong> — limiter graphiques à un locataire (opérateurs multi-org).</li>
-        <li><strong>Plage dates</strong> — préréglages (7D, 30D, 90D, YTD) et plages custom.</li>
-        <li><strong>Cartes KPI</strong> — totaux licences, actif vs expiré, comptes activations, stats essai, métriques type revenus si facturation intégrée.</li>
-        <li><strong>Graphiques</strong> — activations dans le temps, mix types licence, top produits par usage.</li>
-        <li><strong>Ticket KPIs</strong> — quand module support activé, superposition volume tickets.</li>
+        <li><strong>Institution</strong> — vous avez besoin d'une institution. La page compte les produits assignés à celle que vous choisissez.</li>
+        <li><strong>Période</strong> — 7D, 30D, 90D, 1Y ou All.</li>
+        <li><strong>Graphiques</strong> — activations dans le temps, types de licence, licences par statut, et les produits qui ont le plus de licences.</li>
+        <li><strong>Essais et tickets</strong> — les chiffres des essais et vos tickets de support.</li>
+        <li><strong>Crédits et utilisation</strong> — pour les licences Credit-Based et Usage-Based.</li>
       </ul>
 
-      <h2>Export &amp; planification</h2>
+      <h2>Export</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Export dialog</strong> — instantanés PDF, CSV, Excel des filtres courants.</li>
-        <li><strong>Scheduled reports</strong> — envoyer résumés récurrents par email aux parties prenantes (selon déploiement/forfait).</li>
+        <li><strong>Export</strong> — choisissez l'institution, le format (PDF, CSV, Excel) et les dates dans la fenêtre d'export. Les boutons rapides PDF, CSV et Excel exportent toutes vos institutions.</li>
       </ul>
 
-      <h2>Surfaces audit associées</h2>
+      <h2>Pages d'audit liées</h2>
       <ul style="margin-left:1.25rem;">
-        <li><code>/dashboard/audit-logs</code> — piste audit à portée utilisateur.</li>
-        <li>Institution <code>…/audit-logs</code> et produit <code>…/audit-logs</code> — pistes à portée.</li>
-        <li><code>/dashboard/logs</code> — logs fusionnés Admin système (audit, login, email, SDK).</li>
+        <li><strong>My Audit Logs</strong> (<code>/dashboard/audit-logs</code>) — vos actions, et ce que vos applications font avec vos clés API, par exemple les contrôles de licence.</li>
+        <li>L'onglet <strong>Audit Logs</strong> d'une institution ou d'un produit.</li>
       </ul>
 
-      <h2>Sources données (API)</h2>
-      <p>Agrégats depuis <code>/api/Analytics/…</code>, <code>/api/Statistics/…</code>, plus ${link('/api/telemetry', 'API Télémétrie &amp; logs')} pour envoi logs SDK et logs tableau de bord.</p>
+      <p>Les journaux d'audit demandent le plan Pro.</p>
+
+      <h2>Sources des données (API)</h2>
+      <p>Les mêmes chiffres sont sous <code>/api/Statistics</code> : ${link('/api/telemetry', 'Statistiques, journaux et notifications')}.</p>
 
       <h2>Rôles</h2>
-      <p>Org Admins et propriétaires produit voient analytics à portée institution. System Admin voit vues plateforme. Viewers/Members voient analytics limitées ou aucune selon assignation.</p>
+      <p>L'Owner, les Admins et les Reseller Admins de l'institution voient ses chiffres. Un Product Owner voit seulement les produits qui lui sont assignés. Les Members n'en voient aucun.</p>
 
-      <p>${link('/guides/platform/organizations', 'Institutions')} · ${link('/guides/platform/activations', 'Activations')} · ${link('/guides/platform/overview', "Vue d\\\\'ensemble système")}</p>
+      <p>${link('/guides/platform/organizations', 'Institutions')} · ${link('/guides/platform/activations', 'Activations')} · ${link('/guides/platform/overview', "Vue d'ensemble du système")}</p>
     `,
   },
   storage: {
-    title: "Connecteurs stockage",
-    lead: "Attachez binaires de version via Google Drive, OneDrive, serveur personnalisé ou bucket compatible S3 au lieu de pousser gros fichiers via l'API core à chaque upload.",
+    title: "Connecteurs de stockage",
+    lead: "Gardez les fichiers de vos versions dans votre propre stockage : Google Drive, OneDrive, votre propre serveur ou un bucket compatible S3.",
     body: `
-      <p>Les <strong>connecteurs stockage</strong> lient LicenPro à des hôtes de fichiers externes. Utilisez-les quand installateurs, packages delta ou notes de version vivent sur drives cloud ou votre CDN — enregistrements version dans LicenPro pointent toujours vers métadonnées version tandis que artefacts se résolvent depuis stockage distant.</p>
+      <p>LicenPro ne garde pas les fichiers de vos versions. Vous connectez un stockage, et le fichier <code>.zip</code> de chaque version y reste.</p>
 
-      <h2>Cycle de vie stockage</h2>
+      <h2>Cycle de vie du stockage</h2>
       <ol style="margin-left:1.25rem;">
-        <li><strong>Connecter</strong> — authentifier fournisseur au hub Storage.</li>
-        <li><strong>Configurer</strong> — choisir dossiers, identifiants ou URL base serveur personnalisé.</li>
-        <li><strong>Upload / link</strong> — placer binaires dans UI fournisseur ou navigateur stockage LicenPro.</li>
-        <li><strong>Bind to release</strong> — associer chemin/id artefact en éditant une ${link('/guides/platform/releases', 'version')}.</li>
-        <li><strong>SDK update check</strong> — client résout URL téléchargement via update API + métadonnées stockage.</li>
-        <li><strong>Révoquer</strong> — déconnecter fournisseur ; liens version existants peuvent casser jusqu'à re-liaison.</li>
+        <li><strong>Connecter</strong> — ouvrez <strong>Storage</strong> et choisissez un fournisseur.</li>
+        <li><strong>Envoyer</strong> — envoyez le fichier depuis le formulaire de version. Avec OneDrive, S3 ou votre propre serveur, vous pouvez aussi choisir un fichier qui s'y trouve déjà.</li>
+        <li><strong>Publier</strong> — publiez la ${link('/guides/platform/releases', 'version')} : LicenPro vérifie et signe le fichier.</li>
+        <li><strong>Mettre à jour</strong> — l'application télécharge la mise à jour depuis LicenPro, après la vérification de la licence.</li>
+        <li><strong>Déconnecter</strong> — les fichiers des versions qui utilisent ce stockage ne peuvent plus être téléchargés jusqu'à ce que vous le connectiez de nouveau.</li>
       </ol>
 
-      <h2>Hub Storage</h2>
-      <p>Sidebar : <strong>Storage</strong>. Connectez hôtes fichiers externes avant d'attacher binaires aux versions.</p>
+      <h2>Page Storage</h2>
+      <p>Barre latérale : <strong>Storage</strong>. Connectez un stockage avant d'ajouter des fichiers aux versions.</p>
 
-      <h2>Comparaison fournisseurs</h2>
+      <h2>Comparaison des fournisseurs</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Google Drive</strong> — un clic avec l'application Google de LicenPro (sans projet Google Cloud) ; LicenPro ne voit que les fichiers qu'il crée ; upload/list/delete via <code>/api/storage/google-drive/…</code> ; forfait Pro.</li>
-        <li><strong>OneDrive</strong> — en un clic avec l'application Microsoft de LicenPro (aucune inscription d'application Azure) ; comptes personnels et professionnels ou scolaires ; un dossier <code>LicenPro</code> est créé à la connexion ; liste/téléversement via <code>/api/storage/onedrive/…</code> ; forfait Pro.</li>
-        <li><strong>Custom server</strong> — votre endpoint HTTPS ; LicenPro proxy list/upload/delete via <code>/api/CustomServerStorage/…</code> ; inclus dans tous les forfaits (seul stockage du forfait Free).</li>
-        <li><strong>S3-compatible</strong> — votre propre bucket sur Amazon S3, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Hetzner ou MinIO ; clé d'accès au lieu d'OAuth ; list/upload via <code>/api/storage/s3/…</code> ; forfait Pro.</li>
+        <li><strong>Google Drive</strong> — en un clic avec l'application Google de LicenPro (sans projet Google Cloud) ; LicenPro ne voit que les fichiers qu'il crée ; envoi/liste/suppression via <code>/api/storage/google-drive/…</code> ; plan Pro.</li>
+        <li><strong>OneDrive</strong> — en un clic avec l'application Microsoft de LicenPro (sans inscription d'application Azure) ; comptes personnels, professionnels ou scolaires ; un dossier <code>LicenPro</code> est créé à la connexion ; liste/envoi via <code>/api/storage/onedrive/…</code> ; plan Pro.</li>
+        <li><strong>Custom server</strong> — votre propre serveur par SFTP, FTPS, FTP ou WebDAV HTTP(S) ; liste/envoi via <code>/api/storage/custom-server/…</code> ; inclus dans tous les plans (le seul stockage du plan Free).</li>
+        <li><strong>S3-compatible</strong> — votre propre bucket sur Amazon S3, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Hetzner ou MinIO ; clé d'accès au lieu d'OAuth ; liste/envoi via <code>/api/storage/s3/…</code> ; plan Pro.</li>
       </ul>
 
       <h2>Google Drive</h2>
-      <p>Ouvrez <strong>Stockage → Google Drive</strong> (ou choisissez Google Drive dans une version) et cliquez sur <strong>Connecter Google Drive</strong>. Choisissez le compte Google de vos fichiers de version (n'importe lequel, pas forcément celui de LicenPro) et validez un seul écran de consentement. Aucun projet Google Cloud, Client ID ou secret n'est nécessaire.</p>
+      <p>Ouvrez <strong>Storage → Google Drive</strong> (ou choisissez Google Drive dans une version) et cliquez sur <strong>Connect Google Drive</strong>. Choisissez le compte Google de vos fichiers de version (n'importe lequel, pas forcément celui de LicenPro) et validez un seul écran de consentement. Aucun projet Google Cloud, Client ID ou secret n'est nécessaire.</p>
       <ul style="margin-left:1.25rem;">
         <li><strong>Ce à quoi LicenPro accède</strong> — uniquement les fichiers et dossiers qu'il crée dans votre Drive (autorisation Google <code>drive.file</code>). Il ne peut ni voir ni modifier vos autres fichiers. Un dossier <code>LicenPro</code> est créé pour vos versions.</li>
-        <li><strong>Téléverser via LicenPro</strong> — les fichiers ajoutés à Drive par vous-même ne sont pas visibles par LicenPro : téléversez les fichiers de version depuis le formulaire de version ou la page Stockage.</li>
-        <li><strong>Connecté avant octobre 2026 avec votre propre client Google Cloud ?</strong> Cliquez une fois de plus sur <strong>Connecter</strong>. Les fichiers liés avant le changement restent téléchargeables par vos clients ; téléversez-en un à nouveau depuis sa version pour le passer à la nouvelle connexion.</li>
-        <li>Les jetons sont stockés chiffrés. <strong>Déconnecter</strong> retire l'accès de LicenPro ; vous pouvez aussi le retirer depuis la page d'accès tiers de votre compte Google.</li>
+        <li><strong>Envoyer par LicenPro</strong> — LicenPro ne voit pas les fichiers que vous ajoutez vous-même à Drive : envoyez donc les fichiers de version depuis le formulaire de version.</li>
+        <li><strong>Connecté avant octobre 2026 avec votre propre client Google Cloud ?</strong> Cliquez encore une fois sur <strong>Connect</strong>. Vos clients peuvent toujours télécharger les fichiers liés avant le changement ; envoyez-en un à nouveau depuis sa version pour le passer à la nouvelle connexion.</li>
+        <li>Les jetons sont stockés chiffrés. <strong>Disconnect</strong> retire l'accès de LicenPro ; vous pouvez aussi le retirer depuis la page d'accès tiers de votre compte Google.</li>
       </ul>
 
       <h2>OneDrive</h2>
-      <p>Ouvrez <strong>Stockage → OneDrive</strong> (ou choisissez OneDrive dans une version) et cliquez sur <strong>Connecter OneDrive</strong>. Connectez-vous avec le compte Microsoft de vos fichiers de version (personnel, professionnel ou scolaire ; pas forcément celui que vous utilisez pour LicenPro) et validez un seul écran de consentement. Aucune inscription d'application Azure, aucun Client ID, secret ou URI de redirection n'est nécessaire.</p>
+      <p>Ouvrez <strong>Storage → OneDrive</strong> (ou choisissez OneDrive dans une version) et cliquez sur <strong>Connect OneDrive</strong>. Connectez-vous avec le compte Microsoft de vos fichiers de version (personnel, professionnel ou scolaire ; pas forcément celui que vous utilisez pour LicenPro) et validez un seul écran de consentement. Aucune inscription d'application Azure, aucun Client ID, secret ou URI de redirection n'est nécessaire.</p>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Ce à quoi LicenPro a accès</strong> — vos propres fichiers OneDrive (autorisation Microsoft <code>Files.ReadWrite</code>, affichée comme « lire et écrire vos fichiers »), votre e-mail (<code>User.Read</code>) et une connexion durable (<code>offline_access</code>). LicenPro travaille uniquement dans les dossiers que vous utilisez pour les versions.</li>
+        <li><strong>Ce à quoi LicenPro accède</strong> — vos propres fichiers OneDrive (autorisation Microsoft <code>Files.ReadWrite</code>, affichée comme « lire et écrire vos fichiers »), votre e-mail (<code>User.Read</code>) et une connexion durable (<code>offline_access</code>). LicenPro travaille uniquement dans les dossiers que vous utilisez pour les versions.</li>
         <li><strong>Dossier LicenPro</strong> — créé à la racine de votre OneDrive à la connexion ; un dossier <code>LicenPro</code> existant est réutilisé.</li>
-        <li><strong>Comptes professionnels ou scolaires</strong> — certaines organisations ne laissent qu'un administrateur approuver de nouvelles applications. Si Microsoft demande l'approbation d'un administrateur, demandez à votre administrateur Microsoft 365 d'approuver « LicenPro Storage », ou connectez un compte personnel. Un compte professionnel nécessite aussi une licence OneDrive (SharePoint Online).</li>
-        <li><strong>Déjà connecté avec votre propre application Azure ?</strong> Cliquez encore une fois sur <strong>Connecter</strong> avec le même compte Microsoft : votre dossier et les fichiers de version déjà liés continuent de fonctionner.</li>
-        <li>Les jetons sont stockés chiffrés et renouvelés automatiquement. <strong>Déconnecter</strong> retire l'accès de LicenPro ; vous pouvez aussi le retirer sur <code>account.microsoft.com/privacy/app-access</code> (personnel) ou <code>myapps.microsoft.com</code> (professionnel).</li>
+        <li><strong>Comptes professionnels ou scolaires</strong> — certaines organisations ne laissent qu'un administrateur approuver de nouvelles applications. Si Microsoft demande l'accord d'un administrateur, demandez à votre administrateur Microsoft 365 d'approuver « LicenPro Storage », ou connectez un compte personnel. Un compte professionnel a aussi besoin d'une licence OneDrive (SharePoint Online).</li>
+        <li><strong>Déjà connecté avec votre propre application Azure ?</strong> Cliquez encore une fois sur <strong>Connect</strong> avec le même compte Microsoft : votre dossier et les fichiers de version déjà liés continuent de fonctionner.</li>
+        <li>Les jetons sont stockés chiffrés et renouvelés automatiquement. <strong>Disconnect</strong> retire l'accès de LicenPro ; vous pouvez aussi le retirer sur <code>account.microsoft.com/privacy/app-access</code> (personnel) ou <code>myapps.microsoft.com</code> (professionnel).</li>
       </ul>
 
       <h2>Stockage compatible S3</h2>
-      <p>Un seul connecteur couvre tout service parlant l'API S3. Chaque service (Amazon S3, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Hetzner, MinIO) a sa propre carte dans <strong>Storage → Connect a provider</strong> ; <strong>Connect</strong> ouvre la configuration avec ce service choisi, le format du point de terminaison, la région et le style d'adressage déjà remplis.</p>
+      <p>Un seul connecteur couvre tous les services qui parlent l'API S3. Chaque service (Amazon S3, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Hetzner, MinIO) a sa propre carte sous <strong>Storage → Connect a provider</strong> ; <strong>Connect</strong> ouvre la configuration avec ce service choisi, et le format du point de terminaison et le style d'adressage déjà remplis (ainsi que la région pour R2).</p>
       <ol style="margin-left:1.25rem;">
         <li><strong>Cloudflare R2</strong> — créez un bucket, puis un jeton API R2 avec <em>Object Read &amp; Write</em> limité à ce bucket. Point de terminaison <code>https://&lt;account-id&gt;.r2.cloudflarestorage.com</code>, région <code>auto</code>. R2 ne facture aucun frais de sortie, ce qui convient à la distribution des mises à jour.</li>
         <li><strong>Amazon S3</strong> — créez un bucket et un utilisateur IAM dont la stratégie autorise <code>s3:ListBucket</code> sur le bucket (limité à votre préfixe par une condition <code>s3:prefix</code>) et <code>s3:GetObject</code>, <code>s3:PutObject</code>, <code>s3:DeleteObject</code> sur <code>arn:aws:s3:::BUCKET/PREFIX*</code>. Aucun point de terminaison requis ; saisissez la région du bucket. La page de configuration génère cette stratégie pour vous.</li>
-        <li><strong>Autres</strong> (B2, Wasabi, Spaces, Hetzner, MinIO) — saisissez le point de terminaison indiqué avec votre bucket ; l'adressage de type chemin est activé par défaut.</li>
-        <li>Définissez éventuellement un <strong>préfixe de dossier</strong> (par défaut <code>licenpro/</code>) : LicenPro ne liste et ne téléverse que sous ce préfixe.</li>
-        <li><strong>Enregistrer et tester</strong> — LicenPro liste le préfixe, puis écrit, lit et supprime un petit objet de test. La clé secrète est stockée chiffrée et jamais réaffichée.</li>
+        <li><strong>Autres</strong> (B2, Wasabi, Spaces, Hetzner, MinIO) — saisissez le point de terminaison et la région indiqués avec votre bucket ; l'adressage de type chemin est activé par défaut.</li>
+        <li>Définissez, si vous le voulez, un <strong>préfixe de dossier</strong> (par défaut <code>licenpro/</code>) : LicenPro ne liste et n'envoie que sous ce préfixe.</li>
+        <li><strong>Save &amp; Test</strong> — LicenPro liste le préfixe, puis écrit, lit et supprime un petit objet de test. La clé secrète est stockée chiffrée et n'est plus jamais affichée.</li>
       </ol>
       <ul style="margin-left:1.25rem;">
         <li>Le point de terminaison doit être en <code>https</code> sur une adresse publique ; les adresses privées, loopback et de métadonnées cloud sont refusées.</li>
-        <li>Le bucket peut rester privé. Les paquets de mise à jour SDK se téléchargent via l'API LicenPro après la vérification de licence, comme pour tous les fournisseurs, et sont vérifiés (taille, SHA-256, signature) avant installation.</li>
-        <li>Les liens de téléchargement remis aux clients dans le navigateur sont des URL présignées valables 15 minutes, créées uniquement après la vérification des droits.</li>
+        <li>Le bucket peut rester privé. Les paquets de mise à jour du SDK se téléchargent par l'API LicenPro après la vérification de la licence, comme pour tous les fournisseurs, et sont vérifiés (taille, SHA-256, signature) avant l'installation.</li>
+        <li>Les clients téléchargent par LicenPro, après la vérification de la licence.</li>
         <li>Changer de point de terminaison ou de bucket alors que des versions l'utilisent demande une confirmation ; le paquet de mise à jour de ces versions doit être vérifié à nouveau.</li>
       </ul>
 
-      <h2>Workflow opérateur</h2>
+      <h2>Pas à pas</h2>
       <ol style="margin-left:1.25rem;">
-        <li>Ouvrir <strong>Storage</strong> depuis sidebar.</li>
-        <li>Choisir fournisseur → compléter OAuth ou saisir URL serveur + identifiants.</li>
-        <li>Vérifier qu'un upload test apparaît dans navigateur fournisseur.</li>
-        <li>Lors publication version, attacher référence artefact au lieu d'embarquer gros blobs dans charges API.</li>
-        <li>Valider que chemin mise à jour SDK télécharge depuis URL attendue en staging.</li>
+        <li>Ouvrez <strong>Storage</strong> dans la barre latérale.</li>
+        <li>Choisissez un fournisseur. Google Drive et OneDrive : connectez-vous et donnez votre accord. Votre propre serveur : nom d'hôte ou adresse IP, port, nom d'utilisateur, mot de passe et chemin de base. S3 : point de terminaison, région, bucket et clé d'accès.</li>
+        <li>Votre propre serveur : cliquez sur <strong>Test Connection</strong>. S3 : <strong>Save &amp; Test</strong>.</li>
+        <li>Dans le formulaire de version, à l'étape <strong>Files</strong>, cliquez sur <strong>Upload</strong> ou <strong>Browse</strong>.</li>
+        <li>Testez la mise à jour avec une seule licence avant de la proposer à tout le monde.</li>
       </ol>
 
-      <h2>Rôles &amp; forfaits</h2>
+      <h2>Rôles et plans</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Propriétaires produit</strong> — configurent typiquement stockage utilisé par leurs versions.</li>
-        <li><strong>Forfait Free</strong> — serveur personnalisé uniquement.</li>
-        <li><strong>Forfait Pro</strong> — serveur personnalisé, Google Drive, OneDrive et tous les services S3.</li>
-        <li><strong>Connexions existantes</strong> — un compte Free déjà connecté à Google Drive, OneDrive ou S3 peut toujours gérer ou déconnecter cette connexion.</li>
-        <li><strong>System Admin</strong> — dépanner échecs OAuth connecteur à l'échelle plateforme.</li>
+        <li><strong>Propriétaires de produit</strong> — configurent en général le stockage de leurs versions.</li>
+        <li><strong>Plan Free</strong> — Custom Server uniquement.</li>
+        <li><strong>Plan Pro</strong> — Custom Server, Google Drive, OneDrive et tous les services compatibles S3.</li>
+        <li><strong>Connexions existantes</strong> — un compte Free déjà connecté à Google Drive, OneDrive ou S3 peut toujours gérer cette connexion ou la retirer.</li>
       </ul>
 
-      <p>${link('/api/storage', 'Sujet REST Stockage')} · ${link('/guides/platform/releases', 'Versions')} · ${link('/sdk/updates-logging', 'Mises à jour SDK')}</p>
+      <p>${link('/api/storage', 'Sujet REST Stockage')} · ${link('/guides/platform/releases', 'Versions')} · ${link('/sdk/updates-logging', 'Mises à jour du SDK')}</p>
     `,
   },
   'account-settings': {
     title: "Paramètres du compte",
-    lead: "Profil opérateur, sécurité, notifications, forfait abonnement, facturation, clés API REST et suppression compte — séparés des clés RSA par produit.",
+    lead: "Votre profil, la sécurité, les notifications, le plan, la facturation, les clés API et la suppression du compte — séparés des clés RSA de chaque produit.",
     body: `
-      <p>Les <strong>paramètres du compte</strong> gèrent <em>vous</em> en tant qu'utilisateur plateforme — pas un produit ou une institution. Clés signature produit vivent sous Produit → Paramètres (${link('/rsa-keys', 'Guide clés RSA')}) ; <strong>clés API</strong> compte automatisent appels REST avec identifiants JWT à portée.</p>
+      <p>Les <strong>paramètres du compte</strong> vous concernent <em>vous</em>, comme utilisateur de la plateforme — pas un produit ni une institution. Les clés de signature d'un produit sont sous Product → Settings (${link('/rsa-keys', 'Guide des clés RSA')}) ; la <strong>clé API</strong> dont votre application a besoin est ici, dans votre compte.</p>
 
-      <h2>Route</h2>
-      <p>Ouvrez <strong>Paramètres</strong> (icône engrenage) depuis la sidebar. Onglets pilotés par paramètre requête : profile, security, notifications, manage plan, API keys et zone de danger. Facturation et checkout sont pages adjacentes pour upgrades.</p>
+      <h2>Où les trouver</h2>
+      <p>Ouvrez <strong>Settings</strong> (icône d'engrenage) dans la barre latérale. Le menu contient My Profile, Security, Notifications, Manage plan, Billing, API keys et Danger zone. Billing est une page à part.</p>
 
-      <h2>Sections paramètres</h2>
+      <h2>Parties des paramètres</h2>
 
-      <h3>Mon profil</h3>
-      <p>Nom affiché, avatar, email contact, préférences fuseau horaire. Met à jour identité opérateur affichée dans audit logs et invitations — pas métadonnées licence ni clés RSA produit.</p>
+      <h3>My Profile</h3>
+      <p>Photo, nom complet, entreprise, téléphone, date de naissance, pays, adresse et un court texte sur vous. L'e-mail ne peut pas être changé ici.</p>
 
-      <h3>Sécurité</h3>
+      <h3>Security</h3>
       <p>Changez votre mot de passe (les comptes connectés avec Google ou Microsoft le changent chez eux) et voyez où votre compte est connecté.</p>
-      <p><strong>Signed-in devices</strong> liste chaque navigateur connecté à votre compte : navigateur et système, adresse IP, dernière activité, et <strong>This device</strong> pour celui que vous utilisez. <strong>Sign out</strong> ferme une connexion ; <strong>Sign out of all other devices</strong> les ferme toutes sauf celle-ci. Un navigateur déconnecté cesse de fonctionner en moins d’une minute. Déconnectez tout appareil que vous ne reconnaissez pas, puis changez votre mot de passe.</p>
-      ${screenshot('account-signed-in-devices.png', 'Paramètres du compte, Sécurité, Signed-in devices : This device 1, Sign out 2, Sign out of all other devices 3 ; adresses IP masquées')}
+      <p><strong>Signed-in devices</strong> liste chaque navigateur connecté à votre compte : le navigateur et le système, l'adresse IP, la dernière activité, et <strong>This device</strong> pour celui que vous utilisez. <strong>Sign out</strong> ferme une connexion ; <strong>Sign out of all other devices</strong> les ferme toutes sauf celle-ci. Un navigateur déconnecté cesse de fonctionner en moins d'une minute. Déconnectez tout appareil que vous ne reconnaissez pas, puis changez votre mot de passe.</p>
+      ${screenshot('account-signed-in-devices.png', "Account Settings, Security, Signed-in devices : This device 1, Sign out 2, Sign out of all other devices 3 ; adresses IP masquées")}
 
       <h3>Notifications</h3>
-      <p>Préférences email et in-app : événements licence, invitations, facturation, marketing (selon bascules). Ne change pas télémétrie app cliente.</p>
+      <p>Activez ou désactivez : Email Notifications (tous les e-mails), Product Updates, License Alerts, Security Alerts, Marketing Emails, et la recherche automatique de mises à jour. Les e-mails de sécurité critiques sont toujours envoyés.</p>
 
-      <h3>Gérer le forfait</h3>
-      <p>Niveau abonnement actuel (Free vs Pro), limites institutions, produits, types licence et connecteurs stockage. Flux upgrade liés au checkout. Produits verrouillés affichent <code>isSubscriptionLocked</code> dans l'UI — propriétaires ne peuvent pas gérer tant que forfait n'est pas restauré.</p>
+      <h3>Manage plan</h3>
+      <p>Votre plan et ses limites, et le passage au plan Pro. Le plan <strong>Free</strong> comprend : 1 institution, 1 produit, 3 versions par produit, 7 licences, 7 activations, 2 jeux de droits par produit avec 5 fonctionnalités chacun, les licences Perpetual et Trial, et le stockage Custom Server. Le plan <strong>Pro</strong> n'a pas ces limites, et ajoute tous les types de licence, les invitations, les journaux d'audit, la page Sessions, les analyses avancées et le stockage cloud. Si le plan Pro se termine, les produits en plus sont verrouillés jusqu'au renouvellement.</p>
 
-      <h3>Facturation</h3>
-      <p>Factures, moyen de paiement et historique paiements — surface commerce adjacente à manage plan.</p>
+      <h3>Billing</h3>
+      <p>Les montants à payer, les paiements récents, les rappels de renouvellement et l'annulation du plan.</p>
 
-      <h3>Clés API</h3>
-      <p>Générer identifiants REST à portée pour CI/CD et outils internes :</p>
+      <h3>API keys</h3>
+      <p>Votre application a besoin d'une clé API pour activer et valider les licences. Cliquez sur <strong>Generate API Key</strong> :</p>
       <ul style="margin-left:1.25rem;">
-        <li>Nom, description, expiration optionnelle.</li>
-        <li>Scopes : Read/Write Licenses, Activations, Products, Releases.</li>
-        <li>Secret affiché une fois — stockez dans un coffre (${link('/rsa-keys', 'Parcours complet clés API')}).</li>
+        <li><strong>Name</strong>, <strong>Description</strong> (facultatif), <strong>Expiration Date</strong> (laissez-la vide pour une clé placée dans une application que vous livrez).</li>
+        <li>La clé fonctionne pour tous les produits gérés par votre compte. Il n'y a pas de scopes à choisir.</li>
+        <li>Elle n'est affichée qu'une fois : copiez-la dans <code>licenpro.settings.json</code> (${link('/quick-start#api-key', 'pas à pas')}).</li>
+        <li><strong>Revoke Key</strong> et <strong>Delete key</strong> — les nouveaux contrôles avec cette clé sont refusés immédiatement. Une application déjà ouverte continue de fonctionner jusqu'à son prochain démarrage.</li>
       </ul>
 
       <h3>Danger zone</h3>
-      <p>Supprimer compte opérateur — irréversible. Ne supprime pas institutions que vous possédez ; transférez propriété institution d'abord.</p>
+      <p><strong>Sign Out Everywhere</strong> ferme toutes vos connexions. <strong>Supprimer votre compte</strong> est définitif : cela supprime aussi les institutions dont vous êtes propriétaire et tous vos produits, avec leurs versions et leurs licences.</p>
 
-      <p>${link('/api/auth-users', 'API Auth &amp; users')} · ${link('/api/security', 'API Sécurité')} · ${link('/api/billing', 'API Facturation')} · ${link('/guides/platform/overview', "Vue d\\\\'ensemble système")}</p>
+      <p>${link('/api/auth-users', 'API Connexion et utilisateurs')} · ${link('/api/security', 'API Sécurité')} · ${link('/api/billing', 'Votre plan (API)')} · ${link('/guides/platform/overview', "Vue d'ensemble du système")}</p>
     `,
   },
 };

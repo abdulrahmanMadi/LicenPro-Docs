@@ -70,7 +70,7 @@ export class DocTopicPageComponent {
     if (!el) return;
     const href = el.getAttribute('href');
     if (!href || href.startsWith('//')) return;
-    if (href.startsWith('/assets/')) return;
+    if (href.startsWith('/assets/') || href.startsWith('/downloads/')) return; // files, not pages
     if (!href.startsWith('/')) return;
     event.preventDefault();
     void this.router.navigateByUrl(href);

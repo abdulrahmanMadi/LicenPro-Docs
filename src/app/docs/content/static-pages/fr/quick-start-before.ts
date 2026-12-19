@@ -1,1 +1,149 @@
-export const HTML = "<header class=\"help-page-header\">\r\n    <h1>Démarrage rapide</h1>\r\n    <p class=\"lead\">\r\n      LicenPro forme une boucle fermée : vous <strong>configurez</strong> produits et licences dans le <strong>tableau de bord vendeur</strong>,\r\n      vous <strong>distribuez</strong> des fichiers <code>license.bin</code> signés et des clés de licence aux clients,\r\n      et votre application livrée <strong>applique</strong> les droits avec le <strong>.NET SDK</strong> (vérification par clé publique plus appels optionnels à l&apos;API REST hébergée).\r\n      Cette page suit cette boucle dans l&apos;ordre attendu par le tableau de bord et le SDK — institution d&apos;abord, puis produit, clés, licence et code.\r\n    </p>\r\n  </header>\r\n\r\n  <div class=\"help-callout info\">\r\n    <i class=\"ki-outline ki-abstract-26\"></i>\r\n    <div>\r\n      <span class=\"callout-title\">Modèle mental</span>\r\n      <p>\r\n        <strong>Institution</strong> est votre limite de tenant — membres, invitations et propriété produit.\r\n        <strong>Product</strong> est l&apos;ancrage pour releases, signature RSA, identifiants API, entitlements et chaque licence.\r\n        Le <strong>tableau de bord</strong> signe les licences avec une clé privée côté serveur ; le <strong>SDK</strong> n&apos;a besoin que de la <strong>clé publique</strong> produit, de la <strong>clé de licence</strong> client et de <code>license.bin</code>.\r\n        La validation online et l&apos;automatisation utilisent <code>https://licenpro.runasp.net/api</code> (ou votre base API self-hosted) — toujours avec le suffixe <code>/api</code>.\r\n      </p>\r\n    </div>\r\n  </div>\r\n\r\n  <h2>Workflow vendeur de bout en bout</h2>\r\n  <p>\r\n    Le chemin ci-dessous correspond à la <a href=\"/guides/platform/overview\" class=\"doc-inline-link\">vue d&apos;ensemble système</a> et au tableau de bord live sur\r\n    <a href=\"https://app.licenpro.tech\" target=\"_blank\" rel=\"noopener noreferrer\">app.licenpro.tech</a>.\r\n    Terminez chaque phase avant la suivante ; ignorer les clés RSA ou une software release bloque l&apos;émission de licences.\r\n  </p>\r\n\r\n  <ol style=\"margin: 0.5rem 0 1.5rem 1.25rem;\">\r\n    <li><strong>Compte et institution</strong> — connectez-vous et créez ou rejoignez un tenant.</li>\r\n    <li><strong>Produit et release initiale</strong> — définissez l&apos;app que vous licencez et sa première ligne de version.</li>\r\n    <li><strong>Clés RSA</strong> — générez le matériel de signature par produit (obligatoire avant les licences).</li>\r\n    <li><strong>Licenses</strong> — émettez des clés, exportez <code>license.bin</code>, définissez sièges, type et entitlements.</li>\r\n    <li><strong>SDK bootstrap</strong> — pointez le client vers votre API, chargez les paramètres, validez dans l&apos;app.</li>\r\n    <li><strong>Runtime optionnel</strong> — activations, sessions, webhooks et automatisation REST.</li>\r\n  </ol>\r\n\r\n  <h2>1. Se connecter et créer une institution</h2>\r\n  <p>\r\n    Inscrivez-vous ou connectez-vous sur <a href=\"https://app.licenpro.tech\" target=\"_blank\" rel=\"noopener noreferrer\">app.licenpro.tech</a>,\r\n    puis créez ou rejoignez une <strong>institution</strong> — votre tenant pour membres, produits et licences.\r\n    Si un collègue vous a déjà invité, acceptez cette invitation au lieu de créer une seconde institution.\r\n  </p>\r\n  <p>\r\n    Guide complet (assistant Identity &amp; Branding, onglets workspace, rôles, invitations, API) :\r\n    <a href=\"/first-organization\" class=\"doc-inline-link\">Créer votre première institution</a>.\r\n    Référence plateforme : <a href=\"/guides/platform/organizations\" class=\"doc-inline-link\">Institutions</a> · <a href=\"/api/organizations\" class=\"doc-inline-link\">Institutions API</a>.\r\n  </p>\r\n\r\n  <h2>2. Créer votre premier produit et release</h2>\r\n  <p>\r\n    Un <strong>product</strong> est l&apos;application que vous licencez. Chaque paire RSA, identifiant API, ligne de release, entitlement et licence appartient à un id produit.\r\n    Depuis la barre latérale ouvrez <strong>Products</strong> → <strong>Create Product</strong>, ou créez depuis l&apos;onglet <strong>Products</strong> de l&apos;institution.\r\n  </p>\r\n  <ul style=\"margin: 0.5rem 0 1rem 1.25rem;\">\r\n    <li><strong>Product name</strong> (obligatoire) — libellé unique dans votre compte.</li>\r\n    <li><strong>Initial version</strong> (obligatoire à la création) — première <strong>software release</strong> (semver, numéro de build ou format personnalisé). Licences et vérifications de mise à jour ciblent un <code>softwareReleaseId</code>.</li>\r\n    <li><strong>Release channel</strong> — ex. Stable, Beta, Alpha, RC — pour séparer builds production et preview.</li>\r\n    <li><strong>Product access type</strong> — <strong>Associated</strong> (licences liées à des institutions spécifiques) ou <strong>Opened</strong> (tout détenteur de licence valide).</li>\r\n    <li><strong>Description &amp; image</strong> (facultatif) — documentation interne et branding.</li>\r\n  </ul>\r\n  <p>\r\n    Après enregistrement vous entrez l&apos;espace produit (overview, features, entitlements, releases, licenses, users, access matrix, audit).\r\n    Guide champ par champ : <a href=\"/first-product\" class=\"doc-inline-link\">Créer votre premier produit</a> · <a href=\"/guides/platform/products\" class=\"doc-inline-link\">Products</a> · <a href=\"/guides/platform/releases\" class=\"doc-inline-link\">Releases</a>.\r\n  </p>\r\n\r\n  <h2>3. Générer les clés RSA (avant toute licence)</h2>\r\n  <p>\r\n    Chaque produit a sa propre identité de signature. Depuis l&apos;espace produit ouvrez <strong>Settings</strong> / keys et <strong>generate an RSA key pair</strong>.\r\n    LicenPro conserve la <strong>clé privée</strong> sur le serveur pour signer <code>license.bin</code> ; votre app et le SDK n&apos;intègrent que la <strong>clé publique</strong> pour la vérification.\r\n  </p>\r\n  <div class=\"help-callout warning\">\r\n    <i class=\"ki-outline ki-shield\"></i>\r\n    <div>\r\n      <span class=\"callout-title\">Ne distribuez pas la clé privée</span>\r\n      <p>Ne collez jamais la clé privée dans des binaires client, fichiers de config ou contrôle de source. La rotation exige de réémettre des licences signées avec la nouvelle paire.</p>\r\n    </div>\r\n  </div>\r\n  <p>Guide complet : <a href=\"/rsa-keys\" class=\"doc-inline-link\">RSA keys &amp; signing</a> · REST : <code>POST /api/Products/&#123;id&#125;/keys/generate</code> · <code>GET .../keys/public</code>.</p>\r\n\r\n  <h2>4. Copier les identifiants API produit</h2>\r\n  <p>\r\n    Les appels runtime depuis votre SDK ou backend (par exemple <code>POST /api/Licenses/validate</code>) utilisent l&apos;en-tête <strong>X-API-KEY</strong> produit — pas votre JWT de connexion personnel.\r\n    Créez ou copiez cette clé depuis la zone <strong>API / credentials</strong> du produit dans le tableau de bord (ou pages compte listant les clés produit).\r\n    Stockez-la en config serveur ou coffre ; ne l&apos;intégrez dans les apps finales que si vous autorisez volontairement des appels API produit anonymes depuis le client.\r\n  </p>\r\n  <p>Voir <a href=\"/guides/platform/overview\" class=\"doc-inline-link\">Identifiants en un coup d&apos;œil</a> sur la vue d&apos;ensemble système et <a href=\"/api/licenses\" class=\"doc-inline-link\">Licenses API</a>.</p>\r\n\r\n  <h2>5. Émettre une licence et distribuer les artefacts</h2>\r\n  <p>\r\n    Ouvrez le produit → <strong>Licenses</strong> → <strong>Create License</strong>. Choisissez la <strong>software release</strong>, le modèle de licence (perpetual, trial, subscription, floating, node-locked), sièges, expiration et entitlements optionnels.\r\n  </p>\r\n  <p>Après enregistrement, distribuez aux clients :</p>\r\n  <ul style=\"margin: 0.5rem 0 1rem 1.25rem;\">\r\n    <li><code>license.bin</code> — payload signé ; téléchargement depuis détail licence (chemin offline SDK).</li>\r\n    <li><strong>License key</strong> — clé lisible (ex. <code>LP-…</code>) pour l&apos;UI d&apos;activation.</li>\r\n    <li><strong>Public key</strong> — export PEM ou Base64 depuis les clés produit (vérification SDK).</li>\r\n  </ul>\r\n  <p>\r\n    Étape par étape : <a href=\"/first-license\" class=\"doc-inline-link\">Générer votre première licence</a>.\r\n    Règles par modèle : barre latérale <strong>License models</strong> · <a href=\"/guides/platform/licenses\" class=\"doc-inline-link\">Licenses (vendor)</a>.\r\n  </p>\r\n\r\n  <h2>6. Configurer le SDK (avant validation)</h2>\r\n  <p>Les paramètres se résolvent dans cet ordre :</p>\r\n  <ol style=\"margin: 0.5rem 0 1rem 1.25rem;\">\r\n    <li><code>SdkConfiguration.Initialize(...)</code> explicite si vous l&apos;appelez en code.</li>\r\n    <li>Sinon le premier fichier trouvé dans le répertoire app : <code>licenpro.settings.json</code>, puis <code>appsettings.json</code> (section <code>LicenPro</code> imbriquée optionnelle).</li>\r\n    <li>Les valeurs par défaut s&apos;appliquent si rien n&apos;est trouvé — surchargez <code>ServerBaseEndpoint</code> pour staging ou self-hosting.</li>\r\n  </ol>\r\n\r\n  <pre><code>// Typical explicit bootstrap (any host)\r\nusing LicenPro.Models.Utils;\r\nusing LicenPro.SDK;\r\n\r\nvar settings = new SdkSettings {\r\n    // Absolute URL ending with /api\r\n    ServerBaseEndpoint = \"https://licenpro.runasp.net/api\"\r\n};\r\nSdkConfiguration.Initialize(settings);</code></pre>\r\n\r\n  <div class=\"help-callout warning\">\r\n    <i class=\"ki-outline ki-information\"></i>\r\n    <div>\r\n      <span class=\"callout-title\">Erreur courante</span>\r\n      <p>Omettre <code>/api</code> ou pointer vers un domaine marketing au lieu de l&apos;hôte API casse validation, sessions et vérifications de mise à jour. Adaptez l&apos;URL à votre déploiement.</p>\r\n    </div>\r\n  </div>\r\n\r\n  <h2>7. Bootstrap desktop et validation</h2>\r\n  <p>\r\n    Pour WinForms, WPF ou autres hôtes desktop, appelez <code>SdkBootstrap.OnApplicationStartup()</code> une fois à l&apos;entrée du processus (avant <code>Application.Run</code>).\r\n    Il charge les paramètres JSON par défaut et applique toute mise à jour produit staged d&apos;une exécution précédente.\r\n  </p>\r\n\r\n  <pre><code>using LicenPro.SDK.AppHosting;\r\n\r\nApplicationConfiguration.Initialize();\r\nSdkBootstrap.OnApplicationStartup();\r\nApplication.Run(new MainForm());</code></pre>\r\n\r\n  <p>\r\n    Utilisez <code>LicenseClient</code> avec <code>LicenseClientOptions</code> : chemins vers <code>license.bin</code>, clé publique, clé de licence, type attendu optionnel, id produit optionnel pour mises à jour, et réglage des avertissements d&apos;expiration.\r\n  Une validation réussie peut remplir un <strong>cache licence</strong> sur disque pour <code>LicenseClient.TryAutoValidateAsync</code> au prochain lancement.\r\n  </p>\r\n  <p>\r\n    Approfondissement : <a href=\"/sdk/dotnet\" class=\"doc-inline-link\">.NET SDK</a> · <a href=\"/sdk/configuration\" class=\"doc-inline-link\">Configuration &amp; bootstrap</a> ·\r\n    <a href=\"/sdk/license-client\" class=\"doc-inline-link\">LicenseClient lifecycle</a> · <a href=\"/sdk/winforms\" class=\"doc-inline-link\">WinForms</a> · <a href=\"/sdk/wpf\" class=\"doc-inline-link\">WPF</a> · <a href=\"/sdk/vbnet\" class=\"doc-inline-link\">VB.NET</a> · <a href=\"/sdk/python\" class=\"doc-inline-link\">Python</a>.\r\n  </p>" as const;
+import { fig } from '../examples-helpers';
+import { CSPROJ_PUBLIC_KEY, CSPROJ_SETTINGS, DESKTOP_STARTUP, GITIGNORE_SETTINGS, INSTALL_SDK, NEW_TEST_APP, SETTINGS_JSON, VALIDATE_PROGRAM } from '../setup-code';
+
+/** Démarrage rapide : d'un compte vide à une licence validée. Chaque étape a été vérifiée avec le tableau de bord et le SDK 1.18.0. */
+export const HTML = `<header class="help-page-header">
+    <h1>Démarrage rapide</h1>
+    <p class="lead">
+      Suivez ces étapes dans l'ordre, d'un nouveau compte à une application qui vérifie sa licence : créez un <strong>produit</strong> dans le
+      <strong>tableau de bord</strong>, mettez deux clés dans votre projet, créez une <strong>licence</strong>, puis validez-la avec le <strong>.NET SDK</strong>.
+    </p>
+  </header>
+
+  <div class="help-callout info">
+    <i class="ki-outline ki-abstract-26"></i>
+    <div>
+      <span class="callout-title">Les quatre éléments dont votre application a besoin</span>
+      <p>
+        <strong>Clé publique (Public key)</strong> — intégrée à votre application. Elle prouve qu'un fichier de licence vient de vous.<br />
+        <strong>Clé API</strong> — dans <code>licenpro.settings.json</code>, à côté de votre exe. Elle permet à votre application de parler au serveur LicenPro.<br />
+        <strong>Fichier de licence</strong> (<code>.bin</code>) et <strong>clé de licence</strong> — vous envoyez les deux à chaque client.
+      </p>
+    </div>
+  </div>
+
+  <h2>Avant de commencer</h2>
+  <ul style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>Un compte LicenPro : <a href="https://www.licenpro.tech" class="doc-inline-link" target="_blank" rel="noopener noreferrer">www.licenpro.tech</a>. Le plan Free suffit pour cette page.</li>
+    <li>Une application Windows en .NET Framework 4.6.2 ou plus récent, .NET Core 3.1, ou .NET 6 à 10, en 32 ou 64 bits (<code>LicenPro.SDK</code> 1.19.0 ou plus récent ; les versions plus anciennes demandent .NET 8). Voir <a href="/sdk/dotnet#frameworks" class="doc-inline-link">quelles versions de .NET, 32 et 64 bits</a>.</li>
+  </ul>
+
+  <h2>1. Créer votre compte</h2>
+  <p>
+    Inscrivez-vous sur <a href="https://www.licenpro.tech" class="doc-inline-link" target="_blank" rel="noopener noreferrer">www.licenpro.tech</a> avec votre e-mail, Google ou Microsoft. La case <strong>Institution</strong> du formulaire est facultative et enregistre seulement un nom d'entreprise. Si vous utilisez un e-mail et un mot de passe, ouvrez l'e-mail de confirmation
+    et cliquez sur son lien : avant cela, la connexion est refusée. Le lien vous connecte aussi.
+  </p>
+  <p><strong>Vous travaillez en équipe ?</strong> Créez aussi une <strong>institution</strong> : <a href="/first-organization" class="doc-inline-link">Créer votre première institution</a>. C'est facultatif, et vous pouvez le faire plus tard. Les produits, les licences et votre application fonctionnent sans elle.</p>
+
+  <h2>2. Créer votre produit</h2>
+  <p>Un <strong>produit</strong> est l'application que vous licencez. Dans la barre latérale, ouvrez <strong>Products</strong> et cliquez sur <strong>Create</strong>.</p>
+  <ul style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li><strong>Product Name</strong> — le nom de votre application. Il doit être unique dans LicenPro : s'il est déjà pris, ajoutez le nom de votre entreprise.</li>
+    <li><strong>Initial Version</strong> — votre première version, par exemple <code>1.0.0</code>, et son <strong>Release Level</strong> (Stable pour une version normale).</li>
+    <li>Si vous avez une institution, le formulaire affiche aussi <strong>Add to institution</strong> (facultatif).</li>
+  </ul>
+  <p>Cliquez sur <strong>Create Product</strong> : le produit apparaît dans la liste. Ses clés de signature (RSA) sont créées en même temps que lui. Vous n'avez rien à générer.</p>
+  <p>Guide complet : <a href="/first-product" class="doc-inline-link">Créer votre premier produit</a>.</p>
+
+  <h2 id="public-key">3. Mettre la clé publique dans votre application</h2>
+  <p>Essayez d'abord dans une petite application de test. Ouvrez un terminal et créez-en une :</p>
+  ${NEW_TEST_APP}
+  <p>Faites les étapes 3, 4 et 6 dans ce dossier. Plus tard, vous ferez la même chose dans votre vraie application.</p>
+  <ol style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>Ouvrez votre produit, puis <strong>Settings</strong>, et allez à <strong>License signing keys (RSA)</strong>.</li>
+    <li>Sous <strong>Build into your app</strong>, copiez <strong>Public key (Base64)</strong>.</li>
+    <li>Dans le dossier du projet, à côté du <code>.csproj</code>, créez un fichier texte nommé <code>LicenPro.PublicKey.txt</code> et collez-y la clé.</li>
+    <li>Ajoutez le fichier au <code>.csproj</code> comme ressource intégrée :</li>
+  </ol>
+  ${CSPROJ_PUBLIC_KEY}
+  ${fig('product-keys-build-into-app.png', 'Product Settings, License signing keys (RSA) : la partie Build into your app avec la clé publique et son bouton Copy', "(1) La clé publique et son bouton <strong>Copy</strong>. La clé de l'image n'est qu'un exemple.")}
+  <p>Vous pouvez aussi définir la clé dans le code avec <code>LicenseClientOptions.PublicKey</code>. Le même panneau contient un fichier prêt à l'emploi pour C#, VB.NET, Python, C++ et Java.</p>
+  <div class="help-callout warning">
+    <i class="ki-outline ki-shield"></i>
+    <div>
+      <span class="callout-title">Bon à savoir</span>
+      <p>
+        Ne mettez pas la clé publique dans <code>licenpro.settings.json</code> ni dans un fichier texte à côté de l'exe : le SDK l'ignore à cet endroit, et votre application affiche <strong>Public Key Not Configured</strong>.
+        Les clés sont créées une seule fois et le tableau de bord n'a pas de Regenerate : les applications compilées avec une ancienne clé refuseraient les nouveaux fichiers de licence. S'il faut un jour les remplacer, le support LicenPro le fait avec vous. La clé publique n'est pas un secret ; la clé privée reste sur le serveur.
+      </p>
+    </div>
+  </div>
+
+  <h2 id="api-key">4. Créer une clé API et la mettre à côté de votre application</h2>
+  <p>Votre application a besoin d'une clé API pour activer une licence. Sans elle, la première activation est refusée.</p>
+  <ol style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>Dans la barre latérale, ouvrez <strong>Settings</strong>, puis <strong>API keys</strong>, et cliquez sur <strong>Generate API Key</strong>.</li>
+    <li>Donnez-lui un nom dans <strong>Name</strong>, par exemple celui de votre application. Laissez <strong>Expiration Date</strong> vide : quand une clé expire, chaque application qui l'utilise est refusée à sa prochaine vérification en ligne.</li>
+    <li>Cliquez sur <strong>Generate Key</strong> et copiez la clé. Elle n'est affichée qu'une fois.</li>
+    <li>À côté du <code>.csproj</code>, créez un fichier nommé <code>licenpro.settings.json</code> avec votre clé :</li>
+  </ol>
+  ${SETTINGS_JSON}
+  <ol start="5" style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>Faites copier le fichier dans le dossier de sortie, pour qu'il soit à côté de votre exe :</li>
+  </ol>
+  ${CSPROJ_SETTINGS}
+  <ol start="6" style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>Gardez le fichier hors de git. Ajoutez cette ligne à <code>.gitignore</code> :</li>
+  </ol>
+  ${GITIGNORE_SETTINGS}
+  ${fig('account-generate-api-key.png', "Fenêtre Generate API Key : nom, description et date d'expiration", 'La fenêtre <strong>Generate API Key</strong> : (1) le nom, (2) laissez la date vide, (3) <strong>Generate Key</strong>.')}
+  <p>Une seule clé API fonctionne pour tous les produits gérés par votre compte. Mettez aussi le fichier dans votre installeur : l'application en a besoin sur l'ordinateur de votre client.
+  Un client peut ouvrir ce fichier, c'est normal : avec la clé seule, personne ne peut se connecter à votre tableau de bord ni créer de licences (seule exception : si vous activez <strong>Self-service trials</strong>, l'application peut démarrer un essai avec elle).
+  Si vous avez déjà un <code>appsettings.json</code>, vous pouvez y mettre la même partie <code>LicensingSecrets</code> à la place.</p>
+
+  <h3 id="api-key-messages">Si l'application refuse la clé API</h3>
+  <table class="doc-table">
+    <thead><tr><th>Message</th><th>Raison</th><th>Que faire</th></tr></thead>
+    <tbody>
+      <tr><td><code>Missing API key</code></td><td>L'application n'a trouvé aucune clé : <code>licenpro.settings.json</code> n'est pas à côté de l'exe, <code>ApiKey</code> est vide ou en dehors de <code>LicensingSecrets</code> (une section <code>LicenPro</code> ne fonctionne pas pour la clé), ou le JSON est invalide.</td><td>Regardez dans le dossier de l'exe (par exemple <code>bin\\Debug\\net8.0</code>), ouvrez le fichier et comparez-le à l'exemple ci-dessus.</td></tr>
+      <tr><td><code>Invalid API key</code></td><td>La clé est fausse ou a été révoquée, ou le texte d'exemple est resté dans le fichier.</td><td>Créez une nouvelle clé et collez-la de nouveau.</td></tr>
+      <tr><td><code>API key expired</code></td><td>La clé avait une date d'expiration.</td><td>Créez une clé sans date et envoyez le nouveau fichier à vos clients.</td></tr>
+      <tr><td><code>This API key does not belong to the product of this license.</code></td><td>La clé a été créée par un compte qui ne gère pas ce produit.</td><td>Créez la clé avec le compte propriétaire du produit.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Créer une licence et télécharger son fichier</h2>
+  <ol style="margin: 0.5rem 0 1rem 1.25rem;">
+    <li>Ouvrez votre produit, puis <strong>Licenses</strong>, et cliquez sur <strong>New License</strong>.</li>
+    <li>Choisissez le type de licence. <strong>Perpetual</strong> ou <strong>Trial</strong> convient bien pour un premier test, et le plan Free contient les deux. Les autres types demandent le plan Pro. Cliquez sur <strong>Next</strong>.</li>
+    <li>Gardez <strong>Online</strong> et cliquez sur <strong>Next</strong>.</li>
+    <li>Choisissez la version dans <strong>Software Release</strong>, saisissez un nom dans <strong>License Name</strong>, puis cliquez sur <strong>Next</strong>.</li>
+    <li>Cliquez sur <strong>Generate License</strong>.</li>
+    <li>Cliquez sur <strong>Copy</strong> à côté de la clé de licence, puis sur <strong>Download license file</strong>. Vous obtenez un fichier dont le nom se termine par <code>_license.bin</code>. Les deux restent aussi disponibles plus tard sur la page de la licence.</li>
+  </ol>
+  <p>Envoyez le fichier et la clé de licence à votre client. Les clients n'ont jamais besoin de la clé publique ni de la clé API.</p>
+  <p>Pas à pas : <a href="/first-license" class="doc-inline-link">Générer votre première licence</a>. Quel type choisir : <a href="/perpetual-license" class="doc-inline-link">Modèles de licence</a> dans la barre latérale.</p>
+
+  <h2 id="validate">6. Valider la licence dans votre application</h2>
+  <p>Dans le dossier de l'application de test, installez le SDK :</p>
+  ${INSTALL_SDK}
+  <p>Remplacez tout le contenu de <code>Program.cs</code> par ce code, mettez-y le chemin de votre fichier et votre clé de licence, puis lancez-le avec <code>dotnet run</code> :</p>
+  ${VALIDATE_PROGRAM}
+  <p>
+    Lancez-le avec une connexion Internet. Le SDK écrit d'abord quelques lignes de journal ; la dernière ligne doit être <code>Licensed: Perpetual</code> (ou le type choisi). L'ordinateur apparaît dans le tableau de bord sous <strong>Activations</strong>.
+    Si la licence est refusée, le message dit pourquoi : voyez le tableau de l'étape 4, ou <a href="/first-license#problems" class="doc-inline-link">Problèmes pendant les tests</a>.
+  </p>
+
+  <h2>7. L'ajouter à une application de bureau</h2>
+  <p>
+    Appelez <code>SdkBootstrap.OnApplicationStartup()</code> une seule fois, avant l'ouverture de la première fenêtre. Il lit le fichier de paramètres et termine une
+    <a href="/sdk/auto-updates" class="doc-inline-link">mise à jour</a> en attente. Voici le <code>Program.cs</code> d'une application WinForms ; pour WPF, voyez la <a href="/sdk/wpf" class="doc-inline-link">page WPF</a>.
+  </p>
+  ${DESKTOP_STARTUP}
+  <p>
+    Créez ensuite un seul <code>LicenseClient</code>, laissez le client choisir le fichier de licence et saisir la clé de licence, puis appelez <code>ValidateAsync</code>.
+    Pour que le client ne saisisse pas la clé à chaque démarrage, validez avec <code>LicenseClient.ValidateAndCacheAsync</code>, qui garde aussi une copie sur l'ordinateur, puis appelez
+    <code>LicenseClient.TryAutoValidateAsync</code> au démarrage suivant.
+  </p>
+  <div id="install-folder" class="help-callout warning">
+    <i class="ki-outline ki-folder"></i>
+    <div>
+      <span class="callout-title">Où installer votre application</span>
+      <p>Installez-la dans un dossier où le client peut écrire, par exemple <code>%LocalAppData%\\Programs\\MyApp</code>, et non dans <code>Program Files</code>. Le SDK garde son dossier <code>Logs</code> et sa copie de la licence à côté de l'exe. Là où un utilisateur normal ne peut pas écrire, votre application s'arrête au démarrage avec <code>UnauthorizedAccessException</code>, ou ne peut pas enregistrer la licence.</p>
+    </div>
+  </div>
+  <p>
+    Ensuite : <a href="/sdk/winforms" class="doc-inline-link">WinForms</a> · <a href="/sdk/wpf" class="doc-inline-link">WPF</a> · <a href="/sdk/dotnet" class="doc-inline-link">.NET SDK</a> ·
+    <a href="/sdk/configuration" class="doc-inline-link">Configuration</a> · <a href="/sdk/license-client" class="doc-inline-link">Cycle de vie de LicenseClient</a> · <a href="/sdk/vbnet" class="doc-inline-link">VB.NET</a> · <a href="/sdk/python" class="doc-inline-link">Python</a>.
+  </p>
+  <p>Ce qui se passe quand votre application valide une licence <strong>Online</strong> :</p>`;

@@ -21,7 +21,7 @@ export const HTML = `<header class="help-page-header">
     <i class="ki-outline ki-information"></i>
     <div>
       <span class="callout-title">What you need</span>
-      <p>A Windows desktop app on .NET 8 or later using <code>LicenPro.SDK</code>, with your product's public key built in (see <a class="doc-inline-link" href="/rsa-keys">RSA keys</a>), and a license that validates. The update is a zip of your app folder.</p>
+      <p>A Windows desktop app using <code>LicenPro.SDK</code> (the BillCraft example below is a .NET 8 app; <a href="/sdk/dotnet#frameworks" class="doc-inline-link">which .NET versions, 32-bit and 64-bit</a>), with your product's public key built in (see <a class="doc-inline-link" href="/rsa-keys">RSA keys</a>), and a license that validates. The update is a zip of the files in your app folder. A release holds <strong>one</strong> update file: if you ship separate 32-bit and 64-bit builds, publish one Any CPU build instead, or use a separate product for each. The app also needs your <a class="doc-inline-link" href="/quick-start#api-key">API key</a>.</p>
     </div>
   </div>
 
@@ -37,7 +37,8 @@ export const HTML = `<header class="help-page-header">
 
   <h2>Step 2 — Publish the new version with an update package</h2>
   <ol>
-    <li>Build your app and zip <strong>the whole app folder</strong> (the folder that contains your <code>.exe</code>), for example <code>BillCraft-Desktop-1.6.0.zip</code>.</li>
+    <li>Set the version in your project file to the number of the new release (for example <code>&lt;Version&gt;1.6.0&lt;/Version&gt;</code>) and build. LicenPro refuses a package whose <code>.exe</code> has another version.</li>
+    <li>Open the app folder, select <strong>all files inside it</strong> and zip them, for example to <code>BillCraft-Desktop-1.6.0.zip</code>. The <code>.exe</code> must be at the top level of the zip. Do not zip the folder itself: that package is refused.</li>
     <li>Open <strong>Releases → Create Release</strong>: product, version number (for example <code>1.6.0</code>), release level <strong>Stable</strong>, entitlement sets, then on <strong>Files</strong> upload the zip (Google Drive, OneDrive, S3 or your own server).</li>
     <li>In the <strong>Update package (one-click update)</strong> part of the Files step:
       <ul>
@@ -52,17 +53,32 @@ export const HTML = `<header class="help-page-header">
   <p>Publishing checks the zip and signs it with your product's RSA key. Licenses with <strong>Receives new releases of this product</strong> (the default) are offered the new version; so are licenses assigned to that release.</p>
 
   <h2>Step 3 — Add the code</h2>
-  <h3>3.1 First line of <code>Main</code></h3>
+  <h3>3.1 Start-up, in <code>Program.cs</code></h3>
   <p>This installs a downloaded update when the app is started as the installer, applies a pending mandatory update, and tells you how the last update went.</p>
-  <pre><code>using LicenPro.SDK.AppHosting;
+  <pre><code>// Program.cs
+using LicenPro.SDK.AppHosting;
 
-[STAThread]
-static void Main()
+internal static class Program
 {
-    ApplicationConfiguration.Initialize();
-    // Must run before any window is shown.
-    SdkBootstrap.OnApplicationStartup(onRestarted: info =&gt; Form1.UpdateRestartInfo = info);
-    Application.Run(new Form1());
+    [STAThread]
+    static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        // Must run before any window is shown.
+        SdkBootstrap.OnApplicationStartup(onRestarted: info =&gt; Form1.UpdateRestartInfo = info);
+        Application.Run(new Form1());
+    }
+}</code></pre>
+
+  <p>Add this to <code>Form1</code>; the next steps use it:</p>
+  <pre><code>// Form1.cs
+using LicenPro.SDK;
+using LicenPro.SDK.Updates;
+
+public partial class Form1 : Form
+{
+    /// What happened to the last update; Program.cs sets it.
+    public static UpdateRestartInfo? UpdateRestartInfo { get; set; }
 }</code></pre>
 
   <h3>3.2 Check for updates after the license is valid</h3>
@@ -101,7 +117,7 @@ btnLater.Visible = btnSkip.Visible = !update.IsMandatory;
 btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Close(); };</code></pre>
 
   <h3 id="progress">3.4 Download progress: downloaded and total size</h3>
-  <p><code>DownloadUpdateAsync</code> reports a <code>DownloadProgress</code> while it downloads: <code>BytesDownloaded</code> (how much is done), <code>TotalBytes</code> (the full size) and <code>Percentage</code>. Show all three: a progress bar plus a line such as <strong>Downloading… 54.1 / 67.1 MB</strong>.</p>
+  <p><code>DownloadUpdateAsync</code> reports a <code>DownloadProgress</code> while it downloads: <code>BytesDownloaded</code> (how much is done), <code>TotalBytes</code> (the full size) and <code>Percentage</code>. Show all three: a progress bar plus a line such as <strong>Downloading… 54.1 / 67.1 MB</strong>. A mandatory update is already downloading in the background, so it gives no progress reports: show a moving bar instead.</p>
   <pre><code>private async Task UpdateAndRestartAsync(UpdateInfo update)
 {
     btnUpdate.Enabled = btnLater.Enabled = btnSkip.Enabled = false;
@@ -149,15 +165,14 @@ btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Cl
   <p>The full working window is in the WinForms sample (<code>UpdatePromptForm.cs</code>); see <a class="doc-inline-link" href="/sdk/winforms">WinForms</a>.</p>
 
   <h2>Mandatory updates</h2>
-  <p>Tick <strong>Mandatory update</strong> on the release, or set a <strong>Minimum supported version</strong> that older apps fall below. The SDK starts the download in the background as soon as it finds the update; your window offers only <strong>Update &amp; restart</strong>. If the customer quits instead, the update installs at the next start.</p>
+  <p>Tick <strong>Mandatory update</strong> on the release, or set a <strong>Minimum supported version</strong> that older apps fall below. The SDK starts the download in the background as soon as it finds the update; your window offers only <strong>Update &amp; restart</strong>. If the customer quits after the download finished, the update installs at the next start.</p>
   ${fig('sdk-update-prompt-mandatory.png', 'Mandatory update window with only Update and restart', 'A mandatory update: no Later, no Skip, no close button.')}
 
   <h2 id="why-no-update">Why no update? The exact reason (SDK 1.16)</h2>
   <p>Since <code>LicenPro.SDK</code> 1.16.0 the update check and the licensed download send your app's API key (from <code>licenpro.settings.json</code>, see <a class="doc-inline-link" href="/sdk/move-license">the settings example</a>). The server then says exactly why a license gets no update, and the SDK puts that sentence in <code>SdkUpdateManager.LastUpdateCheckMessage</code> — show it to the customer.</p>
   <ul>
-    <li><strong>Without an API key</strong> (older SDK, or no key in the settings) every refusal reads the same: ${said('This license cannot receive updates. Check the license key or contact the product owner.')}</li>
+    <li><strong>Without an API key</strong> (older SDK, or no key in the settings) every refusal about the license reads the same: ${said('This license cannot receive updates. Check the license key or contact the product owner.')}</li>
     <li><strong>Node-Locked:</strong> a bound license gets updates only on the PC it is bound to.</li>
-    <li><strong>Without a license</strong> (product-level checks by product id): only <strong>Opened</strong> products answer, and only with Stable versions.</li>
   </ul>
 
   <h2>Checklist when no update is offered</h2>
@@ -174,7 +189,7 @@ btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Cl
   </table>
   <ul>
     <li><strong>Update failed:</strong> the installer restores the backup and the previous version keeps running; the message says why.</li>
-    <li><strong>Program Files:</strong> Windows asks once for administrator permission (UAC) during the install.</li>
+    <li><strong>Program Files:</strong> Windows asks for administrator permission (UAC) during the install, and a normal user cannot save the license there. Install in <a class="doc-inline-link" href="/quick-start#install-folder">a folder the customer can write to</a> instead.</li>
     <li><strong>Kept across updates:</strong> <code>licenpro.cache</code> and <code>licenpro.settings.json</code>, so the app stays activated.</li>
     <li><strong>Going back:</strong> <code>SdkUpdateManager.RollbackAndRestart()</code> returns to the previous version (one backup is kept).</li>
   </ul>

@@ -52,36 +52,6 @@
     margin-bottom: 4px;
   }
 
-  .docs-nav-tab {
-    flex: 1;
-    border: none;
-    border-radius: 10px;
-    padding: 8px 10px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    color: var(--muted-foreground);
-    background: transparent;
-    transition: background 0.12s ease, color 0.12s ease;
-
-    &:hover {
-      color: var(--foreground);
-      background: var(--muted);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
-
-    &.active {
-      color: var(--primary);
-      background: var(--accent);
-      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
-    }
-  }
-
   .docs-search {
     padding: 12px 20px 16px;
 
@@ -850,6 +820,37 @@
         border-inline-start-color: var(--primary);
       }
     }
+  }
+}
+
+/* Guides / API reference tabs: shared by the sidebar and the mobile header (the mobile copy is outside .docs-sidebar). */
+.docs-nav-tab {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  background: transparent;
+  transition: background 0.12s ease, color 0.12s ease;
+
+  &:hover {
+    color: var(--foreground);
+    background: var(--muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    color: var(--primary);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
   }
 }
 

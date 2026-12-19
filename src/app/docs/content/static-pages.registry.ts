@@ -15,6 +15,7 @@ import { HTML as SDK_WPF_EN } from './static-pages/en/sdk-wpf';
 import { HTML as SDK_VBNET_EN } from './static-pages/en/sdk-vbnet';
 import { HTML as SDK_PYTHON_EN } from './static-pages/en/sdk-python';
 import { HTML as SDK_JAVA_EN } from './static-pages/en/sdk-java';
+import { HTML as SDK_DOWNLOADS_EN } from './static-pages/en/sdk-downloads';
 import { HTML as SDK_AUTO_UPDATES_EN } from './static-pages/en/sdk-auto-updates';
 import { HTML as SDK_AUTO_UPDATES_AR } from './static-pages/ar/sdk-auto-updates';
 import { HTML as SDK_AUTO_UPDATES_FR } from './static-pages/fr/sdk-auto-updates';
@@ -45,6 +46,7 @@ import { HTML as SDK_WPF_AR } from './static-pages/ar/sdk-wpf';
 import { HTML as SDK_VBNET_AR } from './static-pages/ar/sdk-vbnet';
 import { HTML as SDK_PYTHON_AR } from './static-pages/ar/sdk-python';
 import { HTML as SDK_JAVA_AR } from './static-pages/ar/sdk-java';
+import { HTML as SDK_DOWNLOADS_AR } from './static-pages/ar/sdk-downloads';
 import { HTML as QUICK_START_BEFORE_AR } from './static-pages/ar/quick-start-before';
 import { HTML as QUICK_START_AFTER_AR } from './static-pages/ar/quick-start-after';
 import { HTML as API_OVERVIEW_BEFORE_AR } from './static-pages/ar/api-overview-before';
@@ -65,6 +67,7 @@ import { HTML as SDK_WPF_FR } from './static-pages/fr/sdk-wpf';
 import { HTML as SDK_VBNET_FR } from './static-pages/fr/sdk-vbnet';
 import { HTML as SDK_PYTHON_FR } from './static-pages/fr/sdk-python';
 import { HTML as SDK_JAVA_FR } from './static-pages/fr/sdk-java';
+import { HTML as SDK_DOWNLOADS_FR } from './static-pages/fr/sdk-downloads';
 import { HTML as QUICK_START_BEFORE_FR } from './static-pages/fr/quick-start-before';
 import { HTML as QUICK_START_AFTER_FR } from './static-pages/fr/quick-start-after';
 import { HTML as API_OVERVIEW_BEFORE_FR } from './static-pages/fr/api-overview-before';
@@ -127,6 +130,7 @@ const STATIC_PAGES: Record<string, PageMap> = {
   'sdk-vbnet': { en: SDK_VBNET_EN, ar: SDK_VBNET_AR, fr: SDK_VBNET_FR },
   'sdk-python': { en: SDK_PYTHON_EN, ar: SDK_PYTHON_AR, fr: SDK_PYTHON_FR },
   'sdk-java': { en: SDK_JAVA_EN, ar: SDK_JAVA_AR, fr: SDK_JAVA_FR },
+  'sdk-downloads': { en: SDK_DOWNLOADS_EN, ar: SDK_DOWNLOADS_AR, fr: SDK_DOWNLOADS_FR },
   'sdk-auto-updates': { en: SDK_AUTO_UPDATES_EN, ar: SDK_AUTO_UPDATES_AR, fr: SDK_AUTO_UPDATES_FR },
   'sdk-move-license': { en: SDK_MOVE_LICENSE_EN, ar: SDK_MOVE_LICENSE_AR, fr: SDK_MOVE_LICENSE_FR },
   'sdk-usage-counter': { en: SDK_USAGE_COUNTER_EN, ar: SDK_USAGE_COUNTER_AR, fr: SDK_USAGE_COUNTER_FR },

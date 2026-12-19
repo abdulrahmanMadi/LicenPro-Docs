@@ -50,7 +50,7 @@ export const HTML = `<header class="help-page-header">
   <pre><code>using LicenPro.SDK;
 
 // After the model answered:
-var reply = await chatClient.CompleteAsync(prompt);
+var reply = await chatClient.CompleteAsync(prompt);   // your AI library's call, only an example
 var result = await client.ReportAiUsageAsync(
     model: "gpt-4o-mini",
     inputTokens: reply.Usage.InputTokenCount,
@@ -58,30 +58,40 @@ var result = await client.ReportAiUsageAsync(
 
 if (!result.Success)
     lblStatus.Text = result.Message;            // e.g. app reporting is off for this product
+else if (result.Rejected &gt; 0)
+    lblStatus.Text = result.Results[0].Message; // e.g. this model is not allowed
 
-// This license's totals for this month (server and app reports together):
+// This license's totals for this month (app reports, and server reports that carry this license key):
 var usage = await client.GetUsageAsync();
 lblTokens.Text = $"{usage.Total.TotalTokens:N0} tokens in {usage.Total.EventCount} requests";</code></pre>
   <ul>
     <li>Every report has an event id. Sending the same id again is ${said('already counted')} and never counted twice, so a retry is always safe; temporary failures are retried for you with the same id.</li>
-    <li>To keep a report through a lost connection, build a <code>UsageEvent</code> yourself (<code>UsageEvent.ForAiRequest</code> gives it a new id), keep it, and send it again later with <code>client.ReportUsageAsync(evt)</code>.</li>
+    <li>To keep a report through a lost connection, build a <code>UsageEvent</code> (<code>using LicenPro.Models.Usage;</code>) yourself (<code>UsageEvent.ForAiRequest</code> gives it a new id), keep it, and send it again later with <code>client.ReportUsageAsync(evt)</code>. Set <code>OccurredAt</code>, or it counts on the day it arrives; it must arrive within the <strong>Late events</strong> time (48 hours at first).</li>
     <li>Up to 100 events go in one request; longer lists are split for you.</li>
   </ul>
   <p>VB.NET:</p>
-  <pre><code>Dim result As UsageReportResult = Await client.ReportAiUsageAsync("gpt-4o-mini", 1200, 300)
+  <pre><code>Imports LicenPro.SDK
+Imports LicenPro.Models.Usage
+
+Dim result As UsageReportResult = Await client.ReportAiUsageAsync("gpt-4o-mini", 1200, 300)
 Dim usage As LicenseUsageResult = Await client.GetUsageAsync()</code></pre>
   <p>Python (the <code>licenpro</code> package, same native library):</p>
-  <pre><code>with LicenseClient("license.bin", public_key=PUBLIC_KEY, license_key=key) as client:
-    client.validate()
-    client.report_ai_usage("gpt-4o-mini", usage.input_tokens, usage.output_tokens)
-    print(client.usage().total["totalTokens"])</code></pre>
+  <pre><code>from licenpro import LicenseClient, LicenProError
+
+with LicenseClient("license.bin", public_key=PUBLIC_KEY, license_key=LICENSE_KEY) as client:
+    if client.validate().is_valid:
+        try:
+            client.report_ai_usage("gpt-4o-mini", 1200, 350)   # model, input tokens, output tokens
+            print(client.usage().total["totalTokens"])
+        except LicenProError as error:
+            print(error.code, error.message)                   # offline, or app reporting is off</code></pre>
 
   <h3>What your customer sees</h3>
   ${fig('usage-app-ai-window.png', 'BillCraft AI assistant window: Ask 1, Reported 304 tokens for this license 2, the session list with counted 3', 'The AI assistant window in BillCraft Desktop 1.8.1 (<code>AiAssistantForm.cs</code> in the WinForms sample; the answers are simulated): (1) ask, (2) the tokens are reported right after the answer, (3) each request and what the counter said.')}
   ${fig('usage-app-ai-totals.png', 'BillCraft AI assistant window: 1,076 tokens this month 1 and the totals per model 2', 'The same window below: (1) this license\'s tokens this month, from <code>GetUsageAsync</code>, (2) per model.')}
 
   <h2 id="server">Step 2b — Report from your server</h2>
-  <p>Create a credential under <strong>Usage API → Credentials</strong>: paste your Ed25519 public key or let LicenPro generate the pair (the private key is shown once and not kept). Give it the <em>write</em> scope, and restrict it to your servers' addresses. Then sign every request:</p>
+  <p>Create a credential under <strong>Usage API → Credentials</strong>: paste your Ed25519 public key or let LicenPro generate the pair (the private key is shown once and not kept). Give it <strong>Record usage</strong> (<code>write</code>), and restrict it to your servers' addresses. Then sign every request:</p>
   <pre><code>POST /api/usage/v1/events
 X-LP-Key-Id: lpu_...
 X-LP-Timestamp: 1764871200          (Unix seconds, within 5 minutes)
@@ -91,7 +101,7 @@ X-LP-Signature: (Base64 Ed25519 of "LP-USAGE-V1\\nPOST\\n/api/usage/v1/events\\n
 
 { "events": [ { "eventId": "resp_01J9Z8...", "subject": "customer-123", "model": "gpt-4o-mini",
                 "inputTokens": 1200, "outputTokens": 350 } ] }</code></pre>
-  <p>The Developer reference section of the tab has ready Python and Node.js code with your server address. A mistake is fixed with a reversal (<code>POST /api/usage/v1/events/{eventId}/reverse</code>, admin scope); no event is ever edited or deleted.</p>
+  <p>The Developer reference section of the tab has ready Python and Node.js code with your server address. A mistake is fixed with a reversal (<code>POST /api/usage/v1/events/{eventId}/reverse</code>, needs <strong>Correct records</strong>, <code>admin</code>; body: <code>reversalEventId</code> and <code>reason</code>) while the month is open; no event is ever edited or deleted.</p>
 
   <h2>Step 3 — Read the results</h2>
   ${fig('usage-api-events-source.png', 'Latest events table: the license of an app report 1 and the Source column App or Server 2; license ids hidden', 'Usage API → Overview → Latest events: (1) app reports belong to the license, (2) Source shows App or Server.')}
@@ -99,8 +109,8 @@ X-LP-Signature: (Base64 Ed25519 of "LP-USAGE-V1\\nPOST\\n/api/usage/v1/events\\n
   <ul>
     <li><strong>Overview</strong>: totals per customer (and per model), the latest events, daily and event CSV exports.</li>
     <li><strong>Monthly statements</strong>: a month closes 48 hours after it ends (the late-events window); its totals are final and signed with the product key.</li>
-    <li><strong>Webhooks</strong>: LicenPro tells your server when a day or a month closes, or when usage goes over a limit (HMAC-signed).</li>
-    <li>Your server can read the same data with a <em>read</em> credential: <code>GET /api/usage/v1/usage</code>, <code>/events</code>, <code>/statements</code>, <code>/checkpoints</code>, <code>/export</code>.</li>
+    <li><strong>Webhooks</strong>: LicenPro tells your server when a day or a month closes, or when usage goes over the hourly cap: <a class="doc-inline-link" href="/webhooks">Webhooks</a>.</li>
+    <li>Your server can read the same data with a credential that has <strong>Read reports</strong> (<code>read</code>): <code>GET /api/usage/v1/usage</code>, <code>/events</code>, <code>/statements</code>, <code>/checkpoints</code>, <code>/export</code>.</li>
   </ul>
 
   <h2>Safety limits</h2>
@@ -118,8 +128,10 @@ X-LP-Signature: (Base64 Ed25519 of "LP-USAGE-V1\\nPOST\\n/api/usage/v1/events\\n
   <table class="doc-table">
     <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
     <tbody>
-      <tr><td><code>accepted</code> / <code>duplicate</code></td><td>Counted now / already counted earlier (same event id)</td></tr>
-      <tr><td><code>quarantined</code></td><td>Over the hourly cap, held for the vendor's review</td></tr>
+      <tr><td><code>accepted</code> / <code>duplicate</code></td><td>Counted now / received earlier with the same event id, so not counted again</td></tr>
+      <tr><td><code>quarantined</code></td><td>Over the hourly cap, held for your review: <strong>Count it</strong> or <strong>Discard</strong></td></tr>
+      <tr><td><code>rejected</code></td><td>This event was refused, for example an unknown model or a value that is too large. <code>result.Success</code> is still true: read <code>result.Rejected</code> and <code>result.Results</code></td></tr>
+      <tr><td><code>Unauthorized</code></td><td>The API key is missing or wrong</td></tr>
       <tr><td><code>AppReportingDisabled</code></td><td>${said('This product does not accept usage reported by the app')}</td></tr>
       <tr><td><code>UsageDisabled</code></td><td>The counter is turned off for the product</td></tr>
       <tr><td><code>LicenseInvalid</code> / <code>LicenseExpired</code></td><td>The license is revoked, suspended or expired</td></tr>

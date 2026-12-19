@@ -25,7 +25,7 @@ Public documentation for [LicenPro](https://licenpro.tech) — cryptographically
   <img src="docs/readme/quick-start-en-light.png" alt="Quick start guide" width="920" />
 </p>
 
-<p align="center"><em>Quick start — vendor workflow from institution to SDK</em></p>
+<p align="center"><em>Quick start — from an empty account to a validated license</em></p>
 
 <p align="center">
   <img src="docs/readme/api-overview-en-dark.png" alt="REST API overview in dark theme" width="920" />
@@ -47,7 +47,7 @@ Public documentation for [LicenPro](https://licenpro.tech) — cryptographically
 ## Features
 
 - **Guides + API reference** tabs with a searchable sidebar
-- **EN / AR / FR** — locale stored as `licenpro-locale` (shared with the main LicenPro app)
+- **EN / AR / FR** — locale stored as `licenpro-locale` (the main LicenPro app uses the same key name)
 - **RTL** for Arabic, including nav tree, search, and TOC
 - **Light / dark** theme (`docs-theme`)
 - **Table of contents** built from page headings
@@ -63,7 +63,7 @@ Public documentation for [LicenPro](https://licenpro.tech) — cryptographically
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 20.19+, 22.12+ or 24+
 - npm 10+
 
 ## Setup
@@ -113,5 +113,5 @@ docs/readme/              README screenshots
 ## Related
 
 - Product: [licenpro.tech](https://licenpro.tech)
-- Dashboard: [app.licenpro.tech](https://app.licenpro.tech)
-- Hosted API: [licenpro.runasp.net/api](https://licenpro.runasp.net/api)
+- Dashboard: [www.licenpro.tech](https://www.licenpro.tech) (sign in there)
+- Hosted API base address: `https://licenpro.runasp.net/api`

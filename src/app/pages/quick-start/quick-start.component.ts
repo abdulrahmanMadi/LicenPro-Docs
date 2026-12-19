@@ -1,9 +1,17 @@
-import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { MermaidChartComponent } from '../../components/mermaid-chart/mermaid-chart.component';
+import type { AppLocale } from '../../core/i18n/locale.types';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { getQuickStartParts } from '../../docs/content/static-pages.registry';
+
+/** Labels of the diagram in each language: your app, license file, server check, activation, session. */
+const LABELS: Record<AppLocale, readonly string[]> = {
+  en: ['Your app with the SDK', 'Checks the license file with your public key', 'Asks the server: is the license still valid?', 'Activation: this computer uses the license', 'Session: the app is open now'],
+  ar: ['تطبيقك مع الـ SDK', 'يفحص ملف الترخيص بالمفتاح العام', 'يسأل الخادم: هل الترخيص ما زال صالحاً؟', 'التفعيل: هذا الجهاز يستخدم الترخيص', 'الجلسة: التطبيق مفتوح الآن'],
+  fr: ['Votre app avec le SDK', 'Vérifie le fichier de licence avec votre clé publique', 'Demande au serveur : la licence est-elle toujours valide ?', 'Activation : cet ordinateur utilise la licence', "Session : l'app est ouverte en ce moment"],
+};
 
 @Component({
   selector: 'app-quick-start',
@@ -12,7 +20,7 @@ import { getQuickStartParts } from '../../docs/content/static-pages.registry';
   template: `
     <div class="help-page" (click)="onClick($event)">
       <div [innerHTML]="beforeSafe()"></div>
-      <app-mermaid-chart chartId="activation-vs-session" [definition]="activationSessionDef" />
+      <app-mermaid-chart chartId="activation-vs-session" [definition]="activationSessionDef()" />
       <div [innerHTML]="afterSafe()"></div>
     </div>
   `,
@@ -25,19 +33,15 @@ export class QuickStartComponent {
   readonly beforeSafe = signal<SafeHtml>('');
   readonly afterSafe = signal<SafeHtml>('');
 
-  readonly activationSessionDef = `flowchart TB
-    subgraph online [Online_validation]
-      V[POST_Licenses_validate]
-    end
-    subgraph offline [Offline_validation]
-      O[RSA_verify_license_bin]
-    end
-    subgraph seats [Seat_models]
-      A[Activations_table]
-      S[Sessions_heartbeat]
-    end
-    V --> A
-    V --> S`;
+  readonly activationSessionDef = computed(() => {
+    const [app, file, server, activation, session] = LABELS[this.i18n.locale()];
+    return `flowchart TB
+    SDK["${app}"]
+    SDK --> O["${file}"]
+    SDK --> V["${server}"]
+    SDK --> A["${activation}"]
+    SDK --> S["${session}"]`;
+  });
 
   constructor() {
     effect(() => {
@@ -53,7 +57,7 @@ export class QuickStartComponent {
     if (!el) return;
     const href = el.getAttribute('href');
     if (!href || href.startsWith('//') || href.startsWith('http')) return;
-    if (href.startsWith('/assets/')) return;
+    if (href.startsWith('/assets/') || href.startsWith('/downloads/')) return; // files, not pages
     if (!href.startsWith('/')) return;
     event.preventDefault();
     void this.router.navigateByUrl(href);

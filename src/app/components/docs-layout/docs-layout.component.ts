@@ -54,7 +54,8 @@ export class DocsLayoutComponent {
   private readonly injector = inject(Injector);
   readonly i18n = inject(TranslateService);
 
-  isSidebarOpen = true;
+  /** Drawer state on narrow screens only (wide screens always show the sidebar): closed until the menu button opens it. */
+  isSidebarOpen = false;
   searchQuery = '';
   focusedItemIndex = -1;
   flattenedItems: NavLeaf[] = [];

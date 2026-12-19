@@ -113,25 +113,17 @@ export const DOCS_NAV: NavSection[] = [
     ],
   },
   {
-    id: 'vbnet-sdk',
-    label: 'VB.NET SDK',
+    /** VB.NET, Python, Java and C++: one section, so the sidebar stays short. */
+    id: 'languages',
+    label: 'Other languages',
     icon: 'ki-outline ki-code',
     expanded: false,
-    items: [{ id: 'sdk-vbnet', label: 'VB.NET guide', icon: 'ki-outline ki-book', route: '/sdk/vbnet' }],
-  },
-  {
-    id: 'python-sdk',
-    label: 'Python SDK',
-    icon: 'ki-outline ki-python',
-    expanded: false,
-    items: [{ id: 'sdk-python', label: 'Python guide', icon: 'ki-outline ki-book', route: '/sdk/python' }],
-  },
-  {
-    id: 'java-sdk',
-    label: 'Java SDK',
-    icon: 'ki-outline ki-coffee',
-    expanded: false,
-    items: [{ id: 'sdk-java', label: 'Java (planned)', icon: 'ki-outline ki-time', route: '/sdk/java' }],
+    items: [
+      { id: 'sdk-vbnet', label: 'VB.NET', icon: 'ki-outline ki-code', route: '/sdk/vbnet' },
+      { id: 'sdk-python', label: 'Python', icon: 'ki-outline ki-python', route: '/sdk/python' },
+      { id: 'sdk-java', label: 'Java (preview)', icon: 'ki-outline ki-coffee', route: '/sdk/java' },
+      { id: 'sdk-downloads', label: 'C++ & downloads', icon: 'ki-outline ki-folder-down', route: '/sdk/downloads' },
+    ],
   },
   {
     id: 'rest-api',
@@ -142,11 +134,11 @@ export const DOCS_NAV: NavSection[] = [
       { id: 'api-hub', label: 'REST API overview', icon: 'ki-outline ki-book', route: '/api/overview' },
       {
         id: 'api-auth',
-        label: 'Auth & identity',
+        label: 'Sign-in & keys',
         icon: 'ki-outline ki-shield-tick',
         children: [
-          { id: 'api-auth-users', label: 'Users & roles', icon: 'ki-outline ki-users', route: '/api/auth-users' },
-          { id: 'api-security', label: 'Security utilities', icon: 'ki-outline ki-lock', route: '/api/security' },
+          { id: 'api-auth-users', label: 'Sign-in & users', icon: 'ki-outline ki-users', route: '/api/auth-users' },
+          { id: 'api-security', label: 'API keys & security', icon: 'ki-outline ki-lock', route: '/api/security' },
         ],
       },
       {
@@ -164,7 +156,7 @@ export const DOCS_NAV: NavSection[] = [
             route: '/api/activations-sessions',
           },
           { id: 'api-metering', label: 'Metering', icon: 'ki-outline ki-wallet', route: '/api/metering' },
-          { id: 'api-trials', label: 'Trials & transfers', icon: 'ki-outline ki-arrows-circle', route: '/api/trials-transfers' },
+          { id: 'api-trials', label: 'Trials & device moves', icon: 'ki-outline ki-arrows-circle', route: '/api/trials-transfers' },
         ],
       },
       {
@@ -172,18 +164,18 @@ export const DOCS_NAV: NavSection[] = [
         label: 'Operations',
         icon: 'ki-outline ki-chart-simple',
         children: [
-          { id: 'api-telemetry', label: 'Telemetry & logs', icon: 'ki-outline ki-notepad', route: '/api/telemetry' },
+          { id: 'api-telemetry', label: 'Statistics & logs', icon: 'ki-outline ki-notepad', route: '/api/telemetry' },
           { id: 'api-storage', label: 'Storage', icon: 'ki-outline ki-cloud', route: '/api/storage' },
-          { id: 'api-sdkhost', label: 'SDK host (settings & updates)', icon: 'ki-outline ki-cloud-download', route: '/api/sdk-host' },
+          { id: 'api-sdkhost', label: 'App updates', icon: 'ki-outline ki-cloud-download', route: '/api/sdk-host' },
         ],
       },
       {
         id: 'api-biz',
-        label: 'Commerce & admin',
+        label: 'Your account',
         icon: 'ki-outline ki-dollar',
         children: [
-          { id: 'api-billing', label: 'Subscriptions & payments', icon: 'ki-outline ki-dollar', route: '/api/billing' },
-          { id: 'api-admin', label: 'Admin & jobs', icon: 'ki-outline ki-setting-3', route: '/api/admin' },
+          { id: 'api-billing', label: 'Your LicenPro plan', icon: 'ki-outline ki-dollar', route: '/api/billing' },
+          { id: 'api-admin', label: 'Support tickets', icon: 'ki-outline ki-setting-3', route: '/api/admin' },
         ],
       },
     ],

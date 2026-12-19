@@ -21,7 +21,7 @@ export const HTML = `<header class="help-page-header">
     <i class="ki-outline ki-information"></i>
     <div>
       <span class="callout-title">Ce qu’il vous faut</span>
-      <p>Une app de bureau Windows sur .NET 8 ou plus récent utilisant <code>LicenPro.SDK</code>, avec la clé publique de votre produit intégrée (voir <a class="doc-inline-link" href="/rsa-keys">Clés RSA</a>), et une licence qui se valide. La mise à jour est un zip du dossier de votre app.</p>
+      <p>Une app de bureau Windows utilisant <code>LicenPro.SDK</code> (l’exemple BillCraft ci-dessous est une app .NET 8 ; <a href="/sdk/dotnet#frameworks" class="doc-inline-link">quelles versions de .NET, 32 et 64 bits</a>), avec la clé publique de votre produit intégrée (voir <a class="doc-inline-link" href="/rsa-keys">Clés RSA</a>), et une licence qui se valide. La mise à jour est un zip des fichiers du dossier de votre app. Une version contient <strong>un seul</strong> fichier de mise à jour : si vous livrez des builds 32 et 64 bits séparés, publiez plutôt un seul build Any CPU, ou utilisez un produit distinct pour chacun. L’app a aussi besoin de votre <a class="doc-inline-link" href="/quick-start#api-key">clé API</a>.</p>
     </div>
   </div>
 
@@ -32,12 +32,13 @@ export const HTML = `<header class="help-page-header">
   ${fig('update-after.png', 'BillCraft Desktop après la mise à jour : version 1.6.0 en 1 et 2, statut VALID (AUTO) en 3 ; clé masquée', 'L’app après la mise à jour : (1, 2) elle indique maintenant la version 1.6.0, (3) la licence est toujours valide — pas de nouvelle clé, pas de nouvelle activation.')}
 
   <h2>Étape 1 — Activer les mises à jour pour le produit</h2>
-  <p>Dans le tableau de bord, ouvrez <strong>Products → your product → Settings → Client product updates</strong>, cochez <strong>Offer product updates to clients</strong>, puis <strong>Confirm and save</strong>. Quand l’option est désactivée, la vérification ne propose jamais de nouvelle version.</p>
-  ${fig('vendor-client-updates.png', 'Product Settings, Client product updates with Offer product updates to clients ticked', '(1) Offer product updates to clients.')}
+  <p>Dans le tableau de bord, ouvrez <strong>Products → votre produit → Settings → Client product updates</strong>, cochez <strong>Offer product updates to clients</strong>, puis <strong>Confirm and save</strong>. Quand l’option est désactivée, la vérification ne propose jamais de nouvelle version.</p>
+  ${fig('vendor-client-updates.png', 'Product Settings, Client product updates, avec Offer product updates to clients coché', '(1) Offer product updates to clients.')}
 
   <h2>Étape 2 — Publier la nouvelle version avec un paquet de mise à jour</h2>
   <ol>
-    <li>Compilez votre app et zippez <strong>tout le dossier de l’app</strong> (celui qui contient votre <code>.exe</code>), par exemple <code>BillCraft-Desktop-1.6.0.zip</code>.</li>
+    <li>Dans votre fichier projet, mettez le numéro de la nouvelle version (par exemple <code>&lt;Version&gt;1.6.0&lt;/Version&gt;</code>) et compilez. LicenPro refuse un paquet dont le <code>.exe</code> a une autre version.</li>
+    <li>Ouvrez le dossier de l’app, sélectionnez <strong>tous les fichiers qu’il contient</strong> et zippez-les, par exemple dans <code>BillCraft-Desktop-1.6.0.zip</code>. Le <code>.exe</code> doit se trouver au premier niveau du zip. Ne zippez pas le dossier lui-même : ce paquet est refusé.</li>
     <li>Ouvrez <strong>Releases → Create Release</strong> : le produit, le numéro de version (par exemple <code>1.6.0</code>), le niveau <strong>Stable</strong>, les entitlement sets, puis sur <strong>Files</strong> envoyez le zip (Google Drive, OneDrive, S3 ou votre propre serveur).</li>
     <li>Dans la partie <strong>Update package (one-click update)</strong> de l’étape Files :
       <ul>
@@ -48,21 +49,36 @@ export const HTML = `<header class="help-page-header">
     </li>
     <li>Ajoutez le journal des modifications dans <strong>Notes</strong> (les clients le voient dans la fenêtre de mise à jour), créez la version et faites <strong>Publish</strong>.</li>
   </ol>
-  ${fig('vendor-release-update-package.png', 'Release page: Ready for one-click update 1, Offered as an update to 7 active licenses 2, Main executable, Minimum supported version and Mandatory update 3', 'La version publiée : (1) <strong>Ready for one-click update</strong> avec le zip vérifié et son SHA-256, (2) le nombre de licences à qui cette mise à jour est proposée, (3) les réglages du paquet de mise à jour.')}
+  ${fig('vendor-release-update-package.png', 'Page de la version : Ready for one-click update 1, Offered as an update to 7 active licenses 2, Main executable, Minimum supported version et Mandatory update 3', 'La version publiée : (1) <strong>Ready for one-click update</strong> avec le zip vérifié et son SHA-256, (2) le nombre de licences à qui cette mise à jour est proposée, (3) les réglages du paquet de mise à jour.')}
   <p>La publication contrôle le zip et le signe avec la clé RSA de votre produit. Les licences avec <strong>Receives new releases of this product</strong> (le réglage par défaut) se voient proposer la nouvelle version, tout comme les licences affectées à cette version.</p>
 
   <h2>Étape 3 — Ajouter le code</h2>
-  <h3>3.1 Première ligne de <code>Main</code></h3>
-  <p>Elle installe une mise à jour téléchargée quand l’app est lancée comme installateur, applique une mise à jour obligatoire en attente, et vous dit comment s’est passée la dernière mise à jour.</p>
-  <pre><code>using LicenPro.SDK.AppHosting;
+  <h3>3.1 Démarrage, dans <code>Program.cs</code></h3>
+  <p>Ce code installe une mise à jour téléchargée quand l’app est lancée comme installateur, applique une mise à jour obligatoire en attente, et vous dit comment s’est passée la dernière mise à jour.</p>
+  <pre><code>// Program.cs
+using LicenPro.SDK.AppHosting;
 
-[STAThread]
-static void Main()
+internal static class Program
 {
-    ApplicationConfiguration.Initialize();
-    // Must run before any window is shown.
-    SdkBootstrap.OnApplicationStartup(onRestarted: info =&gt; Form1.UpdateRestartInfo = info);
-    Application.Run(new Form1());
+    [STAThread]
+    static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        // Must run before any window is shown.
+        SdkBootstrap.OnApplicationStartup(onRestarted: info =&gt; Form1.UpdateRestartInfo = info);
+        Application.Run(new Form1());
+    }
+}</code></pre>
+
+  <p>Ajoutez ceci à <code>Form1</code> ; les étapes suivantes l’utilisent :</p>
+  <pre><code>// Form1.cs
+using LicenPro.SDK;
+using LicenPro.SDK.Updates;
+
+public partial class Form1 : Form
+{
+    /// What happened to the last update; Program.cs sets it.
+    public static UpdateRestartInfo? UpdateRestartInfo { get; set; }
 }</code></pre>
 
   <h3>3.2 Vérifier les mises à jour une fois la licence valide</h3>
@@ -101,7 +117,7 @@ btnLater.Visible = btnSkip.Visible = !update.IsMandatory;
 btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Close(); };</code></pre>
 
   <h3 id="progress">3.4 Progression du téléchargement : quantité téléchargée et taille totale</h3>
-  <p><code>DownloadUpdateAsync</code> signale un <code>DownloadProgress</code> pendant le téléchargement : <code>BytesDownloaded</code> (ce qui est fait), <code>TotalBytes</code> (la taille complète) et <code>Percentage</code>. Affichez les trois : une barre de progression et une ligne comme <strong>Downloading… 54.1 / 67.1 MB</strong>.</p>
+  <p><code>DownloadUpdateAsync</code> signale un <code>DownloadProgress</code> pendant le téléchargement : <code>BytesDownloaded</code> (ce qui est fait), <code>TotalBytes</code> (la taille complète) et <code>Percentage</code>. Affichez les trois : une barre de progression et une ligne comme <strong>Downloading… 54.1 / 67.1 MB</strong>. Une mise à jour obligatoire se télécharge déjà en arrière-plan et ne signale donc pas sa progression : affichez une barre qui défile à la place.</p>
   <pre><code>private async Task UpdateAndRestartAsync(UpdateInfo update)
 {
     btnUpdate.Enabled = btnLater.Enabled = btnSkip.Enabled = false;
@@ -130,7 +146,7 @@ btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Cl
     if (!SdkUpdateManager.ApplyUpdateAndRestart(() =&gt; BeginInvoke(Application.Exit)))
         lblStatus.Text = SdkUpdateManager.LastUpdateCheckMessage ?? "The update could not be installed.";
 }</code></pre>
-  ${fig('update-progress-start.png', 'Update window at the start of the download: moving bar and Downloading without sizes 1', 'Avant le premier rapport de progression, la barre défile et la ligne indique seulement Downloading… (1). Dans notre test, les tailles sont apparues après environ 40 secondes d’un téléchargement de 67 Mo ; gardez le mode marquee jusque-là.')}
+  ${fig('update-progress-start.png', 'Fenêtre de mise à jour au début du téléchargement : barre qui défile et Downloading sans les tailles 1', 'Avant le premier rapport de progression, la barre défile et la ligne indique seulement Downloading… (1). Dans notre test, les tailles sont apparues après environ 40 secondes d’un téléchargement de 67 Mo ; gardez le mode marquee jusque-là.')}
   <p>Astuce : affichez la taille totale (<code>update.DownloadSize</code>) dans la fenêtre dès avant le clic du client, pour qu’il sache combien de temps cela peut prendre.</p>
 
   <h3>3.5 Dire que ça a marché</h3>
@@ -149,15 +165,14 @@ btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Cl
   <p>La fenêtre complète et fonctionnelle se trouve dans l’exemple WinForms (<code>UpdatePromptForm.cs</code>) ; voir <a class="doc-inline-link" href="/sdk/winforms">WinForms</a>.</p>
 
   <h2>Mises à jour obligatoires</h2>
-  <p>Cochez <strong>Mandatory update</strong> sur la version, ou définissez une <strong>Minimum supported version</strong> sous laquelle tombent les apps plus anciennes. Le SDK lance le téléchargement en arrière-plan dès qu’il trouve la mise à jour ; votre fenêtre ne propose que <strong>Update &amp; restart</strong>. Si le client quitte l’app à la place, la mise à jour s’installe au démarrage suivant.</p>
-  ${fig('sdk-update-prompt-mandatory.png', 'Mandatory update window with only Update and restart', 'Une mise à jour obligatoire : pas de Later, pas de Skip, pas de bouton de fermeture.')}
+  <p>Cochez <strong>Mandatory update</strong> sur la version, ou définissez une <strong>Minimum supported version</strong> sous laquelle tombent les apps plus anciennes. Le SDK lance le téléchargement en arrière-plan dès qu’il trouve la mise à jour ; votre fenêtre ne propose que <strong>Update &amp; restart</strong>. Si le client quitte l’app après la fin du téléchargement, la mise à jour s’installe au démarrage suivant.</p>
+  ${fig('sdk-update-prompt-mandatory.png', 'Fenêtre de mise à jour obligatoire avec seulement Update and restart', 'Une mise à jour obligatoire : pas de Later, pas de Skip, pas de bouton de fermeture.')}
 
   <h2 id="why-no-update">Pourquoi pas de mise à jour ? La raison exacte (SDK 1.16)</h2>
   <p>Depuis <code>LicenPro.SDK</code> 1.16.0, la vérification des mises à jour et le téléchargement sous licence envoient la clé API de votre app (celle de <code>licenpro.settings.json</code>, voir <a class="doc-inline-link" href="/sdk/move-license">l’exemple de réglages</a>). Le serveur dit alors exactement pourquoi une licence ne reçoit pas de mise à jour, et le SDK place cette phrase dans <code>SdkUpdateManager.LastUpdateCheckMessage</code> — montrez-la au client.</p>
   <ul>
-    <li><strong>Sans clé API</strong> (ancien SDK, ou pas de clé dans les réglages), tous les refus se lisent pareil : ${said('This license cannot receive updates. Check the license key or contact the product owner.')}</li>
+    <li><strong>Sans clé API</strong> (ancien SDK, ou pas de clé dans les réglages), tous les refus liés à la licence affichent la même phrase : ${said('This license cannot receive updates. Check the license key or contact the product owner.')}</li>
     <li><strong>Node-Locked :</strong> une licence liée ne reçoit les mises à jour que sur le PC auquel elle est liée.</li>
-    <li><strong>Sans licence</strong> (vérifications au niveau du produit, par ID de produit) : seuls les produits <strong>Opened</strong> répondent, et uniquement avec des versions Stable.</li>
   </ul>
 
   <h2>Liste de contrôle quand aucune mise à jour n’est proposée</h2>
@@ -174,7 +189,7 @@ btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Cl
   </table>
   <ul>
     <li><strong>Update failed :</strong> l’installateur restaure la sauvegarde et la version précédente continue de fonctionner ; le message en donne la raison.</li>
-    <li><strong>Program Files :</strong> Windows demande une fois l’autorisation de l’administrateur (UAC) pendant l’installation.</li>
+    <li><strong>Program Files :</strong> Windows demande l’autorisation de l’administrateur (UAC) pendant l’installation, et un utilisateur normal ne peut pas y enregistrer la licence. Installez plutôt l’app dans <a class="doc-inline-link" href="/quick-start#install-folder">un dossier où le client peut écrire</a>.</li>
     <li><strong>Conservés entre les mises à jour :</strong> <code>licenpro.cache</code> et <code>licenpro.settings.json</code>, pour que l’app reste activée.</li>
     <li><strong>Revenir en arrière :</strong> <code>SdkUpdateManager.RollbackAndRestart()</code> revient à la version précédente (une sauvegarde est conservée).</li>
   </ul>

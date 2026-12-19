@@ -9,20 +9,20 @@ import { fig, said, status } from '../examples-helpers';
 const MASKED = `<p class="doc-figure-hint">All pictures are real screens. License keys, e-mails, device names, hardware IDs and IP addresses are hidden.</p>`;
 
 const ACTIVATION_STEP = `
-  ${fig('walkthrough-activation-mode.png', 'Generate License, Activation step: Offline and Online cards with the comparison table', 'Step 2 — Activation. Online: the app checks the server and you can stop it at its next check. Offline: each PC needs internet once, at first activation; after that it works without internet.')}`;
+  ${fig('walkthrough-activation-mode.png', 'Generate License, Activation step: Offline and Online cards with the comparison table', 'Step 2 — Activation. Online: the app checks the server and you can stop it at its next check. Offline: each PC needs internet once, at first activation; after that it works without internet (Concurrent has a limit: see its page).')}`;
 
 const BASIC_INFO_STEP = (note: string) => `
   ${fig('vendor-basic-info.png', 'Generate License, Basic Info step with Product, Software Release, Customer and License Name marked 1 to 4', 'Step 3 — Basic Info.')}
   <ol>
     <li><strong>Product</strong> — the app this license is for.</li>
     <li><strong>Software Release</strong> — the version the license starts with. Keep <strong>Receives new releases of this product</strong> ticked so newer versions are offered as updates.</li>
-    <li><strong>Customer</strong> — the customer's e-mail. With it, the customer sees the license under <strong>My licenses</strong> and you can use <strong>Send to customer</strong>. ${note}</li>
-    <li><strong>License Name</strong> — your own label, shown in lists and on the license file name.</li>
+    <li><strong>Customer</strong> — the customer's e-mail. The field is called <strong>Customer email</strong> for Perpetual and <strong>Customer / Institution</strong> for the other types. With it, the customer sees the license under <strong>My licenses</strong> and you can use <strong>Send to customer</strong>. ${note}</li>
+    <li><strong>License Name</strong> — shown in lists and in the name of the license file. The customer sees it too.</li>
   </ol>`;
 
 const CREATED_STEP = `
   ${fig('walkthrough-license-created.png', 'License Generated Successfully dialog with Copy, Send to customer and Download license file', 'After Generate License: copy the key, Send to customer, or Download license file. (Shown for a Floating license; it looks the same for every type.)')}
-  <p>The customer needs two things from the <strong>same</strong> license: the <strong>license key</strong> and the <strong>license file</strong> (<code>&lt;license name&gt;_license.bin</code>). <strong>Send to customer</strong> e-mails them; the customer can also copy the key and download the file from the portal.</p>`;
+  <p>The customer needs two things from the <strong>same</strong> license: the <strong>license key</strong> and the <strong>license file</strong> (a <code>.bin</code> file named after the license). <strong>Send to customer</strong> e-mails a link: the customer signs in with that e-mail (a free account is enough), copies the key and downloads the file. The e-mail does not contain the key or the file, and the button shows only when the license has a customer e-mail.</p>`;
 
 const CUSTOMER_LINK = `<p>How the customer finds the key and the file, installs the app and enters them, step by step with pictures: <a class="doc-inline-link" href="/first-license#customer-guide">First license → customer steps</a>.</p>`;
 
@@ -31,10 +31,10 @@ const RUNNING_SHARED = `
   <table class="doc-table">
     <thead><tr><th>Situation</th><th>What the app shows</th></tr></thead>
     <tbody>
-      <tr><td>Internet drops while the app is open (Online license)</td><td>${status('VALID — offline, retrying', 'warn')}: the app keeps working and retries. When the server answers again: ${status('VALID — back online', 'ok')}, with no click.</td></tr>
-      <tr><td>The vendor <strong>suspends</strong> the license</td><td>${status('INVALID', 'bad')} ${said('This license is not active and cannot be used right now.')}</td></tr>
-      <tr><td>The vendor <strong>revokes</strong> the license (type the license name to confirm)</td><td>${status('REVOKED', 'bad')} ${said('This license has been revoked. Contact your product owner or support.')} within seconds on an Online app; the licensed features are cleared.</td></tr>
-      <tr><td>The app is opened again later</td><td>${status('VALID (AUTO)', 'ok')} — it validates its saved copy by itself; no key or file to enter again.</td></tr>
+      <tr><td>Internet drops while the app is open (Online license)</td><td>${status('VALID — offline, retrying', 'warn')}: the app keeps working and retries. The message shows after about 3 minutes. When the server answers again: ${status('VALID — back online', 'ok')}, with no click.</td></tr>
+      <tr><td>The vendor <strong>suspends</strong> the license (Edit License → License Status → Invalid)</td><td>${status('INVALID', 'bad')} ${said('This license is not valid. Contact your product owner or support.')} On a new validation: ${said('License is not valid (server status: Invalid).')}</td></tr>
+      <tr><td>The vendor <strong>revokes</strong> the license (type the license name to confirm)</td><td>${status('REVOKED', 'bad')} ${said('This license has been revoked. Contact your product owner or support.')} within about a minute on an Online app; the licensed features are cleared.</td></tr>
+      <tr><td>The app is opened again later</td><td>${status('VALID (AUTO)', 'ok')} — it checks its saved copy by itself; no key or file to enter again. An <strong>Online</strong> license needs internet at start-up; an <strong>Offline</strong> license does not, except Offline Concurrent (<a class="doc-inline-link" href="/concurrent-license#offline">why</a>).</td></tr>
     </tbody>
   </table>
   <p>Every status and what to do about it: <a class="doc-inline-link" href="/first-license#app-messages">App messages &amp; fixes</a>.</p>`;
@@ -57,15 +57,18 @@ const SEATS_TABLE = `
       <tr><td><strong>A seat is…</strong></td><td>an open app (a live session)</td><td>an activated PC</td></tr>
       <tr><td><strong>Seat freed when…</strong></td><td>the app is closed (at once), or about 3 minutes after a crash or lost connection</td><td>the vendor clicks <strong>Deactivate</strong> on that PC</td></tr>
       <tr><td><strong>Best for</strong></td><td>many staff, a few at the same time, any PC</td><td>a fixed set of PCs</td></tr>
-      <tr><td><strong>Activation</strong></td><td>always Online</td><td>Online or Offline (the first activation of each PC always needs the server)</td></tr>
+      <tr><td><strong>Activation</strong></td><td>always Online</td><td>Online or Offline (but see <a class="doc-inline-link" href="/concurrent-license#offline">Offline Concurrent</a>)</td></tr>
     </tbody>
   </table>`;
+
+/** The Free plan has only Perpetual and Trial. */
+const PRO_PLAN = `<p>This type needs the <strong>Pro</strong> plan of the product owner. The Free plan has Perpetual and Trial.</p>`;
 
 /* ------------------------------------------------------------------ Perpetual */
 
 export const PERPETUAL = `<header class="help-page-header">
     <h1>Perpetual license</h1>
-    <p class="lead">The customer buys once and keeps using the app. The license never expires (unless you set a date) and works on a fixed number of PCs, one by default. Choose it for desktop software sold with a one-time payment.</p>
+    <p class="lead">The customer buys once and keeps using the app. The license never expires. An Online license works on a fixed number of PCs, one by default. Choose it for desktop software sold with a one-time payment.</p>
   </header>
 
   <div class="integration-grid">
@@ -80,7 +83,7 @@ export const PERPETUAL = `<header class="help-page-header">
   ${fig('license-type-perpetual.png', 'Generate License, License Type step with the Perpetual License card marked', 'Step 1 — License Type: choose Perpetual License.')}
   ${ACTIVATION_STEP}
   ${BASIC_INFO_STEP('For Perpetual the e-mail is optional; without it the license is not linked to a customer account.')}
-  ${fig('vendor-details-perpetual.png', 'Generate License, Details step with Device limit marked 1', 'Step 4 — Details: (1) Device limit, 1 by default. Leave it blank for unlimited PCs.')}
+  ${fig('vendor-details-perpetual.png', 'Generate License, Details step with Device limit marked 1', 'Step 4 — Details: (1) Device limit, required, 1 by default. Enter a higher number for more PCs.')}
   ${CREATED_STEP}
 
   <h2>2. What the customer sees</h2>
@@ -93,11 +96,12 @@ export const PERPETUAL = `<header class="help-page-header">
   <table class="doc-table">
     <thead><tr><th>Situation</th><th>What the app shows</th><th>What to do</th></tr></thead>
     <tbody>
-      <tr><td>The first PC validates</td><td>${status('VALID', 'ok')}</td><td>Nothing. The PC appears under Active Devices (1/1).</td></tr>
-      <tr><td>A second PC uses the same key while the limit is 1</td><td>${status('INVALID', 'bad')} ${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td><td>Vendor: free the old PC (below) or raise the Device limit.</td></tr>
-      <tr><td>The vendor deactivates a PC</td><td>That PC shows ${status('DEACTIVATED', 'bad')} at its next check.</td><td>Another PC can now validate.</td></tr>
+      <tr><td>The first PC validates</td><td>${status('VALID', 'ok')}</td><td>Nothing. With an Online license the PC appears under Active Devices (1/1).</td></tr>
+      <tr><td>Online: a second PC uses the same key while the limit is 1</td><td>${status('INVALID', 'bad')} ${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td><td>Vendor: free the old PC (below) or raise the Device limit.</td></tr>
+      <tr><td>Offline: more PCs than the Device limit</td><td>${status('VALID', 'ok')} — LicenPro does not count the PCs of an Offline license.</td><td>Choose Online if the limit matters.</td></tr>
+      <tr><td>The vendor deactivates a PC</td><td>If its app is open, it shows ${status('DEACTIVATED', 'bad')} at its next check.</td><td>Validate on the new PC before the old one is opened again: the old PC would take the free place back.</td></tr>
       <tr><td>An Offline license on a new PC with no internet (first run)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>Connect once: the first activation on each PC sets the license up. After that it works without internet.</td></tr>
-      <tr><td>Offline Perpetual, no internet</td><td>${status('VALID (AUTO)', 'ok')} — the app keeps working; a revoke reaches it only when it goes online.</td><td>Choose Online if you must be able to stop the app at once.</td></tr>
+      <tr><td>Offline Perpetual, no internet</td><td>${status('VALID (AUTO)', 'ok')} — the app keeps working; a revoke reaches it the next time the app starts or validates with internet.</td><td>Choose Online if you must be able to stop the app at once.</td></tr>
     </tbody>
   </table>
   ${RUNNING_SHARED}
@@ -112,13 +116,13 @@ export const PERPETUAL = `<header class="help-page-header">
 
 export const TRIAL = `<header class="help-page-header">
     <h1>Trial license</h1>
-    <p class="lead">The customer uses the full app for a short time, for example 14 days. At the exact end time the app stops; you can extend the trial, end it early or turn it into a paid license. Each PC gets one trial per product.</p>
+    <p class="lead">The customer uses the full app for a short time, for example 14 days. At the end time the app stops (an open Online app within about a minute, an Offline app at its next start); you can extend the trial, end it early or turn it into a paid license. The trial works on one PC: the first one that validates it (<a class="doc-inline-link" href="/trial-license#one-trial">the rule and its limit</a>).</p>
   </header>
 
   <div class="integration-grid">
     <div class="integration-card"><i class="ki-outline ki-timer"></i><h4>Exact end</h4><p>Days and hours, shown to the customer in local time.</p></div>
     <div class="integration-card"><i class="ki-outline ki-arrows-circle"></i><h4>Extend or convert</h4><p>From the Trials page; reaches the app online.</p></div>
-    <div class="integration-card"><i class="ki-outline ki-shield-tick"></i><h4>One per PC</h4><p>A second trial key on the same PC is refused.</p></div>
+    <div class="integration-card"><i class="ki-outline ki-shield-tick"></i><h4>One per PC</h4><p>A second trial of the same release is refused on that PC.</p></div>
   </div>
   ${MASKED}
 
@@ -127,7 +131,7 @@ export const TRIAL = `<header class="help-page-header">
   ${fig('license-type-trial.png', 'Generate License, License Type step with the Trial card marked', 'Step 1 — License Type: choose Trial.')}
   ${ACTIVATION_STEP}
   ${BASIC_INFO_STEP('For a trial the customer is required.')}
-  ${fig('vendor-details-trial.png', 'Generate License, Details step for a Trial: Optional Expiration 1, Trial Period 2, Device limit 3', 'Step 4 — Details: (2) Trial Period in days and hours; (1) the end date it gives (or pick a date yourself); (3) Device limit, 1 by default.')}
+  ${fig('vendor-details-trial.png', 'Generate License, Details step for a Trial: Optional Expiration 1, Trial Period 2, Device limit 3', 'Step 4 — Details: (2) Trial Period in days and hours; (1) the end date it gives (or pick a date yourself); (3) Device limit: leave it at 1, because a trial works only on the first PC that validates it.')}
   ${CREATED_STEP}
 
   <h2>2. What the customer sees</h2>
@@ -143,12 +147,20 @@ export const TRIAL = `<header class="help-page-header">
       <tr><td>During the trial</td><td>${status('VALID', 'ok')}; the portal shows the days left.</td></tr>
       <tr><td>The end time passes</td><td>${status('EXPIRED', 'bad')} within about a minute on a running app; at start-up if it was closed.</td></tr>
       <tr><td>The vendor <strong>extends</strong> the trial</td><td>The new end reaches the app at its next online check; no new file.</td></tr>
-      <tr><td>The vendor <strong>ends</strong> the trial now</td><td>${status('EXPIRED', 'bad')} ${said('This trial has been ended by the product owner and can no longer be used.')}</td></tr>
-      <tr><td>The vendor <strong>converts</strong> it to a paid license (new key)</td><td>${status('EXPIRED', 'bad')} ${said('This trial has expired: it was converted to a paid license. Enter your new license key (sent to your e-mail).')} The customer pastes the new key.</td></tr>
-      <tr><td>A second trial key for the same product on the same PC</td><td>${status('INVALID', 'bad')} ${said('A trial has already been used on this device for this product. Contact the product owner to purchase a license.')}</td></tr>
+      <tr><td>The vendor <strong>ends</strong> the trial now</td><td>${status('EXPIRED', 'bad')} ${said('This license has expired. Contact your product owner to renew or receive a new license.')} At the next start: ${said('License has expired.')}</td></tr>
+      <tr><td>The vendor <strong>converts</strong> it to a paid license (new key)</td><td>${status('EXPIRED', 'bad')} ${said('This trial has expired: it was converted to a paid license. Enter your new license key (sent to your e-mail).')} At the next start: ${said('License has expired.')} The paid license is a new license: the customer downloads <strong>its own file</strong> from My licenses, chooses it in the app and pastes the new key.</td></tr>
+      <tr><td>A second trial key for the same release on the same PC</td><td>${status('INVALID', 'bad')} ${said('A trial has already been used on this device for this product. Contact the product owner to purchase a license.')}</td></tr>
     </tbody>
   </table>
   ${RUNNING_SHARED}
+
+  <div id="one-trial" class="help-callout warning">
+    <i class="ki-outline ki-information"></i>
+    <div>
+      <span class="callout-title">One running trial per release</span>
+      <p>LicenPro follows <strong>one running trial for each release</strong>: the one on the <strong>Trials</strong> page. Only that trial has the one-PC rule, Extend, End and Convert. You can create more Trial licenses for the same release in <strong>Licenses</strong>, and they work until their end date, but they are not on the Trials page and only their <strong>Device limit</strong> stops a second PC.</p>
+    </div>
+  </div>
 
   <h2>4. Manage it (vendor)</h2>
   ${fig('vendor-trials-menu.png', 'Trials page with a trial row menu open: Extend trial 1, End trial and Convert to paid 2', 'Trials page → the row menu: (1) Extend trial, (2) End trial or Convert to paid. Extension requests (SDK) lists requests sent from apps.')}
@@ -170,10 +182,11 @@ export const SUBSCRIPTION = `<header class="help-page-header">
   ${MASKED}
 
   <h2>1. Create the license (vendor)</h2>
+  ${PRO_PLAN}
   ${fig('license-type-subscription.png', 'Generate License, License Type step with the Subscription card marked', 'Step 1 — License Type: choose Subscription.')}
   ${ACTIVATION_STEP}
   ${BASIC_INFO_STEP('For a subscription the customer is required.')}
-  ${fig('vendor-details-subscription.png', 'Generate License, Details step for a Subscription: Duration 1 and Device limit 2', 'Step 4 — Details: (1) Duration in days and hours, with the end date it gives; (2) Device limit, 1 by default.')}
+  ${fig('vendor-details-subscription.png', 'Generate License, Details step for a Subscription: Duration 1 and Device limit 2', 'Step 4 — Details: (1) Duration in days and hours, with the end date it gives; (2) Device limit, 1 by default; blank means unlimited.')}
   ${CREATED_STEP}
 
   <h2>2. What the customer sees</h2>
@@ -187,19 +200,20 @@ export const SUBSCRIPTION = `<header class="help-page-header">
     <tbody>
       <tr><td>During the period</td><td>${status('VALID', 'ok')} / ${status('VALID (AUTO)', 'ok')}</td></tr>
       <tr><td>A few days before the end</td><td>A <strong>Subscription ending soon</strong> window, and at start-up ${status('VALID (AUTO) — renew within 3 day(s)', 'warn')}. The dashboard counts it under <strong>Expiring Soon</strong>.</td></tr>
-      <tr><td>The vendor moves the end date (Edit License or Extend)</td><td>The new date reaches the app at its next online check; no new file.</td></tr>
-      <tr><td>The end time passes without renewal</td><td>${status('EXPIRED', 'bad')} — in our test the dashboard read <em>Expired</em> and the app turned red within the same second.</td></tr>
-      <tr><td>A second PC while the Device limit is used up</td><td>${status('INVALID', 'bad')} ${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td></tr>
+      <tr><td>The vendor moves the end date (<strong>Extend subscription</strong>, or Duration in Edit License)</td><td>The new date reaches the app at its next online check; no new file.</td></tr>
+      <tr><td>The end time passes without renewal</td><td>${status('EXPIRED', 'bad')} within about a minute on an open Online app; at start-up if it was closed.</td></tr>
+      <tr><td>Online: a second PC while the Device limit is used up</td><td>${status('INVALID', 'bad')} ${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td></tr>
       <tr><td>An Offline license on a new PC with no internet (first run)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')} — Connect once: the first activation on each PC sets the license up. After that it works without internet.</td></tr>
-      <tr><td>Offline Subscription without internet</td><td>Works until the end date in its file; renewals and revokes take effect the next time the PC is online.</td></tr>
+      <tr><td>Offline: more PCs than the Device limit</td><td>${status('VALID', 'ok')} — LicenPro does not count the PCs of an Offline license. Choose Online if the limit matters.</td></tr>
+      <tr><td>Offline Subscription without internet</td><td>Works until the end date in its file; renewals and revokes take effect the next time the app starts or validates with internet.</td></tr>
     </tbody>
   </table>
   ${RUNNING_SHARED}
 
   <h2>4. Manage it (vendor)</h2>
-  <p>The license page works like the Perpetual one: the key and devices on <strong>Overview</strong>, each PC on <strong>Activations</strong> with <strong>Deactivate</strong>. To renew, use <strong>Edit License</strong> and set the new end.</p>
+  <p>The license page works like the Perpetual one: the key and devices on <strong>Overview</strong>, each PC on <strong>Activations</strong> with <strong>Deactivate</strong>. To renew, click <strong>Extend subscription</strong>: add days or choose the new end date. You can also change the <strong>Duration</strong> in <strong>Edit License</strong>.</p>
   ${fig('vendor-activations-tab.png', 'Vendor license Activations tab with Deactivate marked; device, user and IP hidden', 'Activations tab: (2) Deactivate a PC to free its slot.')}
-  ${DEV_LINKS('<a href="/webhooks" class="integration-card"><i class="ki-outline ki-arrow-mix"></i><h4>Webhooks</h4><p>Automate renewals</p></a>')}
+  ${DEV_LINKS('<a href="/sdk/offline-grace" class="integration-card"><i class="ki-outline ki-wifi-square"></i><h4>Offline &amp; grace</h4><p>Renewals, check-in and grace days</p></a>')}
 `;
 
 /* ------------------------------------------------------------------- Floating */
@@ -218,7 +232,9 @@ export const FLOATING = `<header class="help-page-header">
   ${MASKED}
 
   <h2>1. Create the license (vendor)</h2>
-  ${fig('license-type-floating.png', 'Generate License, License Type step with the Floating card marked', 'Step 1 — License Type: choose Floating. Activation is Online.')}
+  ${PRO_PLAN}
+  ${fig('license-type-floating.png', 'Generate License, License Type step with the Floating card marked', 'Step 1 — License Type: choose Floating.')}
+  <p><strong>Step 2 — Activation:</strong> keep <strong>Online</strong>. Floating has no offline mode.</p>
   ${BASIC_INFO_STEP('For Floating the customer is required.')}
   ${fig('vendor-details-floating.png', 'Generate License, Details step for Floating: Optional Expiration 1 and Max Users 2', 'Step 4 — Details: (1) optional end date, (2) Max Users — the number of seats.')}
   ${CREATED_STEP}
@@ -243,7 +259,7 @@ export const FLOATING = `<header class="help-page-header">
     <i class="ki-outline ki-information"></i>
     <div>
       <span class="callout-title">A PC that loses internet</span>
-      <p>A PC that loses its connection shows ${status('VALID — offline, retrying', 'warn')}. After about 3 minutes the server frees its seat and another PC can take it. Apps built on <code>LicenPro.SDK</code> 1.15.0 or later (BillCraft Desktop 1.6.0 and later) then stop when the connection comes back and say why, for example ${said('All seats of this license are in use. Close the app on another device and try again.')} Older apps kept showing <em>offline, retrying</em> — update them.</p>
+      <p>A PC that loses its connection shows ${status('VALID — offline, retrying', 'warn')}. After about 3 minutes the server frees its seat and another PC can take it. Apps built on <code>LicenPro.SDK</code> 1.15.0 or later (BillCraft Desktop 1.6.0 and later) then stop when the connection comes back and say why, for example ${said('All concurrent seats for this license are in use. Close the application on another device and try again.')} Older apps kept showing <em>offline, retrying</em> — update them.</p>
     </div>
   </div>
   ${RUNNING_SHARED}
@@ -273,12 +289,13 @@ export const CONCURRENT = `<header class="help-page-header">
   <div class="integration-grid">
     <div class="integration-card"><i class="ki-outline ki-screen"></i><h4>Seat = PC</h4><p>Max Users = how many PCs.</p></div>
     <div class="integration-card"><i class="ki-outline ki-shield-cross"></i><h4>Freed by the vendor</h4><p>Deactivate on the Activations tab.</p></div>
-    <div class="integration-card"><i class="ki-outline ki-wifi"></i><h4>Online or Offline</h4><p>Each PC needs internet once to activate.</p></div>
+    <div class="integration-card"><i class="ki-outline ki-wifi"></i><h4>Best with Online</h4><p>Offline has a limit: see part 4.</p></div>
   </div>
   ${SEATS_TABLE}
   ${MASKED}
 
   <h2>1. Create the license (vendor)</h2>
+  ${PRO_PLAN}
   ${fig('license-type-concurrent.png', 'Generate License, License Type step with the Concurrent card marked', 'Step 1 — License Type: choose Concurrent. (The card text says a seat frees when the app closes; in practice the vendor frees it.)')}
   ${ACTIVATION_STEP}
   ${BASIC_INFO_STEP('For Concurrent the customer is required.')}
@@ -298,14 +315,21 @@ export const CONCURRENT = `<header class="help-page-header">
       <tr><td>PC 1 closes the app</td><td>Nothing changes: PC 1 still holds the seat.</td></tr>
       <tr><td>The vendor deactivates PC 1</td><td>PC 2 validates → ${status('VALID', 'ok')}.</td></tr>
       <tr><td>The vendor clicks <strong>Disconnect</strong> on a running session</td><td>${status('SESSION ENDED', 'warn')} ${said('This session was ended from the LicenPro dashboard. Validate the license again to reconnect.')} The PC keeps its seat.</td></tr>
-      <tr><td>Offline Concurrent on a new PC without internet</td><td>After about 20 seconds ${status('INVALID', 'bad')} ${said('An error occurred while sending the request.')} — connect once to activate, then it runs offline.</td></tr>
+      <tr><td>Offline Concurrent on a new PC without internet</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')} — connect to activate. For later starts without internet, see <a class="doc-inline-link" href="/concurrent-license#offline">Offline Concurrent</a>.</td></tr>
     </tbody>
   </table>
-  ${fig('example-app-revoked.png', 'BillCraft Desktop showing REVOKED on a running Concurrent license; key hidden', 'Revoke reaches a running Concurrent app within seconds: REVOKED (mark 4).')}
+  ${fig('example-app-revoked.png', 'BillCraft Desktop showing REVOKED on a running Concurrent license; key hidden', 'Revoke reaches a running Concurrent app within about a minute: REVOKED (mark 4).')}
   ${RUNNING_SHARED}
 
   <h2>4. Manage it (vendor)</h2>
   ${fig('vendor-activations-tab.png', 'Vendor license Activations tab with the Deactivate button marked 2; device, user and IP hidden', 'Licenses → the license → Activations: (2) Deactivate the PC that no longer needs the seat.')}
+  <div id="offline" class="help-callout warning">
+    <i class="ki-outline ki-wifi-square"></i>
+    <div>
+      <span class="callout-title">Offline Concurrent: starting without internet</span>
+      <p>Each PC needs internet the first time. After that, <code>ValidateAsync</code> <strong>still contacts the server at every start</strong> for this type, and without internet it answers ${status('INVALID', 'bad')}. To start without internet, your app must call <code>ValidateOfflineAsync</code> when the server cannot be reached. BillCraft Desktop does not do this, so it needs internet at every start. Perpetual, Trial, Subscription and Node-Locked do not have this limit.</p>
+    </div>
+  </div>
   <div class="help-callout info">
     <i class="ki-outline ki-information"></i>
     <div>
@@ -318,7 +342,7 @@ export const CONCURRENT = `<header class="help-page-header">
   <ul>
     <li><strong>"I closed the app on my old PC but the new one is still refused."</strong> A Concurrent seat belongs to the PC, not the open app. Ask your vendor to deactivate the old PC.</li>
     <li><strong>"My app says SESSION ENDED."</strong> The vendor ended the session; your PC keeps its seat. Click <strong>Validate License</strong> again.</li>
-    <li><strong>"Can I work offline?"</strong> With an Offline Concurrent license, yes — after the PC has activated once with internet.</li>
+    <li><strong>"Can I work offline?"</strong> While the app is open, yes. To start the app without internet, the license must be Offline and the app must support it: ask your vendor.</li>
   </ul>
   ${DEV_LINKS('<a href="/floating-license" class="integration-card"><i class="ki-outline ki-people"></i><h4>Floating</h4><p>Seats follow the open app</p></a>')}
 `;
@@ -338,10 +362,11 @@ export const NODE_LOCKED = `<header class="help-page-header">
   ${MASKED}
 
   <h2>1. Create the license (vendor)</h2>
+  ${PRO_PLAN}
   ${fig('license-type-node-locked.png', 'Generate License, License Type step with the Node-Locked card marked', 'Step 1 — License Type: choose Node-Locked.')}
   ${ACTIVATION_STEP}
-  <p><strong>Step 3 — Basic Info:</strong> like the other types, but the customer is chosen from the <strong>License holder</strong> list (accounts that hold a license for this product).</p>
-  ${fig('platform-create-license-step-details-binding.png', 'Generate License, Details step with Device binding mode: Auto-bind or Product owner approval', 'Step 4 — Details: Device binding mode — Auto-bind or Product owner approval. (Older picture; the step bar now starts with License Type.)')}
+  <p><strong>Step 3 — Basic Info:</strong> like the other types, but you choose the customer from the <strong>Enduser Customer</strong> list. It shows the product's users who have access to this release, and customers who already hold a license for this release. If it says <strong>No users assigned to this Software Release.</strong>, the customer is not in the list yet. Ask them to create a free account on licenpro.tech with their e-mail, then create a <strong>Trial</strong> license for that e-mail and the same release: they now show as <strong>License holder</strong>. If the customer is a member of your institution, you can instead add them under <strong>Product → Users</strong> and give them the release in <strong>Access Matrix</strong>.</p>
+  ${fig('platform-create-license-step-details-binding.png', 'Generate License, Details step with Device binding mode: Auto-bind or Product owner approval', 'Step 4 — Details: Device binding mode — Auto-bind or Product owner approval.')}
   ${CREATED_STEP}
 
   <h2>2. Auto-bind</h2>
@@ -368,16 +393,16 @@ export const NODE_LOCKED = `<header class="help-page-header">
     <li><strong>Reject</strong> → the PC shows ${status('REJECTED', 'bad')} ${said('The vendor rejected this device for this license. Contact the vendor if you need to use it here.')}</li>
   </ol>
   ${fig('walkthrough-nl-device-rejected.png', 'Device Binding tab: A device was rejected, Allow requests again button', 'After a rejection. Allow requests again lets a PC ask once more.')}
-  <p>A rejection refuses only that PC. While one PC is waiting, another PC that tries sees ${said("Another device's request for this license is pending approval by the vendor. Only one device can use it.")}</p>
+  <p>A rejection refuses only that PC. While one PC is waiting, another PC that tries is told to wait too; only the first one is in your list.</p>
 
   <h2>4. Offline (internet once)</h2>
   <ol>
     <li>Create it with Activation <strong>Offline</strong>.</li>
     <li><strong>PC 1, with internet once:</strong> validates → ${status('VALID', 'ok')}. This binds the PC and saves a protected copy next to the app.</li>
     <li><strong>Without internet:</strong> the app opens with ${status('VALID (AUTO)', 'ok')}; Validate from Cache and validating the file again also work.</li>
-    <li><strong>Another PC</strong> with the same file → ${status('WRONG DEVICE', 'bad')}; a copied app folder does not work either.</li>
+    <li><strong>Another PC</strong> with the same file → ${status('WRONG DEVICE', 'bad')}; a copied app folder does not work either. If that PC has no internet, it shows ${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</li>
   </ol>
-  <p>A revoke or block reaches an Offline PC the next time it is online. Use Online if you must be able to stop the app at once.</p>
+  <p>A revoke or block reaches an Offline PC the next time the app starts or validates with internet. Use Online if you must be able to stop the app at once.</p>
 
   <h2 id="move">5. Move the license to another PC</h2>
   <p>When the customer replaces a PC, the license can move with them. There are two ways: the customer starts the move from the app and you approve it, or you unbind the old PC yourself.</p>
@@ -392,14 +417,14 @@ export const NODE_LOCKED = `<header class="help-page-header">
   ${fig('move-requests-card.png', 'License page with the Device move requests card: the request 1 and Approve move and Decline 2; key, e-mail and device names hidden', 'Licenses → the license: (1) the open move request, (2) Approve move or Decline.')}
   <ol start="4">
     <li><strong>New PC:</strong> the customer clicks the button again (<strong>Check again</strong>). The license moves: the app receives <strong>a license file for this PC</strong> (SDK 1.16.1 and later), saves it and validates with it → ${status('VALID', 'ok')}.</li>
-    <li><strong>Old PC:</strong> the next check shows ${status('WRONG DEVICE', 'bad')} ${said('This license is bound to a different device.')}</li>
+    <li><strong>Old PC:</strong> an open Online app shows ${status('DEACTIVATED', 'bad')} within about a minute. At the next start it shows ${status('WRONG DEVICE', 'bad')} ${said('This license is bound to a different device.')}</li>
   </ol>
   ${fig('move-old-device-after.png', 'BillCraft on the old PC after the move: WRONG DEVICE 1 and the Move license button 2; key and Windows user hidden', 'The old PC after the move: (1) WRONG DEVICE, (2) the button that starts a move.')}
 
   <h4>Limits</h4>
   <ul>
     <li><strong>3 moves</strong> per license per year, and <strong>30 days</strong> between two moves.</li>
-    <li>One open move at a time; you can cancel an open move from the license page (the app can cancel it too).</li>
+    <li>One open move at a time; to close it, use <strong>Decline</strong> on the license page, or your app cancels it with <code>CancelTransferAsync</code> (BillCraft has no button for it).</li>
     <li>If the license changes PC in the meantime (for example you unbind it), the request can no longer be approved.</li>
   </ul>
 
@@ -415,14 +440,14 @@ export const NODE_LOCKED = `<header class="help-page-header">
       <tr><td>${said('Only Node-Locked licenses can be moved to another device.')}</td><td>Other types do not use moves.</td></tr>
       <tr><td>${said("A move of this license to another device is already waiting for the product owner's approval.")}</td><td>Approve, decline or cancel the open request first.</td></tr>
       <tr><td>${said('This transfer code is waiting for approval for another device.')}</td><td>The code was already entered on a different PC.</td></tr>
-      <tr><td>${said('This request waited too long for approval. Ask the customer to request the move again.')}</td><td>More than 7 days passed.</td></tr>
+      <tr><td>${said('Transfer is not pending. Status: Expired')}</td><td>More than 7 days passed. Ask for a new code on the old PC. (You see ${said('This request waited too long for approval. Ask the customer to request the move again.')})</td></tr>
       <tr><td>${said('Maximum transfers (3) reached for this year')} / ${said('Transfer cooldown period active. Next transfer available after 2026-12-21')}</td><td>The yearly limit or the 30-day wait applies.</td></tr>
     </tbody>
   </table>
 
   <h3>You unbind the old PC</h3>
   <ol>
-    <li>License page → <strong>Unbind device</strong> → <strong>Device Unbound!</strong> The old PC loses access; if it is running it shows ${status('DEACTIVATED', 'bad')} at its next check.</li>
+    <li>License page → <strong>Unbind device</strong> → <strong>Device unbound</strong>. The old PC loses access: an open Online app shows ${status('DEACTIVATED', 'bad')} at its next check. An Offline app that stays without internet keeps working.</li>
     <li><strong>New PC:</strong> validates with the license key and a license file downloaded <strong>now</strong> from the portal → ${status('VALID', 'ok')}. It is now the bound PC.</li>
   </ol>
   <div class="help-callout warning">
@@ -435,12 +460,12 @@ export const NODE_LOCKED = `<header class="help-page-header">
   <p>For developers: <a class="doc-inline-link" href="/sdk/move-license">Add "Move license" to your app</a>.</p>
 
   <h2>6. Manage it (vendor)</h2>
-  ${fig('platform-node-locked-device-binding.png', 'Device Binding tab with the bound device and its activation history; personal data hidden', 'Device Binding tab: the bound PC, its operating system and history. Unbind or transfer from here.')}
+  ${fig('platform-node-locked-device-binding.png', 'Device Binding tab with the bound device and its activation history; personal data hidden', 'Device Binding tab: the bound PC, its operating system and history. To unbind or move the license, use the <strong>Transfer</strong> card on <strong>Overview</strong>.')}
   <table class="doc-table">
-    <thead><tr><th>Vendor action</th><th>The app (within about a minute)</th><th>Undo</th></tr></thead>
+    <thead><tr><th>Vendor action</th><th>An open Online app (within about a minute)</th><th>Undo</th></tr></thead>
     <tbody>
-      <tr><td><strong>Revoke License</strong> (type the license name to confirm)</td><td>${status('REVOKED', 'bad')} ${said('This license has been revoked.')}</td><td>None: issue a new license.</td></tr>
-      <tr><td>Activations → <strong>Block Device</strong></td><td>${status('BLOCKED', 'bad')}</td><td><strong>Remove Block</strong>; validate again → ${status('VALID', 'ok')}</td></tr>
+      <tr><td><strong>Revoke License</strong> (type the license name to confirm)</td><td>${status('REVOKED', 'bad')} ${said('This license has been revoked. Contact your product owner or support.')}</td><td>None: issue a new license.</td></tr>
+      <tr><td>Sidebar <strong>Activations</strong> → <strong>View Details</strong> (arrow icon) → <strong>Block Device</strong> (stops every license on this PC)</td><td>${status('BLOCKED', 'bad')}</td><td><strong>Remove Block</strong>; validate again → ${status('VALID', 'ok')}</td></tr>
       <tr><td><strong>Unbind device</strong></td><td>${status('DEACTIVATED', 'bad')}</td><td>The next PC that validates binds (or asks for approval).</td></tr>
     </tbody>
   </table>

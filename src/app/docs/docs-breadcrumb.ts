@@ -36,6 +36,7 @@ const STATIC_PATH_KEYS: Record<string, string> = {
   '/sdk/vbnet': 'docs.nav.sdk-vbnet',
   '/sdk/python': 'docs.nav.sdk-python',
   '/sdk/java': 'docs.nav.sdk-java',
+  '/sdk/downloads': 'docs.nav.sdk-downloads',
   '/sdk/auto-updates': 'docs.nav.sdk-auto-updates',
   '/sdk/move-license': 'docs.nav.sdk-move-license',
   '/sdk/usage-counter': 'docs.nav.sdk-usage-counter',
@@ -43,13 +44,14 @@ const STATIC_PATH_KEYS: Record<string, string> = {
 };
 
 /** `/sdk/<slug>` routes that are static pages, not SDK topics. */
-const STATIC_SDK_SLUGS = ['dotnet', 'winforms', 'wpf', 'vbnet', 'python', 'java', 'auto-updates', 'move-license', 'usage-counter'];
+const STATIC_SDK_SLUGS = ['dotnet', 'winforms', 'wpf', 'vbnet', 'python', 'java', 'downloads', 'auto-updates', 'move-license', 'usage-counter'];
 
 /** SDK language pages that have their own sidebar section, like `.NET SDK`. */
 const LANGUAGE_SDK_SECTION_KEYS: Record<string, string> = {
-  '/sdk/vbnet': 'docs.nav.section.vbnet-sdk',
-  '/sdk/python': 'docs.nav.section.python-sdk',
-  '/sdk/java': 'docs.nav.section.java-sdk',
+  '/sdk/vbnet': 'docs.nav.section.languages',
+  '/sdk/python': 'docs.nav.section.languages',
+  '/sdk/java': 'docs.nav.section.languages',
+  '/sdk/downloads': 'docs.nav.section.languages',
 };
 
 function humanizeSlug(slug: string): string {

@@ -1,9 +1,19 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { MermaidChartComponent } from '../../components/mermaid-chart/mermaid-chart.component';
+import type { AppLocale } from '../../core/i18n/locale.types';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { getApiOverviewParts } from '../../docs/content/static-pages.registry';
+
+const LABELS: Record<AppLocale, Record<string, string>> = {
+  en: { vendor: 'You', dash: 'LicenPro dashboard', api: 'LicenPro API', customer: 'Your customer', app: 'Your app with the SDK', signIn: 'sign-in token', key: 'API key', answer: 'signed answers and files',
+        create: 'Create the license', sign: 'LicenPro signs the license file', send: 'Send the file and the key to the customer', check: 'The app checks the license', changed: 'Changed or revoked?', next: 'changed: the app gets it at its next online check', revoked: 'revoked', stop: 'The next online check is refused' },
+  ar: { vendor: 'أنت', dash: 'لوحة تحكم LicenPro', api: 'LicenPro API', customer: 'عميلك', app: 'تطبيقك مع الـ SDK', signIn: 'رمز تسجيل الدخول', key: 'مفتاح API', answer: 'ردود وملفات موقّعة',
+        create: 'أنشئ الترخيص', sign: 'يوقّع LicenPro ملف الترخيص', send: 'أرسل الملف والمفتاح إلى العميل', check: 'يفحص التطبيق الترخيص', changed: 'تغيّر أو أُلغي؟', next: 'تغيّر: يصل إلى التطبيق عند الفحص التالي عبر الإنترنت', revoked: 'أُلغي', stop: 'يُرفض الفحص التالي عبر الإنترنت' },
+  fr: { vendor: 'Vous', dash: 'Tableau de bord LicenPro', api: 'API LicenPro', customer: 'Votre client', app: 'Votre app avec le SDK', signIn: 'jeton de connexion', key: 'clé API', answer: 'réponses et fichiers signés',
+        create: 'Créer la licence', sign: 'LicenPro signe le fichier de licence', send: 'Envoyer le fichier et la clé au client', check: "L'app vérifie la licence", changed: 'Modifiée ou révoquée ?', next: "modifiée : l'app la reçoit à sa prochaine vérification en ligne", revoked: 'révoquée', stop: 'La prochaine vérification en ligne est refusée' },
+};
 
 @Component({
   selector: 'app-api-overview',
@@ -12,9 +22,9 @@ import { getApiOverviewParts } from '../../docs/content/static-pages.registry';
   template: `
     <div class="help-page" (click)="onClick($event)">
       <div [innerHTML]="beforeSafe()"></div>
-      <app-mermaid-chart chartId="system-context" [definition]="systemContextDef" />
+      <app-mermaid-chart chartId="system-context" [definition]="systemContextDef()" />
       <div [innerHTML]="midSafe()"></div>
-      <app-mermaid-chart chartId="license-lifecycle" [definition]="licenseLifecycleDef" />
+      <app-mermaid-chart chartId="license-lifecycle" [definition]="licenseLifecycleDef()" />
       <div [innerHTML]="afterSafe()"></div>
     </div>
   `,
@@ -28,27 +38,33 @@ export class ApiOverviewComponent {
   readonly midSafe = signal<SafeHtml>('');
   readonly afterSafe = signal<SafeHtml>('');
 
-  readonly systemContextDef = `flowchart LR
-    subgraph vendor [Vendor]
-      Dash[LicenPro_Dashboard]
-    end
-    subgraph host [Hosted_API]
-      API[LicenPro_API]
-    end
-    subgraph customer [Customer_app]
-      SDK[DotNet_SDK]
-    end
-    Dash -->|Bearer_JWT| API
-    SDK -->|X_API_KEY_or_JWT| API
-    API -->|signed_artifacts| SDK`;
+  private readonly labels = computed(() => LABELS[this.i18n.locale()]);
 
-  readonly licenseLifecycleDef = `flowchart LR
-    A[Create_license] --> B[Sign_license_bin]
-    B --> C[Distribute_to_customer]
-    C --> D[SDK_validate_online_or_offline]
-    D --> E{Revoked_or_refreshed?}
-    E -->|refresh| B
-    E -->|revoke| F[Block_validation]`;
+  readonly systemContextDef = computed(() => {
+    const t = this.labels();
+    return `flowchart LR
+    subgraph vendor ["${t['vendor']}"]
+      Dash["${t['dash']}"]
+    end
+    API["${t['api']}"]
+    subgraph customer ["${t['customer']}"]
+      SDK["${t['app']}"]
+    end
+    Dash -->|"${t['signIn']}"| API
+    SDK -->|"${t['key']}"| API
+    API -->|"${t['answer']}"| SDK`;
+  });
+
+  readonly licenseLifecycleDef = computed(() => {
+    const t = this.labels();
+    return `flowchart TB
+    A["${t['create']}"] --> B["${t['sign']}"]
+    B --> C["${t['send']}"]
+    C --> D["${t['check']}"]
+    D --> E{"${t['changed']}"}
+    E -->|"${t['next']}"| D
+    E -->|"${t['revoked']}"| F["${t['stop']}"]`;
+  });
 
   constructor() {
     effect(() => {
@@ -65,7 +81,7 @@ export class ApiOverviewComponent {
     if (!el) return;
     const href = el.getAttribute('href');
     if (!href || href.startsWith('//') || href.startsWith('http')) return;
-    if (href.startsWith('/assets/')) return;
+    if (href.startsWith('/assets/') || href.startsWith('/downloads/')) return; // files, not pages
     if (!href.startsWith('/')) return;
     event.preventDefault();
     void this.router.navigateByUrl(href);

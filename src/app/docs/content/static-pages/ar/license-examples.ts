@@ -7,17 +7,17 @@ export const EX_FIRST_LICENSE = `
   <p>شاشات حقيقية خطوة بخطوة. الأرقام في النص تطابق العلامات البرتقالية على كل صورة. المفاتيح والبريد الإلكتروني وأسماء الأجهزة وعناوين IP مخفية.</p>
 
   <h3>البائع يرسل الترخيص</h3>
-  <p>بعد النقر على <strong><bdi>Licenses → Generate License</bdi></strong>، تعرض النافذة <strong>License Key</strong> (مفتاح الترخيص)، وزر <strong>Send to customer</strong> (يتلقى العميل رسالة بريد إلكتروني ويجد الترخيص في البوابة)، وزر <strong>Download license file</strong> (ملف <code>.bin</code> ترسله بنفسك).</p>
+  <p>بعد النقر على <strong><bdi>Licenses → Generate License</bdi></strong>، تعرض النافذة <strong>License Key</strong> (مفتاح الترخيص)، وزر <strong>Send to customer</strong> (يظهر عندما يكون للترخيص بريد إلكتروني؛ ويتلقى العميل رابطاً إلى الترخيص، من دون المفتاح أو الملف)، وزر <strong>Download license file</strong> (ملف <code>.bin</code> ترسله إلى العميل).</p>
   ${fig('walkthrough-license-created.png', 'نافذة License Generated Successfully مع المفتاح وزري Send to customer وDownload license file', 'License Generated Successfully — المفتاح وبريد العميل مخفيان.')}
   <p>في خطوة <strong>Activation</strong> من المعالج تختار Online أو Offline؛ ويشرح الجدول في تلك الخطوة الفرق بينهما.</p>
   ${fig('walkthrough-activation-mode.png', 'معالج Generate License، خطوة Activation: بطاقتا Offline وOnline مع جدول المقارنة', 'خطوة Activation — يحتاج Online إلى الإنترنت ويتيح لك إيقاف التطبيق عند فحصه التالي؛ ويحتاج Offline إلى الإنترنت مرة واحدة لكل جهاز عند أول تفعيل، ثم يعمل دونه.')}
 
   <h3>العميل يجد المفتاح وملف الترخيص</h3>
-  <p>يسجل العميل الدخول إلى بوابة عملاء LicenPro بالبريد الإلكتروني الذي صدر الترخيص له.</p>
+  <p>يسجل العميل الدخول على <a class="doc-inline-link" href="https://www.licenpro.tech" target="_blank" rel="noopener noreferrer">www.licenpro.tech</a> بالبريد الإلكتروني الذي صدر الترخيص له. وإذا لم يكن لديه حساب، فإنه ينشئ أولاً حساباً مجانياً بالبريد نفسه.</p>
   ${fig('example-portal-home.png', 'لوحة العميل مع زر My licenses عليه العلامة 1', '<strong>1</strong> — في لوحة العميل، انقر <strong>My licenses</strong>.')}
   ${fig('example-portal-my-licenses.png', 'قائمة My Licenses مع صف ترخيص عليه العلامة 2؛ المفاتيح مخفية', '<strong>2</strong> — انقر الترخيص (يُعرض اسمه ونوعه وحالته؛ ويظهر فقط آخر جزء من كل مفتاح).')}
   ${fig('example-portal-license-key.png', 'صفحة License Details مع مربع License Key عليه العلامة 3؛ المفتاح مخفي', '<strong>3</strong> — <strong>License Key</strong>: زر العين يعرض المفتاح كاملاً، وزر النسخ ينسخه.')}
-  ${fig('example-portal-actions.png', 'مربع Actions مع Copy License Key عليه العلامة 4 وDownload License File عليه العلامة 5', '<strong>4</strong> — <strong>Copy License Key</strong>. <strong>5</strong> — <strong>Download License File</strong> يحفظ الملف <code>&lt;license name&gt;_license.bin</code> في مجلد التنزيلات (Downloads).')}
+  ${fig('example-portal-actions.png', 'مربع Actions مع Copy License Key عليه العلامة 4 وDownload License File عليه العلامة 5', '<strong>4</strong> — <strong>Copy License Key</strong>. <strong>5</strong> — <strong>Download License File</strong> يحفظ الملف <code>&lt;license name&gt;.bin</code> في مجلد التنزيلات (Downloads).')}
   ${fig('example-portal-devices.png', 'جدول Active Devices عليه العلامة 6 مع إخفاء اسم الجهاز وIP', '<strong>6</strong> — <strong>Active Devices</strong>: الأجهزة التي تستخدم هذا الترخيص، وعدد مرات التفعيل المتبقية.')}
   <div class="help-callout warning">
     <i class="ki-outline ki-information"></i>
@@ -43,7 +43,7 @@ export const EX_FIRST_LICENSE = `
 
   <h3>في المرة التالية التي يبدأ فيها التطبيق</h3>
   <ul>
-    <li>يتحقق التطبيق تلقائياً من نسخته المحفوظة: ${status('VALID (AUTO)', 'ok')}. لا يوجد ملف أو مفتاح لإدخاله مرة أخرى.</li>
+    <li>يفحص التطبيق نسخته المحفوظة تلقائياً: ${status('VALID (AUTO)', 'ok')}. لا يوجد ملف أو مفتاح لإدخاله مرة أخرى. يحتاج ترخيص <strong>Online</strong> إلى الإنترنت في هذه اللحظة؛ أما ترخيص <strong>Offline</strong> فلا يحتاج إليه، ما عدا الترخيص المتزامن بوضع Offline (راجع <a class="doc-inline-link" href="/concurrent-license#offline">Concurrent</a>).</li>
     <li>الاشتراك القريب من نهايته يعرض ${status('VALID (AUTO) — renew within 3 day(s)', 'warn')}.</li>
     <li><strong>Validate from Cache</strong> يجري الفحص نفسه عند الطلب. <strong>Clear All</strong> يُنهي الجلسة ويفرّغ النموذج؛ و<strong>Clear Cached License</strong> يحذف النسخة المحفوظة (ويبقى الملف الذي نزّلته).</li>
   </ul>
@@ -51,8 +51,8 @@ export const EX_FIRST_LICENSE = `
   <h3>تحديث التطبيق (بنقرة واحدة)</h3>
   <ol>
     <li>يبحث التطبيق عن التحديثات كل 24 ساعة، أو ينقر العميل <strong>Check for updates</strong>.</li>
-    <li>تعرض نافذة التحديث الإصدار الجديد وسجل التغييرات من البائع، وتنزّل الحزمة في الخلفية.</li>
-    <li><strong>Update &amp; restart</strong>: يُغلق التطبيق، ويستبدل ملفاته، ثم يفتح من جديد مع الرسالة <strong><bdi>Updated from version 1.4.0 to 1.5.0.</bdi></strong> والحالة ${status('VALID (AUTO)', 'ok')}.</li>
+    <li>تعرض نافذة التحديث الإصدار الجديد وسجل التغييرات من البائع.</li>
+    <li><strong>Update &amp; restart</strong>: ينزّل التطبيق الإصدار الجديد، ثم يُغلق ويستبدل ملفاته ويفتح من جديد مع الرسالة <strong><bdi>Updated from version 1.4.0 to 1.5.0.</bdi></strong> والحالة ${status('VALID (AUTO)', 'ok')}.</li>
   </ol>
   ${fig('sdk-update-prompt.png', 'نافذة Update available مع سجل التغييرات وزر Update and restart', 'نافذة التحديث. التحديث الإلزامي ليس له زر إغلاق: يُثبَّت الآن أو عند التشغيل التالي.')}
   <ul>
@@ -64,17 +64,19 @@ export const EX_FIRST_LICENSE = `
   <table class="doc-table">
     <thead><tr><th>النوع</th><th>استخدمه عندما…</th><th>مثال</th></tr></thead>
     <tbody>
-      <tr><td><a class="doc-inline-link" href="/perpetual-license#worked-example">دائم (Perpetual)</a></td><td>يشتري العميل مرة واحدة ويحتفظ بالتطبيق.</td><td>جهاز واحد، دون تاريخ انتهاء.</td></tr>
-      <tr><td><a class="doc-inline-link" href="/trial-license#worked-example">تجريبي (Trial)</a></td><td>يجرب العميل التطبيق كاملاً لبضعة أيام.</td><td>7 أيام، وتجربة واحدة لكل جهاز.</td></tr>
-      <tr><td><a class="doc-inline-link" href="/subscription-license#worked-example">اشتراك (Subscription)</a></td><td>يدفع العميل كل شهر أو كل سنة.</td><td>يتوقف التطبيق عند تاريخ الانتهاء ما لم يُجدَّد.</td></tr>
-      <tr><td><a class="doc-inline-link" href="/node-locked-license#worked-example">مقفل على جهاز (Node-Locked)</a></td><td>يجب أن يعمل الترخيص على <strong>جهاز واحد فقط</strong>.</td><td>ملف منسوخ على جهاز آخر يعرض WRONG DEVICE.</td></tr>
-      <tr><td><a class="doc-inline-link" href="/floating-license#worked-example">عائم (Floating)</a></td><td>يتشارك فريق عدداً قليلاً من المقاعد؛ ومن يفتح التطبيق أولاً يأخذ مقعداً.</td><td>خمسة موظفين ومقعدان.</td></tr>
-      <tr><td><a class="doc-inline-link" href="/concurrent-license#worked-example">متزامن (Concurrent)</a></td><td>يُسمح لعدد ثابت من <strong>الأجهزة</strong> باستخدام الترخيص.</td><td>مقعدان = جهازان مفعّلان، إلى أن يحرر البائع أحدهما.</td></tr>
+      <tr><td><a class="doc-inline-link" href="/perpetual-license">دائم (Perpetual)</a></td><td>يشتري العميل مرة واحدة ويحتفظ بالتطبيق.</td><td>جهاز واحد، دون تاريخ انتهاء.</td></tr>
+      <tr><td><a class="doc-inline-link" href="/trial-license">تجريبي (Trial)</a></td><td>يجرب العميل التطبيق كاملاً لبضعة أيام.</td><td>7 أيام، على جهاز واحد.</td></tr>
+      <tr><td><a class="doc-inline-link" href="/subscription-license">اشتراك (Subscription)</a></td><td>يدفع العميل كل شهر أو كل سنة.</td><td>يتوقف التطبيق عند تاريخ الانتهاء ما لم يُجدَّد.</td></tr>
+      <tr><td><a class="doc-inline-link" href="/node-locked-license">مقفل على جهاز (Node-Locked)</a></td><td>يجب أن يعمل الترخيص على <strong>جهاز واحد فقط</strong>.</td><td>ملف منسوخ على جهاز آخر يعرض WRONG DEVICE.</td></tr>
+      <tr><td><a class="doc-inline-link" href="/floating-license">عائم (Floating)</a></td><td>يتشارك فريق عدداً قليلاً من المقاعد؛ ومن يفتح التطبيق أولاً يأخذ مقعداً.</td><td>خمسة موظفين ومقعدان.</td></tr>
+      <tr><td><a class="doc-inline-link" href="/concurrent-license">متزامن (Concurrent)</a></td><td>يُسمح لعدد ثابت من <strong>الأجهزة</strong> باستخدام الترخيص.</td><td>مقعدان = جهازان مفعّلان، إلى أن يحرر البائع أحدهما.</td></tr>
+      <tr><td><a class="doc-inline-link" href="/credit-based-license">برصيد (Credit-Based)</a></td><td>يدفع العميل برصيد (credits)، وللميزات أسعار مختلفة.</td><td>1,000 credits؛ وتصدير ملف PDF واحد يكلف 5.</td></tr>
+      <tr><td><a class="doc-inline-link" href="/usage-based-license">بعدد الاستخدامات (Usage-Based)</a></td><td>يشتري العميل عدداً من الاستخدامات.</td><td>500 عملية تصدير.</td></tr>
     </tbody>
   </table>
 
   <h2 id="app-messages">رسائل التطبيق وحلولها</h2>
-  <p>كل حالة يعرضها BillCraft Desktop تحت <strong>Validation Status</strong>، ومعناها، ومن عليه أن يتصرف. قد يصوغ تطبيقك الرسائل بطريقة مختلفة، لكن SDK يُرجع الحالات نفسها وجمل LicenPro نفسها. الأخضر = سليم، البرتقالي = انتبه، الأحمر = الترخيص غير صالح للاستخدام على هذا الجهاز.</p>
+  <p>الحالات التي يراها عملاؤك أكثر من غيرها تحت <strong>Validation Status</strong> في BillCraft Desktop، ومعناها، ومن عليه أن يتصرف. معظم الجمل تأتي من LicenPro، ويحصل تطبيقك على الجمل نفسها من SDK. وعندما تكون كل الأجهزة أو المقاعد مستخدمة، يعطي SDK الرمز <code>MaxActivationsReached</code> أو <code>MaxConcurrentSessionsReached</code>: اعرض جملة من عندك لهذين الرمزين، كما يفعل BillCraft. الأخضر = سليم، البرتقالي = انتبه، الأحمر = الترخيص غير صالح للاستخدام على هذا الجهاز.</p>
   ${fig('example-app-wrong-device.png', 'BillCraft Desktop يعرض WRONG DEVICE وThis license is bound to a different device؛ المفتاح مخفي', 'حالة حمراء (العلامة 4): ترخيص Node-Locked جُرِّب على جهاز غير مربوط به.')}
 
   <h3>الأخضر والبرتقالي: التطبيق يعمل</h3>
@@ -84,8 +86,8 @@ export const EX_FIRST_LICENSE = `
       <tr><td>${status('VALID', 'ok')}</td><td>نجح فحص الملف والمفتاح والخادم. تعرض نافذة <strong><bdi>License Valid!</bdi></strong> النوع والتواريخ.</td><td>لا شيء.</td></tr>
       <tr><td>${status('VALID (AUTO)', 'ok')}</td><td>عند بدء التشغيل تحقق التطبيق من نسخته المحفوظة تلقائياً.</td><td>لا شيء.</td></tr>
       <tr><td>${status('VALID (CACHED)', 'ok')}</td><td>نقر العميل <strong>Validate from Cache</strong>.</td><td>لا شيء.</td></tr>
-      <tr><td>${status('VALID (AUTO) — renew within 3 day(s)', 'warn')}</td><td>ينتهي اشتراك أو فترة تجريبية قريباً. وقد تظهر أيضاً نافذة <strong>Subscription ending soon</strong>.</td><td>العميل: يجدد. البائع: يمدد تاريخ الانتهاء؛ ويستلمه التطبيق عبر الإنترنت.</td></tr>
-      <tr><td>${status('VALID — offline, retrying', 'warn')}</td><td>فقد التطبيق الاتصال بالخادم وهو مفتوح (لا إنترنت، أو جدار حماية، أو الخادم متوقف)، مثلاً ${said('Cannot reach the licensing server: No such host is known. … Retrying automatically.')}</td><td>واصل العمل، وتحقق من الاتصال. تتغير الحالة إلى ${status('VALID — back online', 'ok')} تلقائياً.</td></tr>
+      <tr><td>${status('VALID (AUTO) — renew within 3 day(s)', 'warn')}</td><td>ينتهي اشتراك خلال 7 أيام. (لا تنبّه التراخيص التجريبية إلا عندما يفعّل التطبيق <code>IncludeTrialInExpiryWarnings</code>.) وقد تظهر أيضاً نافذة <strong>Subscription ending soon</strong>.</td><td>العميل: يجدد. البائع: يمدد تاريخ الانتهاء؛ ويستلمه التطبيق عبر الإنترنت.</td></tr>
+      <tr><td>${status('VALID — offline, retrying', 'warn')}</td><td>فقد التطبيق الاتصال بالخادم وهو مفتوح، ولم تتلقَّ 3 فحوص أي رد، أي نحو 3 دقائق (لا إنترنت، أو جدار حماية، أو الخادم متوقف)، مثلاً ${said('Cannot reach the licensing server: No such host is known. … Retrying automatically.')}</td><td>واصل العمل، وتحقق من الاتصال. تتغير الحالة إلى ${status('VALID — back online', 'ok')} تلقائياً.</td></tr>
       <tr><td>${status('VALID — session not connected', 'warn')}</td><td>الترخيص صالح لكن تعذّر بدء الجلسة المباشرة، لسبب لا يتعلق بالترخيص (غالباً الشبكة).</td><td>تحقق من الإنترنت، ثم تحقق من الترخيص مرة أخرى.</td></tr>
       <tr><td>${status('SESSION ENDED', 'warn')}</td><td>${said('This session was ended from the LicenPro dashboard and its seat was released. Validate the license again to take a free seat.')} نقر البائع <strong>Disconnect</strong>.</td><td>العميل: <strong>Validate License</strong> مرة أخرى. البائع: يستخدم <strong>Block</strong> بدلاً من ذلك إذا كان يجب إبقاء الجهاز خارج الترخيص.</td></tr>
     </tbody>
@@ -98,13 +100,13 @@ export const EX_FIRST_LICENSE = `
       <tr><td>${status('PENDING APPROVAL', 'warn')} ${said('This device is pending approval by the vendor of this license. Validate again after the vendor approves it.')}</td><td>ترخيص Node-Locked مع موافقة المالك: طلب هذا الجهاز الربط.</td><td>البائع: في تبويب Device Binding ينقر <strong>Approve Device</strong>. العميل: يتحقق مرة أخرى.</td></tr>
       <tr><td>${status('REJECTED', 'bad')} ${said('The vendor rejected this device for this license. Contact the vendor if you need to use it here.')}</td><td>رفض البائع هذا الجهاز.</td><td>البائع: ينقر <strong>Allow requests again</strong> إذا كان يجب أن يطلب الجهاز الربط مرة أخرى.</td></tr>
       <tr><td>${status('WRONG DEVICE', 'bad')} ${said('This license is bound to a different device.')}</td><td>ترخيص Node-Locked استُخدم على جهاز غير الجهاز المربوط (ملف منسوخ، أو جهاز جديد).</td><td>البائع: ينقر <strong>Unbind device</strong> في الترخيص، ثم يتحقق الجهاز الجديد.</td></tr>
-      <tr><td>${status('BLOCKED', 'bad')} ${said('This device has been blocked from using this license. Contact your product owner or support.')}</td><td>حظر البائع هذا الجهاز (من Activations، أو بالزر <strong>Block floating device</strong>).</td><td>البائع: ينقر <strong>Remove Block</strong> أو <strong>Unblock</strong>؛ ثم يتحقق العميل مرة أخرى.</td></tr>
+      <tr><td>${status('BLOCKED', 'bad')} ${said('This device has been blocked from using this license. Contact your product owner or support.')}</td><td>حظر البائع هذا الجهاز (من الشريط الجانبي <strong>Activations</strong>، ثم <strong>View Details</strong> (أيقونة السهم)، ثم <strong>Block Device</strong>، أو بالزر <strong>Block floating device</strong> في ترخيص عائم).</td><td>البائع: ينقر <strong>Remove Block</strong> أو <strong>Unblock</strong>؛ ثم يتحقق العميل مرة أخرى.</td></tr>
       <tr><td>${status('DEACTIVATED', 'bad')}</td><td>ألغى البائع تفعيل هذا الجهاز أو فك ربطه.</td><td>تواصل مع البائع؛ يمكنه السماح للجهاز بالتفعيل مرة أخرى.</td></tr>
       <tr><td>${status('REVOKED', 'bad')} ${said('This license has been revoked. Contact your product owner or support.')}</td><td>ألغى البائع الترخيص. ولا يمكن التراجع عن ذلك.</td><td>البائع: يُصدر ترخيصاً جديداً.</td></tr>
       <tr><td>${status('EXPIRED', 'bad')}</td><td>مرّ تاريخ الانتهاء، أو أنهى البائع الفترة التجريبية أو حوّلها إلى ترخيص مدفوع (تذكر الجملة السبب).</td><td>جدد، أو مدد، أو أدخل المفتاح الجديد للترخيص المدفوع.</td></tr>
     </tbody>
   </table>
-  ${fig('example-app-revoked.png', 'BillCraft Desktop يعرض REVOKED وThis license has been revoked؛ المفتاح مخفي', 'حالة REVOKED في تطبيق قيد التشغيل، بعد ثوانٍ من إلغاء البائع للترخيص.')}
+  ${fig('example-app-revoked.png', 'BillCraft Desktop يعرض REVOKED وThis license has been revoked؛ المفتاح مخفي', 'حالة REVOKED في تطبيق قيد التشغيل، بعد نحو دقيقة من إلغاء البائع للترخيص.')}
 
   <h4>${status('INVALID', 'bad')} — اقرأ الجملة</h4>
   <table class="doc-table">
@@ -112,12 +114,12 @@ export const EX_FIRST_LICENSE = `
     <tbody>
       <tr><td>${said('License file is valid but the provided License Key does not match.')} (مع Support Code)</td><td>المفتاح يخص ترخيصاً غير الترخيص الذي يخصه الملف.</td><td>استخدم المفتاح والملف من الترخيص <strong>نفسه</strong>. راجع <a class="doc-inline-link" href="/first-license#key-file">التفاصيل أدناه</a>.</td></tr>
       <tr><td>${said('All seats of this license are in use. Close the app on another device and try again.')}</td><td>ترخيص عائم: كل المقاعد مشغولة بتطبيقات مفتوحة (أو بتطبيق متعطل، لمدة 3 دقائق تقريباً).</td><td>أغلق التطبيق على جهاز آخر، أو انتظر، أو اطلب من البائع قطع جلسة (Disconnect) أو إضافة مقاعد.</td></tr>
-      <tr><td>${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td><td>ترخيص دائم أو تجريبي أو اشتراك أو متزامن: استُهلك حد الأجهزة.</td><td>البائع: يلغي تفعيل جهاز قديم في Activations، أو يرفع الحد.</td></tr>
-      <tr><td>${said('This device has been blocked from using this license. Contact your product owner or support.')}</td><td>تحقق جهاز محظور مرة أخرى.</td><td>البائع: يرفع الحظر عنه أولاً.</td></tr>
-      <tr><td>${said('This license is not active and cannot be used right now.')}</td><td>الترخيص معلّق.</td><td>البائع: يعيد تنشيطه.</td></tr>
-      <tr><td>${said('A trial has already been used on this device for this product. Contact the product owner to purchase a license.')}</td><td>تجربة واحدة لكل جهاز ومنتج.</td><td>بِع ترخيصاً، أو مدد التجربة الأولى.</td></tr>
-      <tr><td>${said('No license was found for this license key. Check the key and try again.')}</td><td>خطأ في كتابة المفتاح، أو حُذف الترخيص.</td><td>انسخ المفتاح مرة أخرى من البوابة (الخطوة 4 أعلاه).</td></tr>
-      <tr><td>${said('An error occurred while sending the request.')}</td><td>تعذّر على الجهاز الوصول إلى الخادم في فحص يحتاج إليه (مثلاً أول تفعيل لترخيص متزامن بوضع Offline).</td><td>اتصل بالإنترنت مرة واحدة ثم تحقق مرة أخرى.</td></tr>
+      <tr><td>${said('This license is already active on the maximum number of devices. Deactivate it on another device, or ask your vendor to free a slot, then try again.')}</td><td>ترخيص <bdi>Perpetual</bdi> أو <bdi>Trial</bdi> أو <bdi>Subscription</bdi> بوضع Online، أو ترخيص <bdi>Concurrent</bdi>: استُهلك حد الأجهزة.</td><td>البائع: يلغي تفعيل جهاز قديم في Activations، أو يرفع الحد.</td></tr>
+      <tr><td>${said('This device has been blocked from using this license. Contact your product owner or support.')}</td><td>ترخيص عائم: تحقق جهاز محظور مرة أخرى. أما الأنواع الأخرى فتعرض ${status('BLOCKED', 'bad')} ${said('License is not valid (server status: DeviceBlocked).')}</td><td>البائع: يرفع الحظر عنه أولاً.</td></tr>
+      <tr><td>${said('This license is not valid. Contact your product owner or support.')} وعند تحقق جديد: ${said('License is not valid (server status: Invalid).')}</td><td>الترخيص معلّق.</td><td>البائع: يفتح <strong>Edit License</strong> ويضبط <strong>License Status</strong> على <strong>Valid</strong>.</td></tr>
+      <tr><td>${said('A trial has already been used on this device for this product. Contact the product owner to purchase a license.')}</td><td>تجربة واحدة لكل جهاز وإصدار (release).</td><td>بِع ترخيصاً، أو مدد التجربة الأولى.</td></tr>
+      <tr><td>${said('License not found.')}</td><td>حُذف الترخيص.</td><td>البائع: ينشئ ترخيصاً جديداً.</td></tr>
+      <tr><td>${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>تعذّر على الجهاز الوصول إلى الخادم: ترخيص Online، أو أول تشغيل لترخيص Offline على هذا الجهاز.</td><td>اتصل بالإنترنت ثم تحقق مرة أخرى.</td></tr>
     </tbody>
   </table>
 
@@ -138,7 +140,7 @@ export const EX_FIRST_LICENSE = `
 
   <h3 id="key-file">2. <bdi>"License file is valid but the provided License Key does not match"</bdi></h3>
   <p><strong>ما رأيناه:</strong> لُصق مفتاح ترخيص مع ملف ترخيص آخر. يعرض التطبيق ${status('INVALID', 'bad')}، ولأسباب أمنية لا يوضح أي الجزأين خاطئ.</p>
-  <p><strong>الحل:</strong> افتح الترخيص في <strong>My Licenses</strong> (أو في لوحة تحكم البائع)، وانسخ مفتاحه ونزّل ملفه مرة أخرى؛ اسم الملف مأخوذ من اسم الترخيص (<code>&lt;license name&gt;_license.bin</code>).</p>
+  <p><strong>الحل:</strong> افتح الترخيص في <strong>My Licenses</strong> (أو في لوحة تحكم البائع)، وانسخ مفتاحه ونزّل ملفه مرة أخرى؛ اسم الملف مأخوذ من اسم الترخيص (<code>&lt;license name&gt;.bin</code> من البوابة، و<code>&lt;license name&gt;_license.bin</code> من لوحة تحكم البائع؛ وهما الملف نفسه).</p>
 
   <h3>3. رسالة <bdi>"All seats are in use"</bdi> بعد تعطل التطبيق مباشرةً</h3>
   <p><strong>ما رأيناه:</strong> ترخيص عائم بمقعد واحد. أُنهي التطبيق قسراً على أحد الجهازين؛ فرُفض الجهاز الآخر لمدة 3 دقائق تقريباً، ثم حصل على المقعد. الإغلاق العادي يحرر المقعد فوراً.</p>
@@ -159,5 +161,5 @@ export const EX_FIRST_LICENSE = `
   <p><strong>ما رأيناه:</strong> فقد جهاز بترخيص عائم الاتصال بالإنترنت لأكثر من 3 دقائق؛ فذهب مقعده إلى جهاز آخر. بعد عودة الاتصال، ظل الجهاز الأول يعرض ${status('VALID — offline, retrying', 'warn')} بدلاً من أن يذكر أن المقعد لم يعد له. <strong>الحل المؤقت:</strong> أغلق التطبيق وأعد فتحه؛ عندها يعرض الحالة الحقيقية. أُصلح هذا في <code>LicenPro.SDK</code> الإصدار 1.15.0 (BillCraft Desktop الإصدار 1.6.0): يتوقف التطبيق الآن ويذكر السبب.</p>
 
   <h3>8. الترخيص يعمل على جهاز ولا يعمل على الآخر (Node-Locked)</h3>
-  <p>هذا هو عمل Node-Locked بالضبط: ${status('WRONG DEVICE', 'bad')}. لنقل الترخيص، ينقر البائع <strong>Unbind device</strong>؛ وأول جهاز يتحقق بعد ذلك يصبح الجهاز المربوط. راجع <a class="doc-inline-link" href="/node-locked-license#worked-example">مقفل على جهاز (Node-Locked)</a>.</p>
+  <p>هذا هو عمل Node-Locked بالضبط: ${status('WRONG DEVICE', 'bad')}. لنقل الترخيص، ينقر البائع <strong>Unbind device</strong>؛ وأول جهاز يتحقق بعد ذلك يصبح الجهاز المربوط. راجع <a class="doc-inline-link" href="/node-locked-license">مقفل على جهاز (Node-Locked)</a>.</p>
 `;

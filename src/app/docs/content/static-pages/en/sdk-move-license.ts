@@ -20,13 +20,13 @@ export const HTML = `<header class="help-page-header">
     <i class="ki-outline ki-information"></i>
     <div>
       <span class="callout-title">What you need</span>
-      <p><code>LicenPro.SDK</code> <strong>1.16.1</strong> or later, a Node-Locked license, and your API key in <code>licenpro.settings.json</code> next to the app. The key must belong to an account that manages the product (Dashboard → Account Settings → API keys).</p>
+      <p><code>LicenPro.SDK</code> <strong>1.16.1</strong> or later, a Node-Locked license, and your API key in <code>licenpro.settings.json</code> next to the app. The key must belong to an account that manages the product (Settings → API keys).</p>
     </div>
   </div>
   <pre><code>{
   "ServerBaseEndpoint": "https://licenpro.runasp.net/api",
   "LicensingSecrets": {
-    "ApiKey": "YOUR_API_KEY"
+    "ApiKey": "paste your API key here"
   }
 }</code></pre>
 
@@ -46,7 +46,7 @@ if (!result.IsSuccess)
 
 txtCode.Text = result.TransferCode;                     // e.g. XXXX-XXXX-XXXX
 lblHint.Text = $"Enter this code on the new device before {result.ExpiresAt.ToLocalTime():g} (local time).";
-// result.TransfersRemaining / result.MaxTransfers: moves left this year
+// result.TransfersRemaining / result.MaxTransfers: moves left this year (show them only when MaxTransfers &gt; 0)
 lblStatus.Text = "Code ready. This device keeps the license until the product owner approves the move.";</code></pre>
   <ul>
     <li>Call it on the PC the license is bound to; another PC gets ${said('A move can only be requested from the device this license is bound to.')}</li>
@@ -82,18 +82,18 @@ lblStatus.Text = result.ErrorMessage ?? "The license could not be moved.";</code
     File.WriteAllBytes(path, data);
     return path;
 }</code></pre>
-  <p>Then validate as usual with the saved file and <code>result.LicenseKey</code> (for example <code>LicenseClient.ValidateAndCacheAsync(file, null, licenseKey)</code>). Use this new file: a license file downloaded before the move may name the old PC and is refused as ${status('WRONG DEVICE', 'bad')}.</p>
+  <p>Then validate as usual with the saved file and <code>result.LicenseKey</code> (for example <code>LicenseClient.ValidateAndCacheAsync(file, null, licenseKey)</code>; <code>null</code> works when the public key is embedded as <code>LicenPro.PublicKey.txt</code>, otherwise pass your key). Use this new file: a license file downloaded before the move may name the old PC and is refused as ${status('WRONG DEVICE', 'bad')}.</p>
 
   <h2>Step 3 — The product owner approves</h2>
   ${fig('move-requests-card.png', 'License page with the Device move requests card: the request 1 and Approve move and Decline 2; personal data hidden', 'Licenses → the license → Device move requests: (1) From, To, Requested and Reason, (2) Approve move or Decline (with an optional reason the customer sees).')}
-  <p>The product owner is notified. After <strong>Approve move</strong>, the next <code>CompleteTransferAsync</code> with the same code succeeds. A request waits up to 7 days for a decision.</p>
+  <p>The product owner is notified. After <strong>Approve move</strong>, the next <code>CompleteTransferAsync</code> with the same code succeeds. A request waits up to 7 days for a decision. If it is too late, the owner sees ${said('This request waited too long for approval. Ask the customer to request the move again.')}; if the license changed PC meanwhile, ${said('The license changed devices after this request, so the move cannot be approved.')}</p>
 
   <h2>After the move</h2>
   ${fig('move-old-device-after.png', 'BillCraft on the old PC after the move: WRONG DEVICE 1 and the Move license button 2; key and Windows user hidden', 'The old PC: (1) WRONG DEVICE at its next check, (2) the button that opens the window.')}
 
   <h2>Cancel an open move</h2>
   <pre><code>bool cancelled = await LicenseTransferManager.CancelTransferAsync(code);</code></pre>
-  <p>Works with your app's API key (SDK 1.16.1 and a server from 21 November 2026); the product owner can also cancel it on the license page.</p>
+  <p>Works with your app's API key (SDK 1.16.1 and a server from 21 November 2026); after the new PC enters the code, the product owner can also <strong>Decline</strong> the move on the license page.</p>
 
   <h2>Results and messages</h2>
   <table class="doc-table">
@@ -103,10 +103,10 @@ lblStatus.Text = result.ErrorMessage ?? "The license could not be moved.";</code
       <tr><td>Declined</td><td>${said('The product owner declined moving this license to this device.')} plus "Reason: …" when one was given</td></tr>
       <tr><td>Not the bound PC</td><td>${said('A move can only be requested from the device this license is bound to.')}</td></tr>
       <tr><td>Not Node-Locked</td><td>${said('Only Node-Locked licenses can be moved to another device.')}</td></tr>
-      <tr><td>A move is already open</td><td>${said("A move of this license to another device is already waiting for the product owner's approval.")}</td></tr>
+      <tr><td>A move is already open and the new PC has entered the code (before that, you get the same code again)</td><td>${said("A move of this license to another device is already waiting for the product owner's approval.")}</td></tr>
       <tr><td>Code used on another PC</td><td>${said('This transfer code is waiting for approval for another device.')}</td></tr>
-      <tr><td>License changed PC meanwhile</td><td>${said('The license changed devices after this request, so the move cannot be approved.')}</td></tr>
-      <tr><td>Waited more than 7 days</td><td>${said('This request waited too long for approval. Ask the customer to request the move again.')}</td></tr>
+      <tr><td>The code is older than 24 hours</td><td>${said('Transfer code has expired')}</td></tr>
+      <tr><td>Wrong code</td><td>${said('Transfer code not found')}</td></tr>
       <tr><td>Limits</td><td>${said('Maximum transfers (3) reached for this year')}, ${said('Transfer cooldown period active. Next transfer available after …')} (30 days between moves)</td></tr>
     </tbody>
   </table>

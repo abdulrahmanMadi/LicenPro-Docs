@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   Input,
+  OnChanges,
   OnDestroy,
   PLATFORM_ID,
   ViewChild,
@@ -27,7 +28,7 @@ import { isPlatformBrowser } from '@angular/common';
     `,
   ],
 })
-export class MermaidChartComponent implements AfterViewInit, OnDestroy {
+export class MermaidChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
@@ -41,8 +42,21 @@ export class MermaidChartComponent implements AfterViewInit, OnDestroy {
 
   private rendered = false;
 
-  async ngAfterViewInit(): Promise<void> {
+  private ready = false;
+
+  ngAfterViewInit(): void {
+    this.ready = true;
+    void this.draw();
+  }
+
+  /** The page language changed, so the labels changed. */
+  ngOnChanges(): void {
+    if (this.ready) void this.draw();
+  }
+
+  private async draw(): Promise<void> {
     if (!this.isBrowser || !this.definition?.trim()) return;
+    const definition = this.definition;
     const theme = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'default';
     const { default: mermaid } = await import('mermaid');
     mermaid.initialize({
@@ -51,7 +65,8 @@ export class MermaidChartComponent implements AfterViewInit, OnDestroy {
       theme: theme === 'dark' ? 'dark' : 'neutral',
     });
     const id = `mermaid-${this.chartId}-${Math.random().toString(36).slice(2, 9)}`;
-    const { svg } = await mermaid.render(id, this.definition);
+    const { svg } = await mermaid.render(id, definition);
+    if (definition !== this.definition) return; // a newer draw is on its way
     this.host.nativeElement.innerHTML = svg;
     this.rendered = true;
   }
