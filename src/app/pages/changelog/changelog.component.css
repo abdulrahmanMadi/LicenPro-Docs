@@ -449,3 +449,35 @@
 [data-bs-theme="dark"] .changelog-version-badge::after {
   border-color: var(--background, #0f172a);
 }
+
+/* A version number is wider than the round step badge: use a pill, with the line under its middle */
+.doc-stepper .step-item {
+  gap: 1rem;
+}
+
+.doc-stepper .step-number {
+  width: 60px;
+  min-width: 60px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+.doc-stepper .step-item::after {
+  inset-inline-start: 30px;
+}
+
+/* Phones: the version sits above the text, which then has the full width */
+@media (max-width: 480px) {
+  .doc-stepper .step-item {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .doc-stepper .step-number {
+    height: 28px;
+  }
+
+  .doc-stepper .step-item::after {
+    display: none;
+  }
+}

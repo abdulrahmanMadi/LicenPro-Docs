@@ -163,6 +163,21 @@ article.help-page.doc-topic-page .doc-topic-body img {
   }
 }
 
+@media (max-width: 480px) {
+  .help-callout {
+    gap: 0.75rem;
+    padding: 1rem;
+
+    i {
+      font-size: 1.25rem;
+    }
+
+    > div {
+      min-width: 0;
+    }
+  }
+}
+
 /** No tinted “card”: same titles/copy structure as `.help-callout`, reads like normal topic body. */
 .help-callout.help-callout--plain {
   display: block;
@@ -261,6 +276,9 @@ article.help-page.doc-topic-page .doc-topic-body img {
   }
 
   .step-content {
+    flex: 1;
+    min-width: 0; /* long names wrap here instead of pushing the page wider than the screen */
+    overflow-wrap: anywhere;
     padding-top: 6px;
     h3 {
       margin: 0 0 12px 0;
@@ -313,10 +331,10 @@ article.help-page.doc-topic-page .doc-topic-body img {
     text-decoration: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     display: grid;
-    grid-template-columns: 52px 1fr;
+    grid-template-columns: 40px 1fr;
     grid-template-rows: auto 1fr;
-    column-gap: 1rem;
-    row-gap: 0.35rem;
+    column-gap: 0.75rem;
+    row-gap: 0.75rem;
     align-items: start;
     min-width: 0;
 
@@ -339,18 +357,18 @@ article.help-page.doc-topic-page .doc-topic-body img {
 
     > i:first-of-type {
       grid-column: 1;
-      grid-row: 1 / span 2;
+      grid-row: 1;
       align-self: center;
       justify-self: center;
-      width: 52px;
-      height: 52px;
+      width: 40px;
+      height: 40px;
       margin: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.45rem;
+      font-size: 1.25rem;
       line-height: 1;
-      border-radius: 12px;
+      border-radius: 10px;
       background: color-mix(in srgb, var(--primary) 14%, transparent);
       border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
       color: var(--primary);
@@ -359,8 +377,8 @@ article.help-page.doc-topic-page .doc-topic-body img {
     > h4 {
       grid-column: 2;
       grid-row: 1;
+      align-self: center;
       margin: 0;
-      padding-top: 2px;
       font-size: 1rem;
       font-weight: 600;
       color: var(--foreground);
@@ -369,13 +387,30 @@ article.help-page.doc-topic-page .doc-topic-body img {
     }
 
     > p {
-      grid-column: 2;
+      grid-column: 1 / -1; /* full card width, so the text is not a narrow strip beside the icon */
       grid-row: 2;
       font-size: 0.875rem;
       color: var(--text-secondary);
       margin: 0;
       line-height: 1.5;
     }
+  }
+}
+
+/* Links with no style of their own (zero specificity, so any other rule wins) */
+:where(.help-page a:not([class])) {
+  color: var(--primary);
+}
+
+/* The app's English sentences keep English quotation marks on Arabic pages */
+.help-page q[dir='ltr'] {
+  quotes: '\201C' '\201D';
+}
+
+/* responsiveHtml(): extra break points in long code names, for phones only */
+@media (min-width: 481px) {
+  .wbr-phone {
+    display: none;
   }
 }
 
@@ -387,7 +422,7 @@ article.help-page.doc-topic-page .doc-topic-body img {
   font-size: 0.9375rem;
 
   th {
-    text-align: left;
+    text-align: start;
     padding: 12px 16px;
     background: var(--sidebar-bg);
     border-bottom: 1px solid var(--border);
@@ -402,7 +437,16 @@ article.help-page.doc-topic-page .doc-topic-body img {
   tr:last-child td { border-bottom: none; }
 }
 
-/* License-model and guide comparison tables (class="doc-table") */
+/* Tables: responsiveHtml() puts each one in this box, so a table wider than the screen scrolls on its own. */
+.doc-table-scroll {
+  max-width: 100%;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
 .help-page table,
 .help-page .doc-table,
 article.help-page table,
@@ -411,13 +455,18 @@ article.help-page .doc-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  margin: 1rem 0 1.5rem;
+  margin: 0 !important; /* some pages set a margin inline; the scroll box has it */
   font-size: 0.875rem;
   line-height: 1.5;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  overflow: hidden;
   background: var(--background, #fff);
+
+  /* Names such as checkpoint.created stay whole; the column takes the width it needs. */
+  code {
+    word-break: normal;
+    overflow-wrap: normal;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 
   thead {
     display: table-header-group;
@@ -434,16 +483,16 @@ article.help-page .doc-table {
   th,
   td {
     display: table-cell;
-    text-align: left;
+    text-align: start;
     vertical-align: top;
     padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--border);
-    border-right: 1px solid var(--border);
+    border-inline-end: 1px solid var(--border);
   }
 
   th:last-child,
   td:last-child {
-    border-right: none;
+    border-inline-end: none;
   }
 
   th {
@@ -458,6 +507,14 @@ article.help-page .doc-table {
 
   tbody tr:nth-child(even) td {
     background: rgba(15, 23, 42, 0.02);
+  }
+
+  @media (max-width: 768px) {
+    th,
+    td {
+      min-width: 8.5rem;
+      padding: 0.625rem 0.75rem;
+    }
   }
 }
 
@@ -720,7 +777,7 @@ a.doc-inline-link {
 
 .doc-figure-hint {
   display: inline;
-  margin-left: 0.35rem;
+  margin-inline-start: 0.35rem;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--muted-foreground);
@@ -961,9 +1018,17 @@ a.doc-inline-link {
   [data-bs-theme="dark"] &--bad { color: #f87171; }
 }
 
+@media (max-width: 768px) {
+  .app-status {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
 /* In table cells the label sits on its own line, so it never splits an LTR sentence on RTL pages */
 .help-page .doc-table td .app-status {
   display: table;
+  white-space: normal;
   margin-bottom: 0.25rem;
 }
 

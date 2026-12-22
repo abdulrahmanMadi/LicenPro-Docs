@@ -2,6 +2,7 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { getChangelogEntries } from '../../docs/content/changelog.content';
+import { breakableText } from '../../docs/content/responsive-html';
 import type { ChangelogCategory, ChangelogEntry } from '../../docs/content/changelog.types';
 
 @Component({
@@ -14,6 +15,8 @@ import type { ChangelogCategory, ChangelogEntry } from '../../docs/content/chang
 export class ChangelogComponent {
   private readonly i18n = inject(TranslateService);
   readonly changelog = signal<ChangelogEntry[]>([]);
+
+  readonly breakable = breakableText;
 
   constructor() {
     effect(() => {

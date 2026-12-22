@@ -9,6 +9,7 @@ import { getApiTopic } from '../../docs/content/api-topics.content';
 import { getSdkTopic } from '../../docs/content/sdk-topics.content';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { responsiveHtml } from '../../docs/content/responsive-html';
 
 @Component({
   selector: 'app-doc-topic-page',
@@ -61,8 +62,8 @@ export class DocTopicPageComponent {
     }
     this.notFound.set(false);
     this.title.set(topic.title);
-    this.leadSafe.set(topic.lead ? this.sanitizer.bypassSecurityTrustHtml(topic.lead) : null);
-    this.bodySafe.set(this.sanitizer.bypassSecurityTrustHtml(topic.body));
+    this.leadSafe.set(topic.lead ? this.sanitizer.bypassSecurityTrustHtml(responsiveHtml(topic.lead)) : null);
+    this.bodySafe.set(this.sanitizer.bypassSecurityTrustHtml(responsiveHtml(topic.body)));
   }
 
   onArticleClick(event: MouseEvent): void {

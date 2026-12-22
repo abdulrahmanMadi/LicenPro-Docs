@@ -5,6 +5,7 @@ import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { getStaticPageHtml } from '../../docs/content/static-pages.registry';
+import { responsiveHtml } from '../../docs/content/responsive-html';
 
 /** Renders locale-specific static documentation HTML from the content registry. */
 @Component({
@@ -38,7 +39,7 @@ export class LocalizedStaticDocPageComponent {
   private applyContent(): void {
     const pageId = this.route.snapshot.data['pageId'] as string;
     const html = getStaticPageHtml(pageId, this.i18n.locale());
-    this.htmlSafe.set(this.sanitizer.bypassSecurityTrustHtml(html));
+    this.htmlSafe.set(this.sanitizer.bypassSecurityTrustHtml(responsiveHtml(html)));
   }
 
   onClick(event: MouseEvent): void {

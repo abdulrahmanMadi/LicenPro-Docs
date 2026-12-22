@@ -76,6 +76,8 @@ export class DocsLayoutComponent {
 
   private tocScrollCleanup: (() => void) | null = null;
   private tocIntersectionObserver: IntersectionObserver | null = null;
+  /** Where the current page was placed when it opened. */
+  private pageStartScrollTop = 0;
   private contentMutationObserver: MutationObserver | null = null;
   private contentObserverRoot: HTMLElement | null = null;
   private tocMutationDebounce: ReturnType<typeof setTimeout> | null = null;
@@ -130,7 +132,7 @@ export class DocsLayoutComponent {
         )
         .subscribe(() => {
           this.closeImageLightbox();
-          this.scrollDocsPanesToTop();
+          this.scrollDocsPageToStart();
           const url = this.router.url;
           const prevMode = this.navMode();
           this.applyUrlToNavMode(url);
@@ -193,14 +195,14 @@ export class DocsLayoutComponent {
     // before that DOM exists; afterNextRender runs after the next completed render pass.
     afterNextRender(
       () => {
-        this.scrollDocsPanesToTop();
+        this.scrollDocsPageToStart();
         this.refreshTocFromDom();
         setTimeout(() => {
-          this.scrollDocsPanesToTop();
+          this.keepDocsPagePosition();
           this.refreshTocFromDom();
         }, 120);
         setTimeout(() => {
-          this.scrollDocsPanesToTop();
+          this.keepDocsPagePosition();
           this.refreshTocFromDom();
         }, 400);
       },
@@ -211,7 +213,7 @@ export class DocsLayoutComponent {
   /** Fires when a lazy route component is attached — innerHTML topics often land right after. */
   onDocsOutletActivate(): void {
     if (!this.isBrowser) return;
-    this.scrollDocsPanesToTop();
+    this.scrollDocsPageToStart();
     this.scheduleTocRefresh();
   }
 
@@ -372,7 +374,7 @@ export class DocsLayoutComponent {
 
   private updateActiveTocFromScroll(scrollRoot: HTMLElement, inner: HTMLElement): void {
     const rootRect = scrollRoot.getBoundingClientRect();
-    const marker = rootRect.top + 96;
+    const marker = rootRect.top + 112; // just below the headings' scroll-margin-top
     let current: string | null = 'top';
     for (const { id } of this.tocEntries()) {
       const el = inner.querySelector(`#${CSS.escape(id)}`);
@@ -568,8 +570,27 @@ export class DocsLayoutComponent {
     this.onSearchChange();
   }
 
-  private scrollDocsPanesToTop(): void {
-    this.getScrollRoot()?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  /** Late content can move the start position; correct it, unless the reader has scrolled already. */
+  private keepDocsPagePosition(): void {
+    const root = this.getScrollRoot();
+    if (root && Math.abs(root.scrollTop - this.pageStartScrollTop) <= 2) {
+      this.scrollDocsPageToStart();
+    }
+  }
+
+  /** A new page starts at its top, or at the heading named in the address (`/page#heading`). */
+  private scrollDocsPageToStart(): void {
+    const root = this.getScrollRoot();
+    if (root) {
+      const fragment = this.router.parseUrl(this.router.url).fragment;
+      const target = fragment ? this.getContentInner()?.querySelector(`#${CSS.escape(fragment)}`) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      } else {
+        root.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      }
+      this.pageStartScrollTop = root.scrollTop;
+    }
     document.querySelector('.docs-toc')?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }
 

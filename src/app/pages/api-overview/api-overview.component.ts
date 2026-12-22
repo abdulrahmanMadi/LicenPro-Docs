@@ -5,6 +5,7 @@ import { MermaidChartComponent } from '../../components/mermaid-chart/mermaid-ch
 import type { AppLocale } from '../../core/i18n/locale.types';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { getApiOverviewParts } from '../../docs/content/static-pages.registry';
+import { responsiveHtml } from '../../docs/content/responsive-html';
 
 const LABELS: Record<AppLocale, Record<string, string>> = {
   en: { vendor: 'You', dash: 'LicenPro dashboard', api: 'LicenPro API', customer: 'Your customer', app: 'Your app with the SDK', signIn: 'sign-in token', key: 'API key', answer: 'signed answers and files',
@@ -70,9 +71,9 @@ export class ApiOverviewComponent {
     effect(() => {
       void this.i18n.tick();
       const parts = getApiOverviewParts(this.i18n.locale());
-      this.beforeSafe.set(this.sanitizer.bypassSecurityTrustHtml(parts.beforeSystemChart));
-      this.midSafe.set(this.sanitizer.bypassSecurityTrustHtml(parts.betweenCharts));
-      this.afterSafe.set(this.sanitizer.bypassSecurityTrustHtml(parts.afterLifecycleChart));
+      this.beforeSafe.set(this.sanitizer.bypassSecurityTrustHtml(responsiveHtml(parts.beforeSystemChart)));
+      this.midSafe.set(this.sanitizer.bypassSecurityTrustHtml(responsiveHtml(parts.betweenCharts)));
+      this.afterSafe.set(this.sanitizer.bypassSecurityTrustHtml(responsiveHtml(parts.afterLifecycleChart)));
     });
   }
 

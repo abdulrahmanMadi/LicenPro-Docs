@@ -5,6 +5,7 @@ import { MermaidChartComponent } from '../../components/mermaid-chart/mermaid-ch
 import type { AppLocale } from '../../core/i18n/locale.types';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { getQuickStartParts } from '../../docs/content/static-pages.registry';
+import { responsiveHtml } from '../../docs/content/responsive-html';
 
 /** Labels of the diagram in each language: your app, license file, server check, activation, session. */
 const LABELS: Record<AppLocale, readonly string[]> = {
@@ -47,8 +48,8 @@ export class QuickStartComponent {
     effect(() => {
       void this.i18n.tick();
       const parts = getQuickStartParts(this.i18n.locale());
-      this.beforeSafe.set(this.sanitizer.bypassSecurityTrustHtml(parts.beforeMermaid));
-      this.afterSafe.set(this.sanitizer.bypassSecurityTrustHtml(parts.afterMermaid));
+      this.beforeSafe.set(this.sanitizer.bypassSecurityTrustHtml(responsiveHtml(parts.beforeMermaid)));
+      this.afterSafe.set(this.sanitizer.bypassSecurityTrustHtml(responsiveHtml(parts.afterMermaid)));
     });
   }
 

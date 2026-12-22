@@ -19,7 +19,7 @@
               <i class="ki-outline ki-star"></i>
               <div>
                 <span class="callout-title">{{ 'docs.changelog.highlights' | t }}</span>
-                <p>{{ entry.highlights.join('. ') }}</p>
+                <p [innerHTML]="breakable(entry.highlights.join('. '))"></p>
               </div>
             </div>
           }
@@ -31,9 +31,9 @@
                    <i class="ki-outline {{ getCategoryIcon(change.category) }}" style="color: var(--primary);"></i>
                    <span>{{ categoryLabel(change.category) }}</span>
                 </div>
-                <ul style="padding-left: 20px; color: var(--muted-foreground); font-size: 0.9375rem; line-height: 1.6;">
+                <ul style="padding-inline-start: 20px; color: var(--muted-foreground); font-size: 0.9375rem; line-height: 1.6;">
                   @for (item of change.items; track item) {
-                    <li>{{ item }}</li>
+                    <li [innerHTML]="breakable(item)"></li>
                   }
                 </ul>
               </div>
