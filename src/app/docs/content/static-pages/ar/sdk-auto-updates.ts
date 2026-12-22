@@ -190,7 +190,7 @@ btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Cl
   </table>
   <ul>
     <li><strong><bdi>Update failed:</bdi></strong> يستعيد المثبّت النسخة الاحتياطية ويواصل الإصدار السابق عمله؛ وتذكر الرسالة السبب.</li>
-    <li><strong><bdi>Program Files:</bdi></strong> يطلب <bdi>Windows</bdi> إذن المسؤول (<bdi>UAC</bdi>) أثناء التثبيت، ولا يستطيع المستخدم العادي حفظ الترخيص هناك. ثبّت التطبيق بدلاً من ذلك في <a class="doc-inline-link" href="/quick-start#install-folder">مجلد يستطيع العميل الكتابة فيه</a>.</li>
+    <li><strong><bdi>Program Files:</bdi></strong> يطلب <bdi>Windows</bdi> إذن المسؤول (<bdi>UAC</bdi>) مع كل تحديث. لتجنب ذلك، ثبّت التطبيق في <a class="doc-inline-link" href="/quick-start#install-folder">مجلد يستطيع العميل الكتابة فيه</a>.</li>
     <li><strong>ما يبقى بعد التحديثات:</strong> <code>licenpro.cache</code> و<code>licenpro.settings.json</code>، ليبقى التطبيق مفعّلاً.</li>
     <li><strong>الرجوع:</strong> الدالة <code>SdkUpdateManager.RollbackAndRestart()</code> تعيد الإصدار السابق (تُحفظ نسخة احتياطية واحدة).</li>
   </ul>

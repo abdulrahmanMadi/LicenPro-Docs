@@ -135,11 +135,12 @@ export const HTML = `<header class="help-page-header">
     To save the customer from typing the key at every start, validate with <code>LicenseClient.ValidateAndCacheAsync</code>, which also keeps a copy on the computer, and call
     <code>LicenseClient.TryAutoValidateAsync</code> at the next start.
   </p>
-  <div id="install-folder" class="help-callout warning">
+  <div id="install-folder" class="help-callout info">
     <i class="ki-outline ki-folder"></i>
     <div>
       <span class="callout-title">Where to install your app</span>
-      <p>Install it in a folder the customer can write to, for example <code>%LocalAppData%\\Programs\\MyApp</code>, not in <code>Program Files</code>. The SDK keeps its <code>Logs</code> folder and its copy of the license beside the exe. Where a normal user cannot write, your app stops at start with <code>UnauthorizedAccessException</code>, or cannot save the license.</p>
+      <p>Best: a folder the customer can write to, for example <code>%LocalAppData%\\Programs\\MyApp</code>. Updates then need no administrator permission. The SDK keeps its <code>Logs</code> folder and its copy of the license beside the exe.</p>
+      <p><code>Program Files</code> works too (SDK 1.18.1 or later): the SDK keeps those files in <code>%LocalAppData%\\LicenPro\\MyApp</code>. With SDK 1.20.1 or earlier, never run the app as administrator there, for example at the end of your installer. The license would be saved beside the exe, and a normal user could not open it later.</p>
     </div>
   </div>
   <p>

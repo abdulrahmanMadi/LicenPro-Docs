@@ -135,11 +135,12 @@ export const HTML = `<header class="help-page-header">
     Pour que le client ne saisisse pas la clé à chaque démarrage, validez avec <code>LicenseClient.ValidateAndCacheAsync</code>, qui garde aussi une copie sur l'ordinateur, puis appelez
     <code>LicenseClient.TryAutoValidateAsync</code> au démarrage suivant.
   </p>
-  <div id="install-folder" class="help-callout warning">
+  <div id="install-folder" class="help-callout info">
     <i class="ki-outline ki-folder"></i>
     <div>
       <span class="callout-title">Où installer votre application</span>
-      <p>Installez-la dans un dossier où le client peut écrire, par exemple <code>%LocalAppData%\\Programs\\MyApp</code>, et non dans <code>Program Files</code>. Le SDK garde son dossier <code>Logs</code> et sa copie de la licence à côté de l'exe. Là où un utilisateur normal ne peut pas écrire, votre application s'arrête au démarrage avec <code>UnauthorizedAccessException</code>, ou ne peut pas enregistrer la licence.</p>
+      <p>Le mieux : un dossier où le client peut écrire, par exemple <code>%LocalAppData%\\Programs\\MyApp</code>. Les mises à jour ne demandent alors pas l'autorisation de l'administrateur. Le SDK garde son dossier <code>Logs</code> et sa copie de la licence à côté de l'exe.</p>
+      <p><code>Program Files</code> fonctionne aussi (SDK 1.18.1 ou ultérieur) : le SDK garde ces fichiers dans <code>%LocalAppData%\\LicenPro\\MyApp</code>. Avec le SDK 1.20.1 ou antérieur, n'y lancez jamais l'app en tant qu'administrateur, par exemple à la fin de votre installateur. La licence serait enregistrée à côté de l'exe, et un utilisateur normal ne pourrait plus l'ouvrir ensuite.</p>
     </div>
   </div>
   <p>

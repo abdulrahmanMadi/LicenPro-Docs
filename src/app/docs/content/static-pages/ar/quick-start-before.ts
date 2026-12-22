@@ -135,11 +135,12 @@ export const HTML = `<header class="help-page-header">
     ولكي لا يكتب العميل المفتاح عند كل تشغيل، تحقق باستخدام <code>LicenseClient.ValidateAndCacheAsync</code>، فهو يحتفظ أيضاً بنسخة على الجهاز، ثم استدعِ
     <code>LicenseClient.TryAutoValidateAsync</code> عند التشغيل التالي.
   </p>
-  <div id="install-folder" class="help-callout warning">
+  <div id="install-folder" class="help-callout info">
     <i class="ki-outline ki-folder"></i>
     <div>
       <span class="callout-title">أين تثبّت تطبيقك</span>
-      <p>ثبّته في مجلد يستطيع العميل الكتابة فيه، مثل <code>%LocalAppData%\\Programs\\MyApp</code>، وليس في <code>Program Files</code>. يحتفظ SDK بمجلد <code>Logs</code> وبنسخته من الترخيص بجوار ملف exe. وحيث لا يستطيع المستخدم العادي الكتابة، يتوقف تطبيقك عند بدء التشغيل بالخطأ <code>UnauthorizedAccessException</code>، أو لا يستطيع حفظ الترخيص.</p>
+      <p>الأفضل: مجلد يستطيع العميل الكتابة فيه، مثل <code>%LocalAppData%\\Programs\\MyApp</code>. عندها لا تحتاج التحديثات إلى إذن المسؤول. يحتفظ SDK بمجلد <code>Logs</code> وبنسخته من الترخيص بجوار ملف exe.</p>
+      <p>يعمل <code>Program Files</code> أيضاً (SDK 1.18.1 أو أحدث): يحتفظ SDK بهذه الملفات في <code>%LocalAppData%\\LicenPro\\MyApp</code>. مع SDK 1.20.1 أو أقدم، لا تشغّل التطبيق هناك بصلاحيات المسؤول أبداً، مثلاً في نهاية برنامج التثبيت. فسيُحفظ الترخيص بجوار ملف exe، ولن يستطيع المستخدم العادي فتحه لاحقاً.</p>
     </div>
   </div>
   <p>

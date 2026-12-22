@@ -190,7 +190,7 @@ btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Cl
   </table>
   <ul>
     <li><strong>Update failed :</strong> l’installateur restaure la sauvegarde et la version précédente continue de fonctionner ; le message en donne la raison.</li>
-    <li><strong>Program Files :</strong> Windows demande l’autorisation de l’administrateur (UAC) pendant l’installation, et un utilisateur normal ne peut pas y enregistrer la licence. Installez plutôt l’app dans <a class="doc-inline-link" href="/quick-start#install-folder">un dossier où le client peut écrire</a>.</li>
+    <li><strong>Program Files :</strong> Windows demande l’autorisation de l’administrateur (UAC) à chaque mise à jour. Pour l’éviter, installez l’app dans <a class="doc-inline-link" href="/quick-start#install-folder">un dossier où le client peut écrire</a>.</li>
     <li><strong>Conservés entre les mises à jour :</strong> <code>licenpro.cache</code> et <code>licenpro.settings.json</code>, pour que l’app reste activée.</li>
     <li><strong>Revenir en arrière :</strong> <code>SdkUpdateManager.RollbackAndRestart()</code> revient à la version précédente (une sauvegarde est conservée).</li>
   </ul>

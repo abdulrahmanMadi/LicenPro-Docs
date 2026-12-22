@@ -190,7 +190,7 @@ btnSkip.Click += (_, _) =&gt; { SdkUpdateManager.SkipVersion(update.Version); Cl
   </table>
   <ul>
     <li><strong>Update failed:</strong> the installer restores the backup and the previous version keeps running; the message says why.</li>
-    <li><strong>Program Files:</strong> Windows asks for administrator permission (UAC) during the install, and a normal user cannot save the license there. Install in <a class="doc-inline-link" href="/quick-start#install-folder">a folder the customer can write to</a> instead.</li>
+    <li><strong>Program Files:</strong> Windows asks for administrator permission (UAC) at every update. To avoid it, install in <a class="doc-inline-link" href="/quick-start#install-folder">a folder the customer can write to</a>.</li>
     <li><strong>Kept across updates:</strong> <code>licenpro.cache</code> and <code>licenpro.settings.json</code>, so the app stays activated.</li>
     <li><strong>Going back:</strong> <code>SdkUpdateManager.RollbackAndRestart()</code> returns to the previous version (one backup is kept).</li>
   </ul>
