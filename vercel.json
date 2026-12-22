@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/LicenPro-Docs/browser",
+  "redirects": [
+    { "source": "/metered-license", "destination": "/credit-based-license", "permanent": true },
+    { "source": "/api-reference", "destination": "/api/overview", "permanent": true },
+    { "source": "/sdk-dotnet", "destination": "/sdk/dotnet", "permanent": true },
+    { "source": "/sdk-winforms", "destination": "/sdk/winforms", "permanent": true },
+    { "source": "/sdk-wpf", "destination": "/sdk/wpf", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/:file((?:chunk|main|styles|polyfills)-[A-Z0-9]{8}\\.(?:js|css))",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

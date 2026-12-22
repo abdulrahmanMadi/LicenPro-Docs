@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "postbuild": "node scripts/seo-postbuild.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:LicenPro-Docs": "node dist/LicenPro-Docs/server/server.mjs"

@@ -80,7 +80,9 @@ export const routes: Routes = [
       { path: 'sdk-winforms', redirectTo: 'sdk/winforms', pathMatch: 'full' },
       { path: 'sdk-wpf', redirectTo: 'sdk/wpf', pathMatch: 'full' },
       { path: 'changelog', loadComponent: () => import('./pages/changelog/changelog.component').then((m) => m.ChangelogComponent) },
+      // '404' is prerendered and becomes 404.html (scripts/seo-postbuild.mjs); '**' shows the same page in the app.
+      { path: '404', loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent) },
+      { path: '**', loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent) },
     ],
   },
-  { path: '**', redirectTo: '' },
 ];
