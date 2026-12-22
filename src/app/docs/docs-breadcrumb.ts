@@ -29,6 +29,7 @@ const STATIC_PATH_KEYS: Record<string, string> = {
   '/usage-based-license': 'docs.nav.usage-based',
   '/sessions-activations': 'docs.nav.sessions-activations',
   '/webhooks': 'docs.nav.webhooks',
+  '/code-signing': 'docs.nav.code-signing',
   '/changelog': 'docs.nav.section.changelog',
   '/sdk/dotnet': 'docs.nav.sdk-dotnet',
   '/sdk/winforms': 'docs.nav.sdk-winforms',

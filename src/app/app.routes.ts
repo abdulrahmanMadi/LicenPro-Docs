@@ -70,6 +70,7 @@ export const routes: Routes = [
       { path: 'metered-license', redirectTo: 'credit-based-license', pathMatch: 'full' },
       { path: 'sessions-activations', ...staticPage('sessions-activations') },
       { path: 'webhooks', ...staticPage('webhooks') },
+      { path: 'code-signing', ...staticPage('code-signing') },
       {
         path: 'api-reference',
         redirectTo: 'api/overview',

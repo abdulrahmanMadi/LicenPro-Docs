@@ -99,6 +99,7 @@ export const FR_DICT: Record<string, string> = {
   'docs.nav.api-admin': 'Tickets de support',
   'docs.nav.sessions-activations': 'Sessions et activations (guide)',
   'docs.nav.webhooks': 'Webhooks',
+  'docs.nav.code-signing': 'Signer votre application (Windows)',
   'docs.nav.changelog-page': 'Journal des modifications',
 
   'docs.page.notFoundTitle': 'Page introuvable',

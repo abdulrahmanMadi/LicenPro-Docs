@@ -96,6 +96,8 @@ export const SDK_TOPICS_EN: Record<string, DocTopic> = {
       <h3>Offline check-in</h3>
       <p>In Product → Settings → <strong>Offline check-in</strong> you can require offline devices to reach the server every N days (off by default). After a missed check-in the app keeps working for the grace period you set, then validation returns <code>CheckInRequired</code> ("Connect to the internet to keep using this app") until the device connects once. A revoked license or a blocked device stops at that check. It needs apps built with SDK 1.11 or later and starts from each device's next online check; <code>ValidateOfflineAsync</code> stops too once the grace period is over.</p>
       <p>Online licenses need the server. If <code>${HOST}/api</code> is unreachable at validation, validation fails: <code>OfflineCacheManager</code> records successful online validations, but there is no automatic fallback to it yet. During a run, unanswered heartbeats raise <code>SessionDisconnected</code> with reason <code>Unreachable</code>.</p>
+      <h3 id="suites">Suites (several apps on one PC)</h3>
+      <p>An Online license keeps one session per device, so a second app of the same product on that PC gets <code>InvalidSessionToken</code> while the first runs. For a suite, use Concurrent in Offline mode with Offline check-in on, and fall back to <code>ValidateOfflineAsync</code> when the server cannot be reached: ${L('/concurrent-license#suites', 'Concurrent → Suites')}.</p>
       <p>Pair with the offline section in ${L('/sdk/dotnet', '.NET SDK guide')}.</p>
     `,
   },

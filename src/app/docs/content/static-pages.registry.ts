@@ -9,6 +9,7 @@ import { HTML as CREDIT_BASED_EN } from './static-pages/en/credit-based-license'
 import { HTML as USAGE_BASED_EN } from './static-pages/en/usage-based-license';
 import { HTML as SESSIONS_EN } from './static-pages/en/sessions-activations';
 import { HTML as WEBHOOKS_EN } from './static-pages/en/webhooks';
+import { HTML as CODE_SIGNING_EN } from './static-pages/en/code-signing';
 import { HTML as SDK_DOTNET_EN } from './static-pages/en/sdk-dotnet';
 import { HTML as SDK_WINFORMS_EN } from './static-pages/en/sdk-winforms';
 import { HTML as SDK_WPF_EN } from './static-pages/en/sdk-wpf';
@@ -40,6 +41,7 @@ import { HTML as CREDIT_BASED_AR } from './static-pages/ar/credit-based-license'
 import { HTML as USAGE_BASED_AR } from './static-pages/ar/usage-based-license';
 import { HTML as SESSIONS_AR } from './static-pages/ar/sessions-activations';
 import { HTML as WEBHOOKS_AR } from './static-pages/ar/webhooks';
+import { HTML as CODE_SIGNING_AR } from './static-pages/ar/code-signing';
 import { HTML as SDK_DOTNET_AR } from './static-pages/ar/sdk-dotnet';
 import { HTML as SDK_WINFORMS_AR } from './static-pages/ar/sdk-winforms';
 import { HTML as SDK_WPF_AR } from './static-pages/ar/sdk-wpf';
@@ -61,6 +63,7 @@ import { HTML as CREDIT_BASED_FR } from './static-pages/fr/credit-based-license'
 import { HTML as USAGE_BASED_FR } from './static-pages/fr/usage-based-license';
 import { HTML as SESSIONS_FR } from './static-pages/fr/sessions-activations';
 import { HTML as WEBHOOKS_FR } from './static-pages/fr/webhooks';
+import { HTML as CODE_SIGNING_FR } from './static-pages/fr/code-signing';
 import { HTML as SDK_DOTNET_FR } from './static-pages/fr/sdk-dotnet';
 import { HTML as SDK_WINFORMS_FR } from './static-pages/fr/sdk-winforms';
 import { HTML as SDK_WPF_FR } from './static-pages/fr/sdk-wpf';
@@ -124,6 +127,7 @@ const STATIC_PAGES: Record<string, PageMap> = {
   'usage-based-license': { en: USAGE_BASED_EN, ar: USAGE_BASED_AR, fr: USAGE_BASED_FR },
   'sessions-activations': { en: SESSIONS_EN, ar: SESSIONS_AR, fr: SESSIONS_FR },
   webhooks: { en: WEBHOOKS_EN, ar: WEBHOOKS_AR, fr: WEBHOOKS_FR },
+  'code-signing': { en: CODE_SIGNING_EN, ar: CODE_SIGNING_AR, fr: CODE_SIGNING_FR },
   'sdk-dotnet': { en: SDK_DOTNET_EN, ar: SDK_DOTNET_AR, fr: SDK_DOTNET_FR },
   'sdk-winforms': { en: SDK_WINFORMS_EN, ar: SDK_WINFORMS_AR, fr: SDK_WINFORMS_FR },
   'sdk-wpf': { en: SDK_WPF_EN, ar: SDK_WPF_AR, fr: SDK_WPF_FR },

@@ -38,6 +38,7 @@ export const HTML = `<header class="help-page-header">
   <h2>Étape 2 — Publier la nouvelle version avec un paquet de mise à jour</h2>
   <ol>
     <li>Dans votre fichier projet, mettez le numéro de la nouvelle version (par exemple <code>&lt;Version&gt;1.6.0&lt;/Version&gt;</code>) et compilez. LicenPro refuse un paquet dont le <code>.exe</code> a une autre version.</li>
+    <li>Signez le <code>.exe</code> (et vos propres DLL) pour que Windows n’avertisse pas vos clients : <a href="/code-signing" class="doc-inline-link">Signer votre application (Windows)</a>.</li>
     <li>Ouvrez le dossier de l’app, sélectionnez <strong>tous les fichiers qu’il contient</strong> et zippez-les, par exemple dans <code>BillCraft-Desktop-1.6.0.zip</code>. Le <code>.exe</code> doit se trouver au premier niveau du zip. Ne zippez pas le dossier lui-même : ce paquet est refusé.</li>
     <li>Ouvrez <strong>Releases → Create Release</strong> : le produit, le numéro de version (par exemple <code>1.6.0</code>), le niveau <strong>Stable</strong>, les entitlement sets, puis sur <strong>Files</strong> envoyez le zip (Google Drive, OneDrive, S3 ou votre propre serveur).</li>
     <li>Dans la partie <strong>Update package (one-click update)</strong> de l’étape Files :

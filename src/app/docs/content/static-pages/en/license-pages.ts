@@ -343,7 +343,50 @@ export const CONCURRENT = `<header class="help-page-header">
     <li><strong>"I closed the app on my old PC but the new one is still refused."</strong> A Concurrent seat belongs to the PC, not the open app. Ask your vendor to deactivate the old PC.</li>
     <li><strong>"My app says SESSION ENDED."</strong> The vendor ended the session; your PC keeps its seat. Click <strong>Validate License</strong> again.</li>
     <li><strong>"Can I work offline?"</strong> While the app is open, yes. To start the app without internet, the license must be Offline and the app must support it: ask your vendor.</li>
+    <li><strong>"My second app says Invalid session token."</strong> The license is Online, which allows one running app per PC. Ask your vendor for a license that fits a suite (<a class="doc-inline-link" href="/concurrent-license#suites">Concurrent, Offline</a>).</li>
   </ul>
+
+  <h2 id="suites">5. Suites: several apps of one product on one PC</h2>
+  <p>A suite is two or more apps of the same product that a customer runs at the same time on one PC, with one license.</p>
+  <div class="help-callout warning">
+    <i class="ki-outline ki-information"></i>
+    <div>
+      <span class="callout-title">An Online license does not fit a suite</span>
+      <p>An Online license keeps one session per PC. While the first app runs, the second app on that PC is refused: ${said('Invalid session token. Reconnect to start a new session.')} (<code>InvalidSessionToken</code>).</p>
+    </div>
+  </div>
+  <p>Use a <strong>Concurrent</strong> license in <strong>Offline</strong> mode, with the product's <strong>Offline check-in</strong> on:</p>
+  <ol>
+    <li><strong>Generate License</strong>: type <strong>Concurrent</strong>, Activation <strong>Offline</strong>, <strong>Max Users</strong> = the number of PCs.</li>
+    <li><strong>Products → your product → Settings → Offline check-in</strong>: turn on <strong>Require offline devices to check in</strong>, then set <strong>Check in every</strong> and <strong>Grace period after a missed check-in</strong>. A PC that stays offline longer stops with <code>CheckInRequired</code> until it connects once (<a class="doc-inline-link" href="/sdk/offline-grace">Offline &amp; grace</a>).</li>
+    <li>In every app of the suite, validate with <code>ValidateAsync</code> when the server can be reached, and fall back to <code>ValidateOfflineAsync</code> when it cannot, on a PC that validated online before:</li>
+  </ol>
+  <pre><code>// At start-up, in every app of the suite
+LicenseValidationResult result;
+if (await ServerReachableAsync())                  // your own short check, for example an 8-second request
+{
+    result = await client.ValidateAsync();         // activates this PC once, gets renewals and suspensions
+    if (result.IsValid) File.WriteAllText(activatedFlagPath, DateTime.UtcNow.ToString("O"));
+}
+else if (File.Exists(activatedFlagPath))           // this PC validated online before
+{
+    result = await client.ValidateOfflineAsync();  // no internet: checks the license file on this PC
+}
+else
+{
+    return;                                        // first start on this PC: it needs internet once
+}</code></pre>
+  <table class="doc-table">
+    <thead><tr><th>Situation</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>One PC more than Max Users</td><td>Refused: the seats are counted.</td></tr>
+      <tr><td>Two apps of the suite on one PC</td><td>Both run at the same time on the PC's one seat.</td></tr>
+      <tr><td>Restart with no internet</td><td>${status('VALID', 'ok')} through <code>ValidateOfflineAsync</code>.</td></tr>
+      <tr><td>The vendor renews the license</td><td>The apps get the new end date at their next online check, with no new license file.</td></tr>
+      <tr><td>The vendor suspends, then resumes it</td><td>${status('INVALID', 'bad')} at the next online check, then ${status('VALID', 'ok')} again.</td></tr>
+    </tbody>
+  </table>
+  <p>Tested on the live service on 2026-12-16 with two .NET apps: seat limit, two apps on one PC, restart with no internet, renewal, suspend and resume.</p>
   ${DEV_LINKS('<a href="/floating-license" class="integration-card"><i class="ki-outline ki-people"></i><h4>Floating</h4><p>Seats follow the open app</p></a>')}
 `;
 

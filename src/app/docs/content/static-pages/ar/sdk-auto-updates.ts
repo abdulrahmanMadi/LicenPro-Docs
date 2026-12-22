@@ -38,6 +38,7 @@ export const HTML = `<header class="help-page-header">
   <h2>الخطوة 2 — انشر الإصدار الجديد مع حزمة تحديث</h2>
   <ol>
     <li>اضبط الإصدار في ملف المشروع على رقم الإصدار الجديد (مثل <code>&lt;Version&gt;1.6.0&lt;/Version&gt;</code>) ثم ابنِ التطبيق. يرفض LicenPro الحزمة التي يحمل ملف <code>.exe</code> فيها رقم إصدار آخر.</li>
+    <li>وقّع ملف <code>.exe</code> (وملفات DLL الخاصة بك) حتى لا يحذّر Windows عملاءك: <a href="/code-signing" class="doc-inline-link">وقّع تطبيقك (Windows)</a>.</li>
     <li>افتح مجلد التطبيق، وحدّد <strong>كل الملفات التي بداخله</strong> واضغطها في ملف zip، مثل <code>BillCraft-Desktop-1.6.0.zip</code>. يجب أن يكون ملف <code>.exe</code> في المستوى الأعلى من ملف zip. لا تضغط المجلد نفسه: تُرفض هذه الحزمة.</li>
     <li>افتح <strong><bdi>Releases → Create Release</bdi></strong>: المنتج، ورقم الإصدار (مثل <code>1.6.0</code>)، ومستوى الإصدار <strong>Stable</strong>، ومجموعات الاستحقاق، ثم في <strong>Files</strong> ارفع ملف zip (Google Drive أو OneDrive أو S3 أو خادمك الخاص).</li>
     <li>في قسم <strong><bdi>Update package (one-click update)</bdi></strong> من خطوة Files:

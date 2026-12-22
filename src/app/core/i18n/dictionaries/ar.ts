@@ -99,6 +99,7 @@ export const AR_DICT: Record<string, string> = {
   'docs.nav.api-admin': 'تذاكر الدعم',
   'docs.nav.sessions-activations': 'الجلسات والتفعيلات (دليل)',
   'docs.nav.webhooks': 'Webhooks',
+  'docs.nav.code-signing': 'وقّع تطبيقك (Windows)',
   'docs.nav.changelog-page': 'سجل التغييرات',
 
   'docs.page.notFoundTitle': 'الصفحة غير موجودة',

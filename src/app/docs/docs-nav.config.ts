@@ -188,6 +188,7 @@ export const DOCS_NAV: NavSection[] = [
     items: [
       { id: 'sessions-activations', label: 'Sessions & activations (guide)', icon: 'ki-outline ki-chart-line', route: '/sessions-activations' },
       { id: 'webhooks', label: 'Webhooks', icon: 'ki-outline ki-arrow-mix', route: '/webhooks' },
+      { id: 'code-signing', label: 'Sign your app (Windows)', icon: 'ki-outline ki-shield-tick', route: '/code-signing' },
     ],
   },
   {

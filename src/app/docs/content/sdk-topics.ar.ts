@@ -96,6 +96,8 @@ export const SDK_TOPICS_AR: Record<string, DocTopic> = {
       <h3>الاتصال الدوري للأجهزة غير المتصلة (Offline check-in)</h3>
       <p>من <bdi>Product → Settings → <strong><bdi>Offline check-in</bdi></strong></bdi> يمكنك إلزام الأجهزة غير المتصلة بالاتصال بالخادم مرة كل N يوماً (معطّل افتراضياً). إذا فات الجهاز موعد التحقق يستمر التطبيق في العمل خلال فترة السماح التي تحددها، ثم يعيد التحقق الحالة <code>CheckInRequired</code> (<bdi>"Connect to the internet to keep using this app"</bdi>) حتى يتصل الجهاز مرة واحدة. يتوقف الترخيص الملغى أو الجهاز المحظور عند هذا التحقق. يتطلب تطبيقات مبنية بـ SDK 1.11 أو أحدث ويبدأ من الفحص التالي عبر الإنترنت على كل جهاز؛ ويتوقف <code>ValidateOfflineAsync</code> أيضاً بعد انتهاء فترة السماح.</p>
       <p>تحتاج التراخيص عبر الإنترنت إلى الخادم. إذا تعذّر الوصول إلى <code>${HOST}/api</code> عند التحقق، يفشل التحقق: يسجّل <code>OfflineCacheManager</code> عمليات التحقق الناجحة عبر الإنترنت، لكن لا يوجد بعدُ رجوع تلقائي إليه. أثناء التشغيل، تُطلق نبضات القلب التي لم يُرد عليها <code>SessionDisconnected</code> بالسبب <code>Unreachable</code>.</p>
+      <h3 id="suites">الحزم (عدة تطبيقات على جهاز واحد)</h3>
+      <p>يحتفظ الترخيص Online بجلسة واحدة لكل جهاز، فيحصل التطبيق الثاني من المنتج نفسه على ذلك الجهاز على <code>InvalidSessionToken</code> ما دام الأول يعمل. للحزم استخدم Concurrent بوضع Offline مع تشغيل <bdi>Offline check-in</bdi>، وارجع إلى <code>ValidateOfflineAsync</code> عندما لا يمكن الوصول إلى الخادم: ${L('/concurrent-license#suites', 'Concurrent ← الحزم')}.</p>
       <p>اربط مع قسم وضع عدم الاتصال في ${L('/sdk/dotnet', 'دليل \u200E.NET SDK')}.</p>
     `,
   },

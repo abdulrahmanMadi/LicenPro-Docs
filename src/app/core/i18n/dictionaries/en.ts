@@ -99,6 +99,7 @@ export const EN_DICT: Record<string, string> = {
   'docs.nav.api-admin': 'Support tickets',
   'docs.nav.sessions-activations': 'Sessions & activations (guide)',
   'docs.nav.webhooks': 'Webhooks',
+  'docs.nav.code-signing': 'Sign your app (Windows)',
   'docs.nav.changelog-page': 'Changelog',
 
   'docs.page.notFoundTitle': 'Page not found',

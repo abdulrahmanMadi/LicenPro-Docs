@@ -343,7 +343,50 @@ export const CONCURRENT = `<header class="help-page-header">
     <li><strong>« J’ai fermé l’app sur mon ancien PC, mais le nouveau est toujours refusé. »</strong> Un siège Concurrent appartient au PC, pas à l’app ouverte. Demandez à votre vendeur de désactiver l’ancien PC.</li>
     <li><strong>« Mon app affiche SESSION ENDED. »</strong> Le vendeur a terminé la session ; votre PC garde son siège. Cliquez de nouveau sur <strong>Validate License</strong>.</li>
     <li><strong>« Puis-je travailler hors ligne ? »</strong> Pendant que l’app est ouverte, oui. Pour démarrer l’app sans internet, la licence doit être Offline et l’app doit le permettre : demandez à votre vendeur.</li>
+    <li><strong>« Ma deuxième application affiche Invalid session token. »</strong> La licence est Online : elle permet une seule application en cours par PC. Demandez à votre éditeur une licence adaptée à une suite (<a class="doc-inline-link" href="/concurrent-license#suites">Concurrent, Offline</a>).</li>
   </ul>
+
+  <h2 id="suites">5. Suites : plusieurs applications d’un produit sur un même PC</h2>
+  <p>Une suite, ce sont deux applications ou plus du même produit qu’un client utilise en même temps sur un PC, avec une seule licence.</p>
+  <div class="help-callout warning">
+    <i class="ki-outline ki-information"></i>
+    <div>
+      <span class="callout-title">Une licence Online ne convient pas à une suite</span>
+      <p>Une licence Online garde une seule session par PC. Tant que la première application tourne, la deuxième sur ce PC est refusée : ${said('Invalid session token. Reconnect to start a new session.')} (<code>InvalidSessionToken</code>).</p>
+    </div>
+  </div>
+  <p>Utilisez une licence <strong>Concurrent</strong> en mode <strong>Offline</strong>, avec l’<strong>Offline check-in</strong> du produit activé :</p>
+  <ol>
+    <li><strong>Generate License</strong> : type <strong>Concurrent</strong>, Activation <strong>Offline</strong>, <strong>Max Users</strong> = le nombre de PC.</li>
+    <li><strong>Products → your product → Settings → Offline check-in</strong> : activez <strong>Require offline devices to check in</strong>, puis réglez <strong>Check in every</strong> et <strong>Grace period after a missed check-in</strong>. Un PC qui reste hors ligne plus longtemps s’arrête avec <code>CheckInRequired</code> jusqu’à ce qu’il se connecte une fois (<a class="doc-inline-link" href="/sdk/offline-grace">Hors ligne et délais de grâce</a>).</li>
+    <li>Dans chaque application de la suite, validez avec <code>ValidateAsync</code> quand le serveur est joignable, et repliez-vous sur <code>ValidateOfflineAsync</code> quand il ne l’est pas, sur un PC déjà validé en ligne :</li>
+  </ol>
+  <pre><code>// At start-up, in every app of the suite
+LicenseValidationResult result;
+if (await ServerReachableAsync())                  // your own short check, for example an 8-second request
+{
+    result = await client.ValidateAsync();         // activates this PC once, gets renewals and suspensions
+    if (result.IsValid) File.WriteAllText(activatedFlagPath, DateTime.UtcNow.ToString("O"));
+}
+else if (File.Exists(activatedFlagPath))           // this PC validated online before
+{
+    result = await client.ValidateOfflineAsync();  // no internet: checks the license file on this PC
+}
+else
+{
+    return;                                        // first start on this PC: it needs internet once
+}</code></pre>
+  <table class="doc-table">
+    <thead><tr><th>Situation</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td>Un PC de plus que Max Users</td><td>Refusé : les sièges sont comptés.</td></tr>
+      <tr><td>Deux applications de la suite sur un PC</td><td>Les deux tournent en même temps sur le siège unique du PC.</td></tr>
+      <tr><td>Redémarrage sans internet</td><td>${status('VALID', 'ok')} grâce à <code>ValidateOfflineAsync</code>.</td></tr>
+      <tr><td>L’éditeur renouvelle la licence</td><td>Les applications reçoivent la nouvelle date de fin à leur prochaine vérification en ligne, sans nouveau fichier de licence.</td></tr>
+      <tr><td>L’éditeur suspend puis réactive la licence</td><td>${status('INVALID', 'bad')} à la prochaine vérification en ligne, puis de nouveau ${status('VALID', 'ok')}.</td></tr>
+    </tbody>
+  </table>
+  <p>Testé sur le service en production le 2026-12-16 avec deux applications .NET : limite de sièges, deux applications sur un PC, redémarrage sans internet, renouvellement, suspension et réactivation.</p>
   ${DEV_LINKS('<a href="/floating-license" class="integration-card"><i class="ki-outline ki-people"></i><h4>Floating</h4><p>Le siège suit une app ouverte</p></a>')}
 `;
 

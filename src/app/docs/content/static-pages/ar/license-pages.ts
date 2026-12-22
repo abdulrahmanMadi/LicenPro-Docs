@@ -343,7 +343,50 @@ export const CONCURRENT = `<header class="help-page-header">
     <li><strong>«أغلقت التطبيق على جهازي القديم لكن الجديد ما زال مرفوضاً.»</strong> المقعد المتزامن يخص الجهاز، وليس التطبيق المفتوح. اطلب من البائع إلغاء تفعيل الجهاز القديم.</li>
     <li><strong>«يعرض تطبيقي SESSION ENDED.»</strong> أنهى البائع الجلسة؛ ويحتفظ جهازك بمقعده. انقر <strong>Validate License</strong> مرة أخرى.</li>
     <li><strong>«هل يمكنني العمل دون إنترنت؟»</strong> ما دام التطبيق مفتوحاً، نعم. أما لتشغيل التطبيق دون إنترنت، فيجب أن يكون الترخيص بوضع Offline وأن يدعم التطبيق ذلك: اسأل البائع.</li>
+    <li><strong>«تطبيقي الثاني يقول Invalid session token.»</strong> الترخيص Online، وهو يسمح بتطبيق واحد يعمل على كل جهاز. اطلب من البائع ترخيصاً يناسب الحزم (<a class="doc-inline-link" href="/concurrent-license#suites">Concurrent بوضع Offline</a>).</li>
   </ul>
+
+  <h2 id="suites">5. الحزم: عدة تطبيقات لمنتج واحد على جهاز واحد</h2>
+  <p>الحزمة (suite) هي تطبيقان أو أكثر من المنتج نفسه يشغّلها العميل في الوقت نفسه على جهاز واحد، بترخيص واحد.</p>
+  <div class="help-callout warning">
+    <i class="ki-outline ki-information"></i>
+    <div>
+      <span class="callout-title">الترخيص Online لا يناسب الحزم</span>
+      <p>يحتفظ الترخيص Online بجلسة واحدة لكل جهاز. وما دام التطبيق الأول يعمل، يُرفض التطبيق الثاني على الجهاز نفسه: ${said('Invalid session token. Reconnect to start a new session.')} (<code>InvalidSessionToken</code>).</p>
+    </div>
+  </div>
+  <p>استخدم ترخيص <strong>Concurrent</strong> بوضع <strong>Offline</strong>، مع تشغيل <strong><bdi>Offline check-in</bdi></strong> في المنتج:</p>
+  <ol>
+    <li><strong><bdi>Generate License</bdi></strong>: النوع <strong>Concurrent</strong>، والتفعيل <strong>Offline</strong>، و<strong><bdi>Max Users</bdi></strong> = عدد الأجهزة.</li>
+    <li><strong><bdi>Products → your product → Settings → Offline check-in</bdi></strong>: فعّل <strong><bdi>Require offline devices to check in</bdi></strong>، ثم اضبط <strong><bdi>Check in every</bdi></strong> و<strong><bdi>Grace period after a missed check-in</bdi></strong>. الجهاز الذي يبقى دون اتصال مدة أطول يتوقف برسالة <code>CheckInRequired</code> حتى يتصل مرة واحدة (<a class="doc-inline-link" href="/sdk/offline-grace">العمل دون اتصال والسماح</a>).</li>
+    <li>في كل تطبيق من الحزمة، تحقّق بـ <code>ValidateAsync</code> عندما يمكن الوصول إلى الخادم، وارجع إلى <code>ValidateOfflineAsync</code> عندما لا يمكن، على جهاز سبق أن تحقّق عبر الإنترنت:</li>
+  </ol>
+  <pre><code>// At start-up, in every app of the suite
+LicenseValidationResult result;
+if (await ServerReachableAsync())                  // your own short check, for example an 8-second request
+{
+    result = await client.ValidateAsync();         // activates this PC once, gets renewals and suspensions
+    if (result.IsValid) File.WriteAllText(activatedFlagPath, DateTime.UtcNow.ToString("O"));
+}
+else if (File.Exists(activatedFlagPath))           // this PC validated online before
+{
+    result = await client.ValidateOfflineAsync();  // no internet: checks the license file on this PC
+}
+else
+{
+    return;                                        // first start on this PC: it needs internet once
+}</code></pre>
+  <table class="doc-table">
+    <thead><tr><th>الحالة</th><th>النتيجة</th></tr></thead>
+    <tbody>
+      <tr><td>جهاز زائد على <bdi>Max Users</bdi></td><td>يُرفض: المقاعد محسوبة.</td></tr>
+      <tr><td>تطبيقان من الحزمة على جهاز واحد</td><td>يعملان معاً على مقعد الجهاز الواحد.</td></tr>
+      <tr><td>إعادة التشغيل دون إنترنت</td><td>${status('VALID', 'ok')} عبر <code>ValidateOfflineAsync</code>.</td></tr>
+      <tr><td>البائع يجدّد الترخيص</td><td>تحصل التطبيقات على تاريخ الانتهاء الجديد عند فحصها التالي عبر الإنترنت، دون ملف ترخيص جديد.</td></tr>
+      <tr><td>البائع يوقف الترخيص ثم يعيده</td><td>${status('INVALID', 'bad')} عند الفحص التالي عبر الإنترنت، ثم ${status('VALID', 'ok')} من جديد.</td></tr>
+    </tbody>
+  </table>
+  <p>جُرّب على الخدمة الحية في 2026-12-16 بتطبيقين ‎.NET: حد المقاعد، وتطبيقان على جهاز واحد، وإعادة التشغيل دون إنترنت، والتجديد، والإيقاف ثم الإعادة.</p>
   ${DEV_LINKS('<a href="/floating-license" class="integration-card"><i class="ki-outline ki-people"></i><h4>عائم</h4><p>المقاعد تتبع التطبيق المفتوح</p></a>')}
 `;
 
