@@ -3,17 +3,14 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist/LicenPro-Docs/browser",
-  "redirects": [
-    { "source": "/metered-license", "destination": "/credit-based-license", "permanent": true },
-    { "source": "/api-reference", "destination": "/api/overview", "permanent": true },
-    { "source": "/sdk-dotnet", "destination": "/sdk/dotnet", "permanent": true },
-    { "source": "/sdk-winforms", "destination": "/sdk/winforms", "permanent": true },
-    { "source": "/sdk-wpf", "destination": "/sdk/wpf", "permanent": true }
-  ],
-  "headers": [
-    {
-      "source": "/:file((?:chunk|main|styles|polyfills)-[A-Z0-9]{8}\\.(?:js|css))",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-    }
+  "routes": [
+    {"src": "^/metered-license/?$", "status": 308, "headers": {"Location": "/credit-based-license"}},
+    {"src": "^/api-reference/?$", "status": 308, "headers": {"Location": "/api/overview"}},
+    {"src": "^/sdk-dotnet/?$", "status": 308, "headers": {"Location": "/sdk/dotnet"}},
+    {"src": "^/sdk-winforms/?$", "status": 308, "headers": {"Location": "/sdk/winforms"}},
+    {"src": "^/sdk-wpf/?$", "status": 308, "headers": {"Location": "/sdk/wpf"}},
+    {"src": "^/(?:chunk|main|styles|polyfills)-[A-Z0-9]{8}\\.(?:js|css)$", "headers": {"cache-control": "public, max-age=31536000, immutable"}, "continue": true},
+    {"handle": "filesystem"},
+    {"src": "^/.*$", "dest": "/404.html", "status": 404}
   ]
 }
