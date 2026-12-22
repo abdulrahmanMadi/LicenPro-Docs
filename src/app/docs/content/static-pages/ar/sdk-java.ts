@@ -14,6 +14,7 @@ export const HTML = `<header class="help-page-header">
     <li>مرّر مفتاح API في خيارات العميل: ملف <code>licenpro.settings.json</code> بجوار <code>java.exe</code> لا يخص تطبيقك.</li>
     <li>تعطيك لوحة التحكم معرّف المنتج ومفتاحه العام في ملف <code>LicenProProduct.java</code>: <strong><bdi>Products → your product → Settings → License signing keys (RSA) → Build into your app</bdi></strong>.</li>
     <li>الاعتمادات (الإصدار 1.19.1): <code>meterBalance()</code> و<code>meterConsume(feature, operationId, quantity)</code>. قائمة الدوال ومثال الاعتمادات في صفحة <a href="/sdk/downloads#calls" class="doc-inline-link"><bdi>C++</bdi> والتنزيلات</a>.</li>
+    <li>دون إنترنت (الإصدار 1.20.1): تخبرك <code>result.offlineGraceEndsUtc</code> إلى متى يستمر ترخيص Online في العمل؛ راجع <a href="/sdk/offline-grace#online-days" class="doc-inline-link">تراخيص Online دون إنترنت</a>.</li>
   </ul>
 
   <h2>2. المتاح اليوم</h2>

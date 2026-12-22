@@ -34,7 +34,7 @@ const RUNNING_SHARED = `
       <tr><td>انقطع الإنترنت والتطبيق مفتوح (ترخيص Online)</td><td>${status('VALID — offline, retrying', 'warn')}: يواصل التطبيق العمل ويعيد المحاولة. تظهر الرسالة بعد نحو 3 دقائق. وعندما يرد الخادم مجدداً: ${status('VALID — back online', 'ok')}، دون أي نقرة.</td></tr>
       <tr><td>البائع <strong>يعلّق</strong> الترخيص (من <strong>Edit License</strong> يضبط <strong>License Status</strong> على <strong>Invalid</strong>)</td><td>${status('INVALID', 'bad')} ${said('This license is not valid. Contact your product owner or support.')} وعند تحقق جديد: ${said('License is not valid (server status: Invalid).')}</td></tr>
       <tr><td>البائع <strong>يلغي</strong> الترخيص (يكتب اسم الترخيص للتأكيد)</td><td>${status('REVOKED', 'bad')} ${said('This license has been revoked. Contact your product owner or support.')} خلال دقيقة تقريباً في تطبيق Online؛ وتُمسح الميزات المرخّصة.</td></tr>
-      <tr><td>فُتح التطبيق مرة أخرى لاحقاً</td><td>${status('VALID (AUTO)', 'ok')} — يفحص التطبيق نسخته المحفوظة بنفسه؛ فلا مفتاح ولا ملف لإدخالهما من جديد. يحتاج ترخيص <strong>Online</strong> إلى الإنترنت عند بدء التشغيل؛ أما ترخيص <strong>Offline</strong> فلا يحتاج إليه، ما عدا الترخيص المتزامن بوضع Offline (<a class="doc-inline-link" href="/concurrent-license#offline">السبب</a>).</td></tr>
+      <tr><td>فُتح التطبيق مرة أخرى لاحقاً</td><td>${status('VALID (AUTO)', 'ok')} — يفحص التطبيق نسخته المحفوظة بنفسه؛ فلا مفتاح ولا ملف لإدخالهما من جديد. يسأل ترخيص <strong>Online</strong> الخادم؛ ودون إنترنت تظل <bdi>Perpetual</bdi> و<bdi>Trial</bdi> و<bdi>Subscription</bdi> و<bdi>Node-Locked</bdi> تفتح خلال <a class="doc-inline-link" href="/sdk/offline-grace#online-days">الأيام التي يسمح بها البائع</a> (7 في البداية). أما ترخيص <strong>Offline</strong> فلا يحتاج إلى الإنترنت، ما عدا الترخيص المتزامن بوضع Offline (<a class="doc-inline-link" href="/concurrent-license#offline">السبب</a>).</td></tr>
     </tbody>
   </table>
   <p>كل حالة وما يجب فعله حيالها: <a class="doc-inline-link" href="/first-license#app-messages">رسائل التطبيق وحلولها</a>.</p>`;
@@ -101,7 +101,7 @@ export const PERPETUAL = `<header class="help-page-header">
       <tr><td>Offline: أجهزة أكثر من <strong>Device limit</strong></td><td>${status('VALID', 'ok')} — لا يعدّ LicenPro أجهزة ترخيص Offline.</td><td>اختر Online إذا كان الحد مهماً لك.</td></tr>
       <tr><td>يلغي البائع تفعيل جهاز</td><td>إذا كان تطبيقه مفتوحاً، فإنه يعرض ${status('DEACTIVATED', 'bad')} عند فحصه التالي.</td><td>تحقق من الترخيص على الجهاز الجديد قبل أن يُفتح التطبيق على القديم مرة أخرى: وإلا أخذ الجهاز القديم الموضع الحر من جديد.</td></tr>
       <tr><td>ترخيص بوضع Offline على جهاز جديد دون إنترنت (أول تشغيل)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>اتصل بالإنترنت مرة واحدة: أول تفعيل على كل جهاز يُعدّ الترخيص، وبعدها يعمل دون إنترنت.</td></tr>
-      <tr><td>ترخيص دائم بوضع Offline دون إنترنت</td><td>${status('VALID (AUTO)', 'ok')} — يواصل التطبيق العمل؛ ويصله الإلغاء في المرة التالية التي يبدأ فيها أو يتحقق والإنترنت متصل.</td><td>اختر Online إذا كنت بحاجة إلى إيقاف التطبيق فوراً.</td></tr>
+      <tr><td>ترخيص دائم بوضع Offline دون إنترنت</td><td>${status('VALID (AUTO)', 'ok')} — يواصل التطبيق العمل؛ ويصله الإلغاء في المرة التالية التي يبدأ فيها أو يتحقق والإنترنت متصل.</td><td>اختر Online إذا كنت بحاجة إلى إيقاف التطبيق؛ وإذا ضبطت <strong><bdi>days without internet</bdi></strong> على 0 فلن يفتح أبداً دون الخادم.</td></tr>
     </tbody>
   </table>
   ${RUNNING_SHARED}
@@ -358,7 +358,7 @@ export const CONCURRENT = `<header class="help-page-header">
   <p>استخدم ترخيص <strong>Concurrent</strong> بوضع <strong>Offline</strong>، مع تشغيل <strong><bdi>Offline check-in</bdi></strong> في المنتج:</p>
   <ol>
     <li><strong><bdi>Generate License</bdi></strong>: النوع <strong>Concurrent</strong>، والتفعيل <strong>Offline</strong>، و<strong><bdi>Max Users</bdi></strong> = عدد الأجهزة.</li>
-    <li><strong><bdi>Products → your product → Settings → Offline check-in</bdi></strong>: فعّل <strong><bdi>Require offline devices to check in</bdi></strong>، ثم اضبط <strong><bdi>Check in every</bdi></strong> و<strong><bdi>Grace period after a missed check-in</bdi></strong>. الجهاز الذي يبقى دون اتصال مدة أطول يتوقف برسالة <code>CheckInRequired</code> حتى يتصل مرة واحدة (<a class="doc-inline-link" href="/sdk/offline-grace">العمل دون اتصال والسماح</a>).</li>
+    <li><strong><bdi>Products → your product → Settings → Working without internet</bdi></strong>: فعّل <strong><bdi>Require offline devices to check in</bdi></strong>، ثم اضبط <strong><bdi>Check in every</bdi></strong> و<strong><bdi>Grace period after a missed check-in</bdi></strong>. الجهاز الذي يبقى دون اتصال مدة أطول يتوقف برسالة <code>CheckInRequired</code> حتى يتصل مرة واحدة (<a class="doc-inline-link" href="/sdk/offline-grace">العمل دون اتصال والسماح</a>).</li>
     <li>في كل تطبيق من الحزمة، تحقّق بـ <code>ValidateAsync</code> عندما يمكن الوصول إلى الخادم، وارجع إلى <code>ValidateOfflineAsync</code> عندما لا يمكن، على جهاز سبق أن تحقّق عبر الإنترنت:</li>
   </ol>
   <pre><code>// At start-up, in every app of the suite
@@ -445,7 +445,7 @@ export const NODE_LOCKED = `<header class="help-page-header">
     <li><strong>دون إنترنت:</strong> يفتح التطبيق بالحالة ${status('VALID (AUTO)', 'ok')}؛ ويعمل أيضاً <strong>Validate from Cache</strong> والتحقق من الملف مرة أخرى.</li>
     <li><strong>جهاز آخر</strong> بالملف نفسه فتظهر ${status('WRONG DEVICE', 'bad')}؛ ونسخ مجلد التطبيق لا ينجح أيضاً. وإذا لم يكن لدى ذلك الجهاز إنترنت، فإنه يعرض ${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</li>
   </ol>
-  <p>يصل الإلغاء أو الحظر إلى جهاز Offline في المرة التالية التي يبدأ فيها التطبيق أو يتحقق والإنترنت متصل. استخدم Online إذا كنت بحاجة إلى إيقاف التطبيق فوراً.</p>
+  <p>يصل الإلغاء أو الحظر إلى جهاز Offline في المرة التالية التي يبدأ فيها التطبيق أو يتحقق والإنترنت متصل. استخدم Online إذا كنت بحاجة إلى إيقاف التطبيق؛ وإذا ضبطت <strong><bdi>days without internet</bdi></strong> على 0 فلن يفتح أبداً دون الخادم.</p>
 
   <h2 id="move">5. نقل الترخيص إلى جهاز آخر</h2>
   <p>عندما يستبدل العميل جهازه، يمكن أن ينتقل الترخيص معه. وهناك طريقتان: أن يبدأ العميل النقل من التطبيق وتوافق أنت عليه، أو أن تفك أنت ربط الجهاز القديم بنفسك.</p>

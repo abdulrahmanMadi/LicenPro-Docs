@@ -99,7 +99,7 @@ export const PLATFORM_GUIDES_FR: Record<string, DocTopic> = {
       <ul style="margin-left:1.25rem;">
         <li><strong>Un seul démarrage</strong> — appelez <code>SdkBootstrap.OnApplicationStartup()</code> dans les applications de bureau, avant la première fenêtre. L'adresse du serveur est déjà intégrée.</li>
         <li><strong>Confiance hors ligne</strong> — <code>LicenseClient</code> vérifie la signature RSA de <code>license.bin</code> avec la clé publique intégrée ; aucune clé privée dans le client.</li>
-        <li><strong>Contrôles du serveur</strong> — une licence Online interroge le serveur à chaque fois. Une licence Offline a besoin du serveur une fois sur chaque appareil ; ensuite, l'application vérifie le fichier.</li>
+        <li><strong>Contrôles du serveur</strong> — une licence Online interroge le serveur ; quand il est injoignable, la plupart des types continuent pendant ${link('/sdk/offline-grace#online-days', 'les jours que vous autorisez')}. Une licence Offline a besoin du serveur une fois sur chaque appareil ; ensuite, l'application vérifie le fichier.</li>
       </ul>
       <p>Continuez avec ${link('/sdk/overview', "Vue d'ensemble du .NET SDK")} · ${link('/sdk/configuration', 'Configuration et initialisation')} · ${link('/sdk/dotnet', 'Intégration .NET')} · ${link('/sdk/license-client', 'Cycle de vie LicenseClient')}.</p>
 
@@ -345,7 +345,7 @@ export const PLATFORM_GUIDES_FR: Record<string, DocTopic> = {
         <li><strong>General</strong> — modifiez la description ici. Cliquez sur <strong>Edit product</strong> pour changer le nom, l'image ou le statut.</li>
         <li><strong>Client product updates</strong> — l'interrupteur <strong>Offer product updates to clients</strong> ; quand il est désactivé, les routes de mise à jour ne proposent aucune nouvelle version de ce produit.</li>
         <li><strong>Self-service trials</strong> — laisser un ordinateur démarrer son propre essai depuis votre application, sans compte (${link('/trial-license', 'Trial')}).</li>
-        <li><strong>Offline check-in</strong> — obliger les appareils hors ligne à se connecter une fois tous les quelques jours (${link('/sdk/offline-grace', 'Hors ligne et délai de grâce')}).</li>
+        <li><strong>Working without internet</strong> — combien de jours les licences Online continuent quand le serveur est injoignable (0 à 30, 7 au départ), et si les appareils Offline doivent se connecter une fois tous les quelques jours (${link('/sdk/offline-grace#online-days', 'Hors ligne et délai de grâce')}).</li>
         <li><strong>License signing keys (RSA)</strong> — copiez la clé publique pour votre application ; la clé privée ne quitte jamais le serveur (${link('/rsa-keys', 'Guide RSA')}).</li>
         <li><strong>Critical zone</strong> — supprimer le produit avec ses versions et ses licences.</li>
       </ul>
@@ -523,7 +523,7 @@ export const PLATFORM_GUIDES_FR: Record<string, DocTopic> = {
 
       <h2>Assistant de création — étape 2 : Activation</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Online</strong> — le serveur vérifie la licence à chaque fois ; les activations et les sessions apparaissent dans le tableau de bord.</li>
+        <li><strong>Online</strong> — le serveur vérifie la licence ; les activations et les sessions apparaissent dans le tableau de bord. Sans internet, Perpetual, Trial, Subscription et Node-Locked continuent pendant ${link('/sdk/offline-grace#online-days', 'les jours que vous autorisez')} (7 au départ).</li>
         <li><strong>Offline</strong> — l'application vérifie le fichier de licence signé. Chaque appareil a besoin d'Internet une fois, à la première activation. Possible pour Perpetual, Trial, Subscription, Node-Locked et Concurrent (avec une limite : voir ${link('/concurrent-license#offline', 'Concurrent hors ligne')}).</li>
       </ul>
       <p>Floating, Credit-Based et Usage-Based fonctionnent toujours en ligne.</p>

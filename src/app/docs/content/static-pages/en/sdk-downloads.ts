@@ -72,6 +72,7 @@ sha256sum -c SHA256SUMS</code></pre>
       <tr><td>This license’s usage this month</td><td><code>usage()</code></td><td><code>usage()</code></td></tr>
       <tr><td>Credit balance and plan (1.19.1)</td><td><code>meterBalance()</code></td><td><code>meter_balance()</code></td></tr>
       <tr><td>Spend credits for one operation (1.19.1)</td><td><code>meterConsume(feature, operationId, quantity)</code></td><td><code>meter_consume(feature, operation_id, quantity)</code></td></tr>
+      <tr><td>Until when an Online license works without internet (1.20.1)</td><td><code>result.offlineGraceEndsUtc</code></td><td><code>result.offline_grace_ends_utc</code></td></tr>
       <tr><td>End the session, so a Concurrent or Floating seat is free</td><td><code>disconnect()</code></td><td><code>disconnect()</code></td></tr>
     </tbody>
   </table>
@@ -120,7 +121,7 @@ if (result.success) {
   </ul>
 
   <h2>8. How it was tested</h2>
-  <p>Each zip is built and checked automatically on its own system: the Python binding tests, a C++ program and a Java program. Version 1.19.1, which adds the credit functions, passed these tests on all three systems. A license was validated online against LicenPro with Python on Windows and on Linux (version 1.19.0). macOS was checked only by those automatic tests.</p>
+  <p>Each zip is built and checked automatically on its own system: the Python binding tests, a C++ program and a Java program. Version ${NATIVE_VERSION} passed these tests on all three systems. A license was validated online against LicenPro with Python on Windows and on Linux (version 1.19.0). macOS was checked only by those automatic tests.</p>
 
   <section class="next-steps-section" style="margin-top: 2rem;">
     <h2>See also</h2>

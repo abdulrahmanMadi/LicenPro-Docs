@@ -4,7 +4,7 @@ const code = (text: string): string => `<pre><code>${text}</code></pre>`;
 
 /** The two keys in the project: the public key is compiled in, the settings file is copied beside the exe. */
 export const CSPROJ_KEYS = code(`&lt;ItemGroup&gt;
-  &lt;PackageReference Include="LicenPro.SDK" Version="1.18.0" /&gt;
+  &lt;PackageReference Include="LicenPro.SDK" Version="1.20.1" /&gt;
 &lt;/ItemGroup&gt;
 
 &lt;ItemGroup&gt;

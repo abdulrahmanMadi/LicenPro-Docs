@@ -10,7 +10,7 @@ export const HTML = `<header class="help-page-header">
     <i class="ki-outline ki-information"></i>
     <div>
       <span class="callout-title">On PyPI</span>
-      <p>Install it with <code>pip install licenpro</code> (version 1.19.1 or later). The native library is inside the package: no other packages and no .NET runtime are needed.
+      <p>Install it with <code>pip install licenpro</code> (version 1.20.1 or later). The native library is inside the package: no other packages and no .NET runtime are needed.
       It runs on <strong>Windows x64, Linux x64 and macOS Apple Silicon</strong>. 32-bit Python cannot load it: the native library is 64-bit only.</p>
     </div>
   </div>
@@ -25,7 +25,7 @@ export const HTML = `<header class="help-page-header">
 
   <pre><code>pip install licenpro
 pip install -U licenpro</code></pre>
-  <p>No internet on the build machine? The zip on <a href="/sdk/downloads" class="doc-inline-link">Downloads</a> has the same package in <code>python/licenpro</code> (version 1.19.1, the same as on PyPI, credit functions included).</p>
+  <p>No internet on the build machine? The zip on <a href="/sdk/downloads" class="doc-inline-link">Downloads</a> has the same package in <code>python/licenpro</code> (version 1.20.1, the same as on PyPI).</p>
 
   <h3>Where to put the API key</h3>
   <p>
@@ -61,6 +61,7 @@ with LicenseClient("license.bin", public_key=PUBLIC_KEY, license_key=LICENSE_KEY
     <code>validate()</code> runs the full check: the signed file, the server, the activation and the session when the license needs them.
     A refused license is a result with <code>is_valid</code> set to <code>False</code>, not an exception. <code>result.status</code> is one of <code>Valid</code>, <code>MissingInput</code>, <code>WrongFileType</code>, <code>InvalidFormat</code>, <code>SignatureMismatch</code>, <code>ValidationFailed</code>, <code>Expired</code>, <code>Revoked</code>, <code>DeviceBlocked</code>, <code>WrongLicenseType</code>, <code>CredentialsMismatch</code>, <code>PublicKeyNotConfigured</code>, <code>CheckInRequired</code>, <code>HardwareMismatch</code>, <code>BindingPending</code> or <code>BindingRejected</code>, and <code>result.license</code> is <code>None</code> when validation fails.
   </p>
+  <p>When the server cannot be reached, an Online license of type Perpetual, Trial, Subscription or Node-Locked stays <code>Valid</code> for <a href="/sdk/offline-grace#online-days" class="doc-inline-link">the days you allow</a>. <code>result.offline_grace_ends_utc</code> then holds the end of those days; otherwise it is <code>None</code>.</p>
   <p>For an Offline license, <code>validate_offline()</code> checks the signature and the local rules without the server (a Node-Locked license still needs the server once on each device):</p>
 
   <pre><code>result = client.validate_offline()</code></pre>

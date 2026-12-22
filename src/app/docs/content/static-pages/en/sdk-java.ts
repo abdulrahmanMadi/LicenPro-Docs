@@ -14,6 +14,7 @@ export const HTML = `<header class="help-page-header">
     <li>Pass your API key in the client options: a <code>licenpro.settings.json</code> beside <code>java.exe</code> does not belong to your app.</li>
     <li>The dashboard gives your product ID and public key as <code>LicenProProduct.java</code>: <strong>Products → your product → Settings → License signing keys (RSA) → Build into your app</strong>.</li>
     <li>Credits (version 1.19.1): <code>meterBalance()</code> and <code>meterConsume(feature, operationId, quantity)</code>. The list of calls and a credits example are on <a href="/sdk/downloads#calls" class="doc-inline-link">C++ &amp; downloads</a>.</li>
+    <li>Without internet (version 1.20.1): <code>result.offlineGraceEndsUtc</code> says until when an Online license keeps working; see <a href="/sdk/offline-grace#online-days" class="doc-inline-link">Online licenses without internet</a>.</li>
   </ul>
 
   <h2>2. Available today</h2>

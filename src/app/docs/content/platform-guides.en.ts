@@ -99,7 +99,7 @@ export const PLATFORM_GUIDES_EN: Record<string, DocTopic> = {
       <ul style="margin-left:1.25rem;">
         <li><strong>Start once</strong> — run <code>SdkBootstrap.OnApplicationStartup()</code> on desktop apps before the first window. The server address is built in.</li>
         <li><strong>Offline trust</strong> — <code>LicenseClient</code> verifies the RSA signature on <code>license.bin</code> using the embedded public key material; no private key in the client.</li>
-        <li><strong>Server checks</strong> — an Online license asks the server each time. An Offline license needs the server once on each device; after that the app checks the file.</li>
+        <li><strong>Server checks</strong> — an Online license asks the server; when the server cannot be reached, most types keep working for ${link('/sdk/offline-grace#online-days', 'the days you allow')}. An Offline license needs the server once on each device; after that the app checks the file.</li>
       </ul>
       <p>Continue with ${link('/sdk/overview', '.NET SDK overview')} · ${link('/sdk/configuration', 'Configuration &amp; bootstrap')} · ${link('/sdk/dotnet', '.NET integration')} · ${link('/sdk/license-client', 'LicenseClient lifecycle')}.</p>
 
@@ -345,7 +345,7 @@ export const PLATFORM_GUIDES_EN: Record<string, DocTopic> = {
         <li><strong>General</strong> — edit the description here. Click <strong>Edit product</strong> to change the name, image or status.</li>
         <li><strong>Client product updates</strong> — toggle <strong>Offer product updates to clients</strong>; when disabled, update APIs return no upgrade for this product.</li>
         <li><strong>Self-service trials</strong> — let a computer start its own trial from your app, with no account (${link('/trial-license', 'Trial')}).</li>
-        <li><strong>Offline check-in</strong> — make offline devices connect once every few days (${link('/sdk/offline-grace', 'Offline &amp; grace')}).</li>
+        <li><strong>Working without internet</strong> — how many days Online licenses keep working when the server cannot be reached (0 to 30, 7 at first), and whether Offline devices must connect once every few days (${link('/sdk/offline-grace#online-days', 'Offline &amp; grace')}).</li>
         <li><strong>License signing keys (RSA)</strong> — copy the public key for your app; the private key never leaves the server (${link('/rsa-keys', 'RSA guide')}).</li>
         <li><strong>Critical zone</strong> — delete the product with its releases and licenses.</li>
       </ul>
@@ -523,7 +523,7 @@ export const PLATFORM_GUIDES_EN: Record<string, DocTopic> = {
 
       <h2>Create wizard — Step 2: Activation</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Online</strong> — the server checks the license each time; activations and sessions show in the dashboard.</li>
+        <li><strong>Online</strong> — the server checks the license; activations and sessions show in the dashboard. Without internet, Perpetual, Trial, Subscription and Node-Locked keep working for ${link('/sdk/offline-grace#online-days', 'the days you allow')} (7 at first).</li>
         <li><strong>Offline</strong> — the app checks the signed license file. Each device needs internet once, at first activation. Works for Perpetual, Trial, Subscription, Node-Locked and Concurrent (with a limit: see ${link('/concurrent-license#offline', 'Offline Concurrent')}).</li>
       </ul>
       <p>Floating, Credit-Based and Usage-Based always work online.</p>

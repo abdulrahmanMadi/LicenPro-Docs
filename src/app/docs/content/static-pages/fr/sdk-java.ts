@@ -14,6 +14,7 @@ export const HTML = `<header class="help-page-header">
     <li>Passez votre clé API dans les options du client : un <code>licenpro.settings.json</code> à côté de <code>java.exe</code> n’appartient pas à votre app.</li>
     <li>Le tableau de bord fournit l’ID et la clé publique de votre produit dans <code>LicenProProduct.java</code> : <strong>Products → your product → Settings → License signing keys (RSA) → Build into your app</strong>.</li>
     <li>Crédits (version 1.19.1) : <code>meterBalance()</code> et <code>meterConsume(feature, operationId, quantity)</code>. La liste des appels et un exemple de crédits sont sur la page <a href="/sdk/downloads#calls" class="doc-inline-link">C++ et téléchargements</a>.</li>
+    <li>Sans internet (version 1.20.1) : <code>result.offlineGraceEndsUtc</code> indique jusqu’à quand une licence Online continue de fonctionner ; voir <a href="/sdk/offline-grace#online-days" class="doc-inline-link">Licences Online sans internet</a>.</li>
   </ul>
 
   <h2>2. Disponible aujourd’hui</h2>

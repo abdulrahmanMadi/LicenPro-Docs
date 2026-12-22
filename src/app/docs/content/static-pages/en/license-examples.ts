@@ -10,7 +10,7 @@ export const EX_FIRST_LICENSE = `
   <p>After <strong>Licenses → Generate License</strong>, the dialog shows the <strong>License Key</strong>, a <strong>Send to customer</strong> button (shown when the license has an e-mail; the customer gets a link to the license, without the key or the file) and <strong>Download license file</strong> (a <code>.bin</code> file that you send to the customer).</p>
   ${fig('walkthrough-license-created.png', 'License Generated Successfully dialog with the key, Send to customer and Download license file', 'License Generated Successfully — key and customer e-mail hidden.')}
   <p>On the wizard's <strong>Activation</strong> step you choose Online or Offline; the table on that step explains the difference.</p>
-  ${fig('walkthrough-activation-mode.png', 'Generate License, Activation step: Offline and Online cards with the comparison table', 'Activation step — Online needs internet and lets you stop the app at its next check; Offline needs internet once per device, at first activation, then works without it.')}
+  ${fig('walkthrough-activation-mode.png', 'Generate License, Activation step: Offline and Online cards with the comparison table', 'Activation step — Online asks the server and lets you stop the app at its next check; Offline needs internet once per device, at first activation, then works without it.')}
 
   <h3>The customer finds the key and the license file</h3>
   <p>The customer signs in at <a class="doc-inline-link" href="https://www.licenpro.tech" target="_blank" rel="noopener noreferrer">www.licenpro.tech</a> with the e-mail the license was issued to. If they have no account, they create a free one with the same e-mail first.</p>
@@ -43,7 +43,7 @@ export const EX_FIRST_LICENSE = `
 
   <h3>The next time the app starts</h3>
   <ul>
-    <li>It checks its saved copy by itself: ${status('VALID (AUTO)', 'ok')}. No file or key to enter again. An <strong>Online</strong> license needs internet at this moment; an <strong>Offline</strong> license does not, except Offline Concurrent (see <a class="doc-inline-link" href="/concurrent-license#offline">Concurrent</a>).</li>
+    <li>It checks its saved copy by itself: ${status('VALID (AUTO)', 'ok')}. No file or key to enter again. An <strong>Online</strong> license asks the server at this moment; without internet, Perpetual, Trial, Subscription and Node-Locked still open for <a class="doc-inline-link" href="/sdk/offline-grace#online-days">the days the vendor allows</a> (7 at first). An <strong>Offline</strong> license does not need internet, except Offline Concurrent (see <a class="doc-inline-link" href="/concurrent-license#offline">Concurrent</a>).</li>
     <li>A subscription close to its end shows ${status('VALID (AUTO) — renew within 3 day(s)', 'warn')}.</li>
     <li><strong>Validate from Cache</strong> does the same check on demand. <strong>Clear All</strong> ends the session and empties the form; <strong>Clear Cached License</strong> deletes the saved copy (the downloaded file is kept).</li>
   </ul>
@@ -119,7 +119,8 @@ export const EX_FIRST_LICENSE = `
       <tr><td>${said('This license is not valid. Contact your product owner or support.')} On a new validation: ${said('License is not valid (server status: Invalid).')}</td><td>The license is suspended.</td><td>Vendor: Edit License → License Status → <strong>Valid</strong>.</td></tr>
       <tr><td>${said('A trial has already been used on this device for this product. Contact the product owner to purchase a license.')}</td><td>One trial per PC and release.</td><td>Sell a license, or extend the first trial.</td></tr>
       <tr><td>${said('License not found.')}</td><td>The license was deleted.</td><td>Vendor: create a new license.</td></tr>
-      <tr><td>${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>The PC could not reach the server: an Online license, or the first start of an Offline license on this PC.</td><td>Connect to the internet and validate again.</td></tr>
+      <tr><td>${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>The PC could not reach the server: the first start on this PC, a Floating or Concurrent license, or an Online license with no days without internet.</td><td>Connect to the internet and validate again.</td></tr>
+      <tr><td>${said('Connect to the internet to keep using this app')}</td><td><code>CheckInRequired</code>: the PC was without internet longer than the vendor allows.</td><td>Connect to the internet once. Vendor: the days are in <a class="doc-inline-link" href="/sdk/offline-grace#online-days">Working without internet</a>.</td></tr>
     </tbody>
   </table>
 

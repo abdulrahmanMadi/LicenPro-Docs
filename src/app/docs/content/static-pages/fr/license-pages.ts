@@ -34,7 +34,7 @@ const RUNNING_SHARED = `
       <tr><td>Internet coupe pendant que l’app est ouverte (licence Online)</td><td>${status('VALID — offline, retrying', 'warn')} : l’app continue de fonctionner et réessaie. Le message s’affiche après environ 3 minutes. Quand le serveur répond de nouveau : ${status('VALID — back online', 'ok')}, sans aucun clic.</td></tr>
       <tr><td>Le vendeur <strong>suspend</strong> la licence (Edit License → License Status → Invalid)</td><td>${status('INVALID', 'bad')} ${said('This license is not valid. Contact your product owner or support.')} Lors d’une nouvelle validation : ${said('License is not valid (server status: Invalid).')}</td></tr>
       <tr><td>Le vendeur <strong>révoque</strong> la licence (saisir le nom de la licence pour confirmer)</td><td>${status('REVOKED', 'bad')} ${said('This license has been revoked. Contact your product owner or support.')} en une minute environ sur une app Online ; les fonctionnalités sous licence sont retirées.</td></tr>
-      <tr><td>L’app est rouverte plus tard</td><td>${status('VALID (AUTO)', 'ok')} — elle vérifie toute seule sa copie enregistrée ; pas de clé ni de fichier à saisir de nouveau. Une licence <strong>Online</strong> a besoin d’internet au démarrage ; une licence <strong>Offline</strong>, non, sauf Concurrent Offline (<a class="doc-inline-link" href="/concurrent-license#offline">pourquoi</a>).</td></tr>
+      <tr><td>L’app est rouverte plus tard</td><td>${status('VALID (AUTO)', 'ok')} — elle vérifie toute seule sa copie enregistrée ; pas de clé ni de fichier à saisir de nouveau. Une licence <strong>Online</strong> interroge le serveur ; sans internet, Perpetual, Trial, Subscription et Node-Locked s’ouvrent encore pendant <a class="doc-inline-link" href="/sdk/offline-grace#online-days">les jours autorisés par le vendeur</a> (7 au départ). Une licence <strong>Offline</strong> n’a pas besoin d’internet, sauf Concurrent Offline (<a class="doc-inline-link" href="/concurrent-license#offline">pourquoi</a>).</td></tr>
     </tbody>
   </table>
   <p>Chaque statut et ce qu’il faut faire : <a class="doc-inline-link" href="/first-license#app-messages">Messages de l’app et solutions</a>.</p>`;
@@ -101,7 +101,7 @@ export const PERPETUAL = `<header class="help-page-header">
       <tr><td>Offline : plus de PC que la Device limit</td><td>${status('VALID', 'ok')} — LicenPro ne compte pas les PC d’une licence Offline.</td><td>Choisissez Online si la limite est importante.</td></tr>
       <tr><td>Le vendeur désactive un PC</td><td>Si son app est ouverte, elle affiche ${status('DEACTIVATED', 'bad')} à sa prochaine vérification.</td><td>Validez sur le nouveau PC avant de rouvrir l’app sur l’ancien : l’ancien PC reprendrait la place libre.</td></tr>
       <tr><td>Une licence Offline sur un nouveau PC sans internet (premier lancement)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>Connectez-vous une fois : la première activation sur chaque PC configure la licence. Ensuite, elle fonctionne sans internet.</td></tr>
-      <tr><td>Perpetual Offline, sans internet</td><td>${status('VALID (AUTO)', 'ok')} — l’app continue de fonctionner ; une révocation l’atteint la prochaine fois que l’app démarre ou valide avec internet.</td><td>Choisissez Online si vous devez pouvoir arrêter l’app immédiatement.</td></tr>
+      <tr><td>Perpetual Offline, sans internet</td><td>${status('VALID (AUTO)', 'ok')} — l’app continue de fonctionner ; une révocation l’atteint la prochaine fois que l’app démarre ou valide avec internet.</td><td>Choisissez Online si vous devez pouvoir arrêter l’app ; avec 0 <strong>days without internet</strong>, elle ne s’ouvre jamais sans le serveur.</td></tr>
     </tbody>
   </table>
   ${RUNNING_SHARED}
@@ -358,7 +358,7 @@ export const CONCURRENT = `<header class="help-page-header">
   <p>Utilisez une licence <strong>Concurrent</strong> en mode <strong>Offline</strong>, avec l’<strong>Offline check-in</strong> du produit activé :</p>
   <ol>
     <li><strong>Generate License</strong> : type <strong>Concurrent</strong>, Activation <strong>Offline</strong>, <strong>Max Users</strong> = le nombre de PC.</li>
-    <li><strong>Products → your product → Settings → Offline check-in</strong> : activez <strong>Require offline devices to check in</strong>, puis réglez <strong>Check in every</strong> et <strong>Grace period after a missed check-in</strong>. Un PC qui reste hors ligne plus longtemps s’arrête avec <code>CheckInRequired</code> jusqu’à ce qu’il se connecte une fois (<a class="doc-inline-link" href="/sdk/offline-grace">Hors ligne et délais de grâce</a>).</li>
+    <li><strong>Products → your product → Settings → Working without internet</strong> : activez <strong>Require offline devices to check in</strong>, puis réglez <strong>Check in every</strong> et <strong>Grace period after a missed check-in</strong>. Un PC qui reste hors ligne plus longtemps s’arrête avec <code>CheckInRequired</code> jusqu’à ce qu’il se connecte une fois (<a class="doc-inline-link" href="/sdk/offline-grace">Hors ligne et délais de grâce</a>).</li>
     <li>Dans chaque application de la suite, validez avec <code>ValidateAsync</code> quand le serveur est joignable, et repliez-vous sur <code>ValidateOfflineAsync</code> quand il ne l’est pas, sur un PC déjà validé en ligne :</li>
   </ol>
   <pre><code>// At start-up, in every app of the suite
@@ -445,7 +445,7 @@ export const NODE_LOCKED = `<header class="help-page-header">
     <li><strong>Sans internet :</strong> l’app s’ouvre avec ${status('VALID (AUTO)', 'ok')} ; Validate from Cache et une nouvelle validation du fichier fonctionnent aussi.</li>
     <li><strong>Un autre PC</strong> avec le même fichier → ${status('WRONG DEVICE', 'bad')} ; un dossier d’app copié ne fonctionne pas non plus. Si ce PC n’a pas internet, il affiche ${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</li>
   </ol>
-  <p>Une révocation ou un blocage atteint un PC Offline la prochaine fois que l’app démarre ou valide avec internet. Utilisez Online si vous devez pouvoir arrêter l’app immédiatement.</p>
+  <p>Une révocation ou un blocage atteint un PC Offline la prochaine fois que l’app démarre ou valide avec internet. Utilisez Online si vous devez pouvoir arrêter l’app ; avec 0 <strong>days without internet</strong>, elle ne s’ouvre jamais sans le serveur.</p>
 
   <h2 id="move">5. Déplacer la licence vers un autre PC</h2>
   <p>Quand le client remplace un PC, la licence peut le suivre. Il y a deux façons : le client lance le déplacement depuis l’app et vous l’approuvez, ou vous déliez vous-même l’ancien PC.</p>

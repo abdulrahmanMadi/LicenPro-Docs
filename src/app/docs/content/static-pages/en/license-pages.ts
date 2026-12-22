@@ -34,7 +34,7 @@ const RUNNING_SHARED = `
       <tr><td>Internet drops while the app is open (Online license)</td><td>${status('VALID — offline, retrying', 'warn')}: the app keeps working and retries. The message shows after about 3 minutes. When the server answers again: ${status('VALID — back online', 'ok')}, with no click.</td></tr>
       <tr><td>The vendor <strong>suspends</strong> the license (Edit License → License Status → Invalid)</td><td>${status('INVALID', 'bad')} ${said('This license is not valid. Contact your product owner or support.')} On a new validation: ${said('License is not valid (server status: Invalid).')}</td></tr>
       <tr><td>The vendor <strong>revokes</strong> the license (type the license name to confirm)</td><td>${status('REVOKED', 'bad')} ${said('This license has been revoked. Contact your product owner or support.')} within about a minute on an Online app; the licensed features are cleared.</td></tr>
-      <tr><td>The app is opened again later</td><td>${status('VALID (AUTO)', 'ok')} — it checks its saved copy by itself; no key or file to enter again. An <strong>Online</strong> license needs internet at start-up; an <strong>Offline</strong> license does not, except Offline Concurrent (<a class="doc-inline-link" href="/concurrent-license#offline">why</a>).</td></tr>
+      <tr><td>The app is opened again later</td><td>${status('VALID (AUTO)', 'ok')} — it checks its saved copy by itself; no key or file to enter again. An <strong>Online</strong> license asks the server; without internet, Perpetual, Trial, Subscription and Node-Locked still open for <a class="doc-inline-link" href="/sdk/offline-grace#online-days">the days the vendor allows</a> (7 at first). An <strong>Offline</strong> license does not need internet, except Offline Concurrent (<a class="doc-inline-link" href="/concurrent-license#offline">why</a>).</td></tr>
     </tbody>
   </table>
   <p>Every status and what to do about it: <a class="doc-inline-link" href="/first-license#app-messages">App messages &amp; fixes</a>.</p>`;
@@ -101,7 +101,7 @@ export const PERPETUAL = `<header class="help-page-header">
       <tr><td>Offline: more PCs than the Device limit</td><td>${status('VALID', 'ok')} — LicenPro does not count the PCs of an Offline license.</td><td>Choose Online if the limit matters.</td></tr>
       <tr><td>The vendor deactivates a PC</td><td>If its app is open, it shows ${status('DEACTIVATED', 'bad')} at its next check.</td><td>Validate on the new PC before the old one is opened again: the old PC would take the free place back.</td></tr>
       <tr><td>An Offline license on a new PC with no internet (first run)</td><td>${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>Connect once: the first activation on each PC sets the license up. After that it works without internet.</td></tr>
-      <tr><td>Offline Perpetual, no internet</td><td>${status('VALID (AUTO)', 'ok')} — the app keeps working; a revoke reaches it the next time the app starts or validates with internet.</td><td>Choose Online if you must be able to stop the app at once.</td></tr>
+      <tr><td>Offline Perpetual, no internet</td><td>${status('VALID (AUTO)', 'ok')} — the app keeps working; a revoke reaches it the next time the app starts or validates with internet.</td><td>Choose Online if you must be able to stop the app; with 0 <strong>days without internet</strong> it never opens without the server.</td></tr>
     </tbody>
   </table>
   ${RUNNING_SHARED}
@@ -358,7 +358,7 @@ export const CONCURRENT = `<header class="help-page-header">
   <p>Use a <strong>Concurrent</strong> license in <strong>Offline</strong> mode, with the product's <strong>Offline check-in</strong> on:</p>
   <ol>
     <li><strong>Generate License</strong>: type <strong>Concurrent</strong>, Activation <strong>Offline</strong>, <strong>Max Users</strong> = the number of PCs.</li>
-    <li><strong>Products → your product → Settings → Offline check-in</strong>: turn on <strong>Require offline devices to check in</strong>, then set <strong>Check in every</strong> and <strong>Grace period after a missed check-in</strong>. A PC that stays offline longer stops with <code>CheckInRequired</code> until it connects once (<a class="doc-inline-link" href="/sdk/offline-grace">Offline &amp; grace</a>).</li>
+    <li><strong>Products → your product → Settings → Working without internet</strong>: turn on <strong>Require offline devices to check in</strong>, then set <strong>Check in every</strong> and <strong>Grace period after a missed check-in</strong>. A PC that stays offline longer stops with <code>CheckInRequired</code> until it connects once (<a class="doc-inline-link" href="/sdk/offline-grace">Offline &amp; grace</a>).</li>
     <li>In every app of the suite, validate with <code>ValidateAsync</code> when the server can be reached, and fall back to <code>ValidateOfflineAsync</code> when it cannot, on a PC that validated online before:</li>
   </ol>
   <pre><code>// At start-up, in every app of the suite
@@ -445,7 +445,7 @@ export const NODE_LOCKED = `<header class="help-page-header">
     <li><strong>Without internet:</strong> the app opens with ${status('VALID (AUTO)', 'ok')}; Validate from Cache and validating the file again also work.</li>
     <li><strong>Another PC</strong> with the same file → ${status('WRONG DEVICE', 'bad')}; a copied app folder does not work either. If that PC has no internet, it shows ${status('INVALID', 'bad')} ${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</li>
   </ol>
-  <p>A revoke or block reaches an Offline PC the next time the app starts or validates with internet. Use Online if you must be able to stop the app at once.</p>
+  <p>A revoke or block reaches an Offline PC the next time the app starts or validates with internet. Use Online if you must be able to stop the app; with 0 <strong>days without internet</strong> it never opens without the server.</p>
 
   <h2 id="move">5. Move the license to another PC</h2>
   <p>When the customer replaces a PC, the license can move with them. There are two ways: the customer starts the move from the app and you approve it, or you unbind the old PC yourself.</p>

@@ -10,7 +10,7 @@ export const EX_FIRST_LICENSE = `
   <p>بعد النقر على <strong><bdi>Licenses → Generate License</bdi></strong>، تعرض النافذة <strong>License Key</strong> (مفتاح الترخيص)، وزر <strong>Send to customer</strong> (يظهر عندما يكون للترخيص بريد إلكتروني؛ ويتلقى العميل رابطاً إلى الترخيص، من دون المفتاح أو الملف)، وزر <strong>Download license file</strong> (ملف <code>.bin</code> ترسله إلى العميل).</p>
   ${fig('walkthrough-license-created.png', 'نافذة License Generated Successfully مع المفتاح وزري Send to customer وDownload license file', 'License Generated Successfully — المفتاح وبريد العميل مخفيان.')}
   <p>في خطوة <strong>Activation</strong> من المعالج تختار Online أو Offline؛ ويشرح الجدول في تلك الخطوة الفرق بينهما.</p>
-  ${fig('walkthrough-activation-mode.png', 'معالج Generate License، خطوة Activation: بطاقتا Offline وOnline مع جدول المقارنة', 'خطوة Activation — يحتاج Online إلى الإنترنت ويتيح لك إيقاف التطبيق عند فحصه التالي؛ ويحتاج Offline إلى الإنترنت مرة واحدة لكل جهاز عند أول تفعيل، ثم يعمل دونه.')}
+  ${fig('walkthrough-activation-mode.png', 'معالج Generate License، خطوة Activation: بطاقتا Offline وOnline مع جدول المقارنة', 'خطوة Activation — يسأل Online الخادم ويتيح لك إيقاف التطبيق عند فحصه التالي؛ ويحتاج Offline إلى الإنترنت مرة واحدة لكل جهاز عند أول تفعيل، ثم يعمل دونه.')}
 
   <h3>العميل يجد المفتاح وملف الترخيص</h3>
   <p>يسجل العميل الدخول على <a class="doc-inline-link" href="https://www.licenpro.tech" target="_blank" rel="noopener noreferrer">www.licenpro.tech</a> بالبريد الإلكتروني الذي صدر الترخيص له. وإذا لم يكن لديه حساب، فإنه ينشئ أولاً حساباً مجانياً بالبريد نفسه.</p>
@@ -43,7 +43,7 @@ export const EX_FIRST_LICENSE = `
 
   <h3>في المرة التالية التي يبدأ فيها التطبيق</h3>
   <ul>
-    <li>يفحص التطبيق نسخته المحفوظة تلقائياً: ${status('VALID (AUTO)', 'ok')}. لا يوجد ملف أو مفتاح لإدخاله مرة أخرى. يحتاج ترخيص <strong>Online</strong> إلى الإنترنت في هذه اللحظة؛ أما ترخيص <strong>Offline</strong> فلا يحتاج إليه، ما عدا الترخيص المتزامن بوضع Offline (راجع <a class="doc-inline-link" href="/concurrent-license#offline">Concurrent</a>).</li>
+    <li>يفحص التطبيق نسخته المحفوظة تلقائياً: ${status('VALID (AUTO)', 'ok')}. لا يوجد ملف أو مفتاح لإدخاله مرة أخرى. يسأل ترخيص <strong>Online</strong> الخادم في هذه اللحظة؛ ودون إنترنت تظل <bdi>Perpetual</bdi> و<bdi>Trial</bdi> و<bdi>Subscription</bdi> و<bdi>Node-Locked</bdi> تفتح خلال <a class="doc-inline-link" href="/sdk/offline-grace#online-days">الأيام التي يسمح بها البائع</a> (7 في البداية). أما ترخيص <strong>Offline</strong> فلا يحتاج إلى الإنترنت، ما عدا الترخيص المتزامن بوضع Offline (راجع <a class="doc-inline-link" href="/concurrent-license#offline">Concurrent</a>).</li>
     <li>الاشتراك القريب من نهايته يعرض ${status('VALID (AUTO) — renew within 3 day(s)', 'warn')}.</li>
     <li><strong>Validate from Cache</strong> يجري الفحص نفسه عند الطلب. <strong>Clear All</strong> يُنهي الجلسة ويفرّغ النموذج؛ و<strong>Clear Cached License</strong> يحذف النسخة المحفوظة (ويبقى الملف الذي نزّلته).</li>
   </ul>
@@ -119,7 +119,8 @@ export const EX_FIRST_LICENSE = `
       <tr><td>${said('This license is not valid. Contact your product owner or support.')} وعند تحقق جديد: ${said('License is not valid (server status: Invalid).')}</td><td>الترخيص معلّق.</td><td>البائع: يفتح <strong>Edit License</strong> ويضبط <strong>License Status</strong> على <strong>Valid</strong>.</td></tr>
       <tr><td>${said('A trial has already been used on this device for this product. Contact the product owner to purchase a license.')}</td><td>تجربة واحدة لكل جهاز وإصدار (release).</td><td>بِع ترخيصاً، أو مدد التجربة الأولى.</td></tr>
       <tr><td>${said('License not found.')}</td><td>حُذف الترخيص.</td><td>البائع: ينشئ ترخيصاً جديداً.</td></tr>
-      <tr><td>${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>تعذّر على الجهاز الوصول إلى الخادم: ترخيص Online، أو أول تشغيل لترخيص Offline على هذا الجهاز.</td><td>اتصل بالإنترنت ثم تحقق مرة أخرى.</td></tr>
+      <tr><td>${said('Unable to reach the licensing server. Please check your internet connection and try again.')}</td><td>تعذّر على الجهاز الوصول إلى الخادم: أول تشغيل على هذا الجهاز، أو ترخيص <bdi>Floating</bdi> أو <bdi>Concurrent</bdi>، أو ترخيص Online لا يسمح بأي أيام دون إنترنت.</td><td>اتصل بالإنترنت ثم تحقق مرة أخرى.</td></tr>
+      <tr><td>${said('Connect to the internet to keep using this app')}</td><td><code>CheckInRequired</code>: بقي الجهاز دون إنترنت مدة أطول مما يسمح به البائع.</td><td>اتصل بالإنترنت مرة واحدة. للبائع: تضبط الأيام من <a class="doc-inline-link" href="/sdk/offline-grace#online-days"><bdi>Working without internet</bdi></a>.</td></tr>
     </tbody>
   </table>
 

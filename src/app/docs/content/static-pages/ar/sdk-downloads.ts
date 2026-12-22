@@ -72,6 +72,7 @@ sha256sum -c SHA256SUMS</code></pre>
       <tr><td>استهلاك هذا الترخيص في الشهر الحالي</td><td><code>usage()</code></td><td><code>usage()</code></td></tr>
       <tr><td>رصيد الاعتمادات والخطة (1.19.1)</td><td><code>meterBalance()</code></td><td><code>meter_balance()</code></td></tr>
       <tr><td>خصم اعتمادات لعملية واحدة (1.19.1)</td><td><code>meterConsume(feature, operationId, quantity)</code></td><td><code>meter_consume(feature, operation_id, quantity)</code></td></tr>
+      <tr><td>إلى متى يعمل ترخيص Online دون إنترنت (1.20.1)</td><td><code>result.offlineGraceEndsUtc</code></td><td><code>result.offline_grace_ends_utc</code></td></tr>
       <tr><td>إنهاء الجلسة، فيتحرر مقعد Concurrent أو Floating</td><td><code>disconnect()</code></td><td><code>disconnect()</code></td></tr>
     </tbody>
   </table>
@@ -120,7 +121,7 @@ if (result.success) {
   </ul>
 
   <h2>8. كيف جُرّب</h2>
-  <p>كل ملف مضغوط يُبنى ويُفحص تلقائياً على نظامه: اختبارات واجهة Python، وبرنامج <bdi>C++</bdi>، وبرنامج Java. واجتاز الإصدار 1.19.1، الذي يضيف دوال الاعتمادات، هذه الاختبارات على الأنظمة الثلاثة. وجُرّب التحقق من ترخيص عبر الإنترنت مع LicenPro بلغة Python على Windows وعلى Linux (الإصدار 1.19.0). أما macOS فلم يُفحص إلا بتلك الاختبارات التلقائية.</p>
+  <p>كل ملف مضغوط يُبنى ويُفحص تلقائياً على نظامه: اختبارات واجهة Python، وبرنامج <bdi>C++</bdi>، وبرنامج Java. واجتاز الإصدار ${NATIVE_VERSION} هذه الاختبارات على الأنظمة الثلاثة. وجُرّب التحقق من ترخيص عبر الإنترنت مع LicenPro بلغة Python على Windows وعلى Linux (الإصدار 1.19.0). أما macOS فلم يُفحص إلا بتلك الاختبارات التلقائية.</p>
 
   <section class="next-steps-section" style="margin-top: 2rem;">
     <h2>انظر أيضاً</h2>

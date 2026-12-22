@@ -10,7 +10,7 @@ export const HTML = `<header class="help-page-header">
     <i class="ki-outline ki-information"></i>
     <div>
       <span class="callout-title">متاحة على PyPI</span>
-      <p>ثبّتها بالأمر <code>pip install licenpro</code> (الإصدار 1.19.1 أو أحدث). المكتبة الأصلية موجودة داخل الحزمة: لا تحتاج إلى حزم أخرى ولا إلى بيئة تشغيل .NET.
+      <p>ثبّتها بالأمر <code>pip install licenpro</code> (الإصدار 1.20.1 أو أحدث). المكتبة الأصلية موجودة داخل الحزمة: لا تحتاج إلى حزم أخرى ولا إلى بيئة تشغيل .NET.
       تعمل الحزمة على <strong><bdi>Windows x64</bdi> و<bdi>Linux x64</bdi> و<bdi>macOS Apple Silicon</bdi></strong>. ولا يستطيع Python بنسخة <bdi>32-bit</bdi> تحميلها: المكتبة الأصلية <bdi>64-bit</bdi> فقط.</p>
     </div>
   </div>
@@ -25,7 +25,7 @@ export const HTML = `<header class="help-page-header">
 
   <pre><code>pip install licenpro
 pip install -U licenpro</code></pre>
-  <p>لا يوجد إنترنت على جهاز البناء؟ الملف المضغوط في صفحة <a href="/sdk/downloads" class="doc-inline-link">التنزيلات</a> فيه الحزمة نفسها في <code>python/licenpro</code> (الإصدار 1.19.1، هو نفسه الموجود على PyPI، ومعه دوال الرصيد).</p>
+  <p>لا يوجد إنترنت على جهاز البناء؟ الملف المضغوط في صفحة <a href="/sdk/downloads" class="doc-inline-link">التنزيلات</a> فيه الحزمة نفسها في <code>python/licenpro</code> (الإصدار 1.20.1، هو نفسه الموجود على PyPI).</p>
 
   <h3>أين تضع مفتاح API</h3>
   <p>
@@ -61,6 +61,7 @@ with LicenseClient("license.bin", public_key=PUBLIC_KEY, license_key=LICENSE_KEY
     تُجري <code>validate()</code> الفحص الكامل: الملف الموقّع، والخادم، والتفعيل، والجلسة عندما يتطلبها الترخيص.
     رفض الترخيص نتيجةٌ تكون فيها <code>is_valid</code> مساوية لـ <code>False</code>، وليس استثناءً. قيمة <code>result.status</code> واحدة من <code>Valid</code> و<code>MissingInput</code> و<code>WrongFileType</code> و<code>InvalidFormat</code> و<code>SignatureMismatch</code> و<code>ValidationFailed</code> و<code>Expired</code> و<code>Revoked</code> و<code>DeviceBlocked</code> و<code>WrongLicenseType</code> و<code>CredentialsMismatch</code> و<code>PublicKeyNotConfigured</code> و<code>CheckInRequired</code> و<code>HardwareMismatch</code> و<code>BindingPending</code> و<code>BindingRejected</code>، وتكون <code>result.license</code> مساوية لـ <code>None</code> عند فشل التحقق.
   </p>
+  <p>عندما يتعذّر الوصول إلى الخادم، يبقى ترخيص Online من نوع <bdi>Perpetual</bdi> أو <bdi>Trial</bdi> أو <bdi>Subscription</bdi> أو <bdi>Node-Locked</bdi> بالحالة <code>Valid</code> خلال <a href="/sdk/offline-grace#online-days" class="doc-inline-link">الأيام التي تسمح بها</a>. وعندها تحمل <code>result.offline_grace_ends_utc</code> نهاية هذه الأيام؛ وإلا فقيمتها <code>None</code>.</p>
   <p>لترخيص Offline، تفحص <code>validate_offline()</code> التوقيع والقواعد المحلية دون الخادم (يحتاج ترخيص Node-Locked إلى الخادم مرة واحدة على كل جهاز مع ذلك):</p>
 
   <pre><code>result = client.validate_offline()</code></pre>

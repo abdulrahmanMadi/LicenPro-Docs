@@ -99,7 +99,7 @@ export const PLATFORM_GUIDES_AR: Record<string, DocTopic> = {
       <ul style="margin-left:1.25rem;">
         <li><strong>التهيئة مرة واحدة</strong> — شغّل <code>SdkBootstrap.OnApplicationStartup()</code> في تطبيقات سطح المكتب قبل النافذة الأولى. عنوان الخادم مدمج في SDK.</li>
         <li><strong>الثقة بلا إنترنت</strong> — يتحقق <code>LicenseClient</code> من توقيع RSA على <code>license.bin</code> بالمفتاح العام المدمج؛ ولا يوجد مفتاح خاص في التطبيق.</li>
-        <li><strong>الفحص عبر الخادم</strong> — يسأل ترخيص Online الخادم في كل مرة. أما ترخيص Offline فيحتاج إلى الخادم مرة واحدة على كل جهاز؛ وبعد ذلك يفحص التطبيق الملف.</li>
+        <li><strong>الفحص عبر الخادم</strong> — يسأل ترخيص Online الخادم؛ وعندما يتعذّر الوصول إليه تستمر معظم الأنواع في العمل خلال ${link('/sdk/offline-grace#online-days', 'الأيام التي تسمح بها')}. أما ترخيص Offline فيحتاج إلى الخادم مرة واحدة على كل جهاز؛ وبعد ذلك يفحص التطبيق الملف.</li>
       </ul>
       <p>تابع مع ${link('/sdk/overview', 'نظرة عامة على SDK ‎.NET')} · ${link('/sdk/configuration', 'الإعداد والتهيئة')} · ${link('/sdk/dotnet', 'دمج ‎.NET')} · ${link('/sdk/license-client', 'دورة حياة LicenseClient')}.</p>
 
@@ -345,7 +345,7 @@ export const PLATFORM_GUIDES_AR: Record<string, DocTopic> = {
         <li><strong>General</strong> — عدّل الوصف هنا. وانقر <strong><bdi>Edit product</bdi></strong> لتغيير الاسم أو الصورة أو الحالة.</li>
         <li><strong><bdi>Client product updates</bdi></strong> — خيار <strong><bdi>Offer product updates to clients</bdi></strong>؛ عند إيقافه لا تعيد واجهات التحديث أي ترقية لهذا المنتج.</li>
         <li><strong><bdi>Self-service trials</bdi></strong> — اسمح للجهاز ببدء تجربته بنفسه من تطبيقك، بلا حساب (${link('/trial-license', 'Trial')}).</li>
-        <li><strong><bdi>Offline check-in</bdi></strong> — اجعل الأجهزة غير المتصلة تتصل مرة كل بضعة أيام (${link('/sdk/offline-grace', 'العمل بلا إنترنت وفترة السماح')}).</li>
+        <li><strong><bdi>Working without internet</bdi></strong> — كم يوماً تستمر تراخيص Online في العمل عندما يتعذّر الوصول إلى الخادم (من 0 إلى 30، و7 في البداية)، وهل يجب أن تتصل أجهزة Offline مرة كل بضعة أيام (${link('/sdk/offline-grace#online-days', 'العمل بلا إنترنت وفترة السماح')}).</li>
         <li><strong><bdi>License signing keys (RSA)</bdi></strong> — انسخ المفتاح العام لتطبيقك؛ ولا يغادر المفتاح الخاص الخادم أبداً (${link('/rsa-keys', 'دليل RSA')}).</li>
         <li><strong><bdi>Critical zone</bdi></strong> — احذف المنتج مع إصداراته وتراخيصه.</li>
       </ul>
@@ -523,7 +523,7 @@ export const PLATFORM_GUIDES_AR: Record<string, DocTopic> = {
 
       <h2>معالج الإنشاء — الخطوة 2: Activation</h2>
       <ul style="margin-left:1.25rem;">
-        <li><strong>Online</strong> — يفحص الخادم الترخيص في كل مرة؛ وتظهر التفعيلات والجلسات في لوحة التحكم.</li>
+        <li><strong>Online</strong> — يفحص الخادم الترخيص؛ وتظهر التفعيلات والجلسات في لوحة التحكم. ودون إنترنت تستمر <bdi>Perpetual</bdi> و<bdi>Trial</bdi> و<bdi>Subscription</bdi> و<bdi>Node-Locked</bdi> في العمل خلال ${link('/sdk/offline-grace#online-days', 'الأيام التي تسمح بها')} (7 في البداية).</li>
         <li><strong>Offline</strong> — يفحص التطبيق ملف الترخيص الموقّع. يحتاج كل جهاز إلى الإنترنت مرة واحدة، عند التفعيل الأول. يعمل مع Perpetual وTrial وSubscription وNode-Locked وConcurrent (مع قيد: راجع ${link('/concurrent-license#offline', 'Concurrent في وضع Offline')}).</li>
       </ul>
       <p>أما Floating وCredit-Based وUsage-Based فتعمل عبر الإنترنت دائماً.</p>
