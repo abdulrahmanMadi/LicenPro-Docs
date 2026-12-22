@@ -76,6 +76,11 @@ export class DocsLayoutComponent {
 
   private tocScrollCleanup: (() => void) | null = null;
   private tocIntersectionObserver: IntersectionObserver | null = null;
+  /**
+   * The heading the reader asked for ("On this page" click or `/page#heading`) and its distance from the top of the
+   * scroll area. It stays highlighted, and in place while pictures load, until the reader scrolls.
+   */
+  private pinnedHeading: { id: string; top: number; pageHeight: number } | null = null;
   /** Where the current page was placed when it opened. */
   private pageStartScrollTop = 0;
   private contentMutationObserver: MutationObserver | null = null;
@@ -320,8 +325,7 @@ export class DocsLayoutComponent {
       return;
     }
 
-    this.tocEntries.set(entries.slice(0, 40));
-    this.activeTocId.set('top');
+    this.tocEntries.set(entries);
     this.setupTocScrollSpy();
   }
 
@@ -345,8 +349,21 @@ export class DocsLayoutComponent {
     };
 
     scrollRoot.addEventListener('scroll', tick, { passive: true });
+    // The reader takes over: wheel, touch, scroll bar or keyboard.
+    const unpin = () => (this.pinnedHeading = null);
+    const readerInput = ['wheel', 'touchmove', 'pointerdown', 'keydown'] as const;
+    readerInput.forEach((type) => scrollRoot.addEventListener(type, unpin, { passive: true }));
     const onResize = () => tick();
     window.addEventListener('resize', onResize, { passive: true });
+
+    // Pictures load late and change the height of the page: keep the requested heading where the reader put it.
+    const sizeObserver = new ResizeObserver(() => {
+      if (this.pinnedHeading) {
+        this.pinHeading(this.pinnedHeading.id);
+      }
+      tick();
+    });
+    sizeObserver.observe(inner);
 
     const thresholds = [0, 0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 1];
     this.tocIntersectionObserver = new IntersectionObserver(tick, {
@@ -364,7 +381,9 @@ export class DocsLayoutComponent {
 
     this.tocScrollCleanup = () => {
       scrollRoot.removeEventListener('scroll', tick);
+      readerInput.forEach((type) => scrollRoot.removeEventListener(type, unpin));
       window.removeEventListener('resize', onResize);
+      sizeObserver.disconnect();
       this.tocIntersectionObserver?.disconnect();
       this.tocIntersectionObserver = null;
       cancelAnimationFrame(frame);
@@ -372,42 +391,96 @@ export class DocsLayoutComponent {
     tick();
   }
 
+  /** Scrolls to a heading and keeps it as the highlighted one until the reader scrolls. */
+  private pinHeading(id: string): boolean {
+    const root = this.getScrollRoot();
+    const el = this.getContentInner()?.querySelector(`#${CSS.escape(id)}`);
+    if (!root || !(el instanceof HTMLElement)) {
+      this.pinnedHeading = null;
+      return false;
+    }
+    el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    this.pinnedHeading = { id, top: this.topInScrollRoot(el, root), pageHeight: root.scrollHeight };
+    return true;
+  }
+
+  private topInScrollRoot(el: HTMLElement, root: HTMLElement): number {
+    return el.getBoundingClientRect().top - root.getBoundingClientRect().top;
+  }
+
   private updateActiveTocFromScroll(scrollRoot: HTMLElement, inner: HTMLElement): void {
-    const rootRect = scrollRoot.getBoundingClientRect();
-    const marker = rootRect.top + 112; // just below the headings' scroll-margin-top
-    let current: string | null = 'top';
+    const headings: { id: string; top: number }[] = [];
     for (const { id } of this.tocEntries()) {
       const el = inner.querySelector(`#${CSS.escape(id)}`);
-      if (!(el instanceof HTMLElement)) continue;
-      const top = el.getBoundingClientRect().top;
-      if (top <= marker) {
-        current = id;
-      } else {
-        break;
+      if (el instanceof HTMLElement) headings.push({ id, top: this.topInScrollRoot(el, scrollRoot) });
+    }
+
+    const pin = this.pinnedHeading;
+    if (pin) {
+      const now = headings.find((h) => h.id === pin.id);
+      const moved = !now || Math.abs(now.top - pin.top) > 2;
+      // Moved by a picture that loaded (the page height changed), not by the reader: put it back.
+      if (!moved || (scrollRoot.scrollHeight !== pin.pageHeight && this.pinHeading(pin.id))) {
+        this.setActiveToc(pin.id);
+        return;
+      }
+      this.pinnedHeading = null; // the reader scrolled away
+    }
+
+    const scrollTop = scrollRoot.scrollTop;
+    const maxScroll = scrollRoot.scrollHeight - scrollRoot.clientHeight;
+    // The scroll position where each heading reaches the top (just below its scroll-margin-top).
+    const starts = headings.map((h) => h.top + scrollTop - 112);
+    // The last sections of a page never reach the top. They share the last part of the scroll, in order,
+    // so the last one is highlighted at the very end.
+    const firstUnreachable = starts.findIndex((s) => s > maxScroll);
+    if (firstUnreachable >= 0 && maxScroll > 0) {
+      const from = Math.max(starts[firstUnreachable - 1] ?? 0, maxScroll - scrollRoot.clientHeight * 0.4, 0);
+      const count = starts.length - firstUnreachable;
+      for (let i = 0; i < count; i++) {
+        starts[firstUnreachable + i] = from + ((maxScroll - from) * (i + 1)) / count;
       }
     }
-    this.activeTocId.set(current);
+
+    let current = 'top';
+    headings.forEach((h, i) => {
+      if (scrollTop > 0 && starts[i] <= scrollTop + 1) current = h.id;
+    });
+    this.setActiveToc(current);
+  }
+
+  /** Highlights an item and, in a long list, scrolls the list so the item is visible. */
+  private setActiveToc(id: string): void {
+    if (this.activeTocId() === id) return;
+    this.activeTocId.set(id);
+    requestAnimationFrame(() => {
+      const list = document.querySelector('.docs-toc');
+      const link = list?.querySelector('.docs-toc-link.active');
+      if (!list || !link) return;
+      const box = list.getBoundingClientRect();
+      const item = link.getBoundingClientRect();
+      if (item.top < box.top + 48) {
+        list.scrollTop += item.top - box.top - 48;
+      } else if (item.bottom > box.bottom - 48) {
+        list.scrollTop += item.bottom - box.bottom + 48;
+      }
+    });
   }
 
   scrollDocTop(event: Event): void {
     event.preventDefault();
+    this.pinnedHeading = null;
     this.getScrollRoot()?.scrollTo({ top: 0, behavior: 'auto' });
-    this.activeTocId.set('top');
+    this.setActiveToc('top');
   }
 
   scrollToHeading(event: Event, id: string): void {
     event.preventDefault();
-    const inner = this.getContentInner();
-    if (!inner) return;
-    let el = inner.querySelector(`#${CSS.escape(id)}`);
-    if (!(el instanceof HTMLElement)) {
+    if (!this.pinHeading(id)) {
       this.refreshTocFromDom();
-      el = inner.querySelector(`#${CSS.escape(id)}`);
+      if (!this.pinHeading(id)) return;
     }
-    if (!(el instanceof HTMLElement)) return;
-
-    el.scrollIntoView({ behavior: 'auto', block: 'start' });
-    this.activeTocId.set(id);
+    this.setActiveToc(id);
     if (window.innerWidth <= 768) {
       this.isSidebarOpen = false;
     }
@@ -583,10 +656,8 @@ export class DocsLayoutComponent {
     const root = this.getScrollRoot();
     if (root) {
       const fragment = this.router.parseUrl(this.router.url).fragment;
-      const target = fragment ? this.getContentInner()?.querySelector(`#${CSS.escape(fragment)}`) : null;
-      if (target) {
-        target.scrollIntoView({ behavior: 'auto', block: 'start' });
-      } else {
+      if (!fragment || !this.pinHeading(fragment)) {
+        this.pinnedHeading = null;
         root.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       }
       this.pageStartScrollTop = root.scrollTop;
