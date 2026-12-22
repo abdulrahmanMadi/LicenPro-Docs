@@ -150,5 +150,5 @@ export const AR_DICT: Record<string, string> = {
   'docs.changelog.category.deprecated': 'مهمل',
   'docs.changelog.release': 'إصدار',
   'docs.changelog.notifyTitle': 'تلقّ التنبيهات',
-  'docs.changelog.notifyBody': 'هل تريد استلام هذه التحديثات في بريدك؟ <a href="mailto:updates@licenpro.tech" style="color: var(--primary); font-weight: 500;">اشترك في القائمة البريدية للمطورين</a>.',
+  'docs.changelog.notifyBody': 'هل تريد استلام هذه التحديثات في بريدك؟ <a href="mailto:support@licenpro.tech" style="color: var(--primary); font-weight: 500;">اشترك في القائمة البريدية للمطورين</a>.',
 };

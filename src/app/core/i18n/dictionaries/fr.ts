@@ -150,5 +150,5 @@ export const FR_DICT: Record<string, string> = {
   'docs.changelog.category.deprecated': 'Obsolète',
   'docs.changelog.release': 'Version',
   'docs.changelog.notifyTitle': 'Recevoir les notifications',
-  'docs.changelog.notifyBody': 'Vous souhaitez recevoir ces mises à jour par e-mail ? <a href="mailto:updates@licenpro.tech" style="color: var(--primary); font-weight: 500;">Abonnez-vous à la liste développeurs</a>.',
+  'docs.changelog.notifyBody': 'Vous souhaitez recevoir ces mises à jour par e-mail ? <a href="mailto:support@licenpro.tech" style="color: var(--primary); font-weight: 500;">Abonnez-vous à la liste développeurs</a>.',
 };
