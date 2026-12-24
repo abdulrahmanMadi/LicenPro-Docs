@@ -466,6 +466,16 @@
   inset-inline-start: 30px;
 }
 
+/* The badge already shows the version; this copy is for "On this page" and screen readers */
+.changelog-version-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Phones: the version sits above the text, which then has the full width */
 @media (max-width: 480px) {
   .doc-stepper .step-item {

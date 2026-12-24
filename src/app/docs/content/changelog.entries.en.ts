@@ -2,6 +2,97 @@ import type { ChangelogEntry } from './changelog.types';
 
 export const CHANGELOG_ENTRIES_EN: ChangelogEntry[] = [
     {
+      version: '2.11.0',
+      date: 'December 23, 2026',
+      type: 'minor',
+      highlights: [
+        'Online licenses keep working without internet for the days you choose (SDK 1.20.1)',
+        'Help assistant in the dashboard: ask a question, or let it show you each step',
+        'SDK 1.20.2: apps installed in Program Files open the saved license every time'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'Product → Settings → Working without internet: days an Online Perpetual, Trial, Node-Locked or Subscription license keeps working when the server cannot be reached (0–30, default 7). Floating, Concurrent, Credit-Based and Usage-Based licenses always need the server',
+            'SDK 1.20.1: LicenseValidationResult.OfflineGraceEndsUtc and IsOfflineGrace, and LicenseClient.OfflineGraceEndsUtc, say until when the app works without internet; Python, C++ and Java get offlineGraceEndsUtc',
+            'Help assistant: answers questions in English from these docs, helps you choose a license type, explains the page you are on and finds a license or a product',
+            'Help assistant: type what you want to create (license, product, version and more) in English, Arabic or French; it fills in the form or shows each step, and you press Save yourself',
+            'Docs: several apps on one PC, and signing a Windows app',
+            'Refund policy page on the website, in three languages'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'SDK 1.20.1: the app tries the server again every few minutes and reconnects by itself',
+            'Checkout is available in Arabic and French, fits small phones and follows the dark theme',
+            'Docs pages fit phones and tablets better, and “On this page” highlights the section you are reading'
+          ]
+        },
+        {
+          category: 'fixed',
+          items: [
+            'SDK 1.20.2 (.NET and VB.NET): a license saved while the app ran as administrator could not be opened later by a standard user in Program Files',
+            'SDK 1.20.2: after an update the app no longer asks for a license the user had already saved',
+            'Checkout said a payment had failed while it was still being processed'
+          ]
+        }
+      ]
+    },
+    {
+      version: '2.10.0',
+      date: 'December 19, 2026',
+      type: 'minor',
+      highlights: [
+        'One SDK package for .NET Framework 4.6.2 and later, .NET Core 3.1 and .NET 6 to 10 (SDK 1.19.0)',
+        'New C++ and Java SDKs, and Python with pip install licenpro',
+        'Private keys and license keys are stored encrypted'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'SDK 1.19.0: NuGet picks the right build for .NET Framework 4.6.2, 4.7.2 and 4.8, .NET Core 3.1 and .NET 6 to 9; .NET 10 uses the .NET 9 build',
+            'Native SDK downloads for Windows x64, Linux x64 and macOS (Apple silicon), with the C++, Java and Python files',
+            'licenpro on PyPI: the native library is inside the package',
+            'Python, C++ and Java: read the credit balance and use credits (1.19.1), and pass the API key in the client options',
+            'Build into your app: ready product files for C++ and Java',
+            'SDK 1.18.0: MeterBalanceResult gives the plan name, the allowance, what is used and left, and the next renewal',
+            'Meter Plans: Only activated devices can use credits (off by default)',
+            'Audit Logs: product owners see every action on their products and institutions, with a User filter'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'Every product is only for its own customers and team: the Associated / Opened choice is gone, and downloads and update checks need a valid license',
+            'SDK 1.18.1: a device refused at the device limit shows a clear sentence instead of a code',
+            'The dashboard says clearly that an Offline license needs internet once per device, at first activation'
+          ]
+        },
+        {
+          category: 'fixed',
+          items: [
+            'SDK 1.18.1: apps in a folder they cannot write to, such as Program Files, failed to validate',
+            'A second Trial license of the same release was not limited to one device',
+            'The ticket analytics page showed “Not Found”',
+            'Copy buttons said “Copied” even when the browser refused'
+          ]
+        },
+        {
+          category: 'security',
+          items: [
+            'Product private keys and license keys are encrypted in the database (AES-256-GCM)',
+            'The LicenPro administrator account cannot open your licenses, license keys or product settings',
+            'License keys are hidden in the audit logs and shown as dots in the dashboard until you press show',
+            'SDK 1.18.0: credit answers are signed by the server, and the app refuses an answer that is not signed',
+            'Product keys are generated once: only LicenPro support can replace them, on request'
+          ]
+        }
+      ]
+    },
+    {
       version: '2.9.0',
       date: 'December 4, 2026',
       type: 'minor',

@@ -10,7 +10,7 @@
         <div class="step-number">v{{ entry.version }}</div>
         <div class="step-content">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-             <h3 style="margin: 0; border: none; padding: 0;">{{ releaseTypeLabel(entry.type) }} {{ 'docs.changelog.release' | t }}</h3>
+             <h3 style="margin: 0; border: none; padding: 0;"><span class="changelog-version-label">v{{ entry.version }} </span>{{ releaseTypeLabel(entry.type) }}</h3>
              <span style="font-size: 0.8125rem; color: var(--muted-foreground);">{{ entry.date }}</span>
           </div>
 

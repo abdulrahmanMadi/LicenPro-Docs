@@ -28,6 +28,7 @@ import {
   type NavSection,
 } from '../../docs/docs-nav.config';
 import { buildBreadcrumbSegments, type BreadcrumbSegment } from '../../docs/docs-breadcrumb';
+import { LATEST_VERSION } from '../../docs/content/changelog.types';
 import { localizeNavSections } from '../../core/i18n/docs-nav.localize';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -52,6 +53,7 @@ export class DocsLayoutComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  readonly latestVersion = LATEST_VERSION;
   readonly i18n = inject(TranslateService);
 
   /** Drawer state on narrow screens only (wide screens always show the sidebar): closed until the menu button opens it. */

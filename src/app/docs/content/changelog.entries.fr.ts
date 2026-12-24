@@ -2,6 +2,97 @@ import type { ChangelogEntry } from './changelog.types';
 
 export const CHANGELOG_ENTRIES_FR: ChangelogEntry[] = [
     {
+      version: '2.11.0',
+      date: '23 décembre 2026',
+      type: 'minor',
+      highlights: [
+        'Les licences Online continuent de fonctionner sans internet pendant le nombre de jours que vous choisissez (SDK 1.20.1)',
+        'Assistant d’aide dans le tableau de bord : posez une question ou laissez-le vous montrer chaque étape',
+        'SDK 1.20.2 : les apps installées dans Program Files ouvrent la licence enregistrée à chaque fois'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'Produit → Settings → Working without internet : nombre de jours pendant lesquels une licence Online Perpetual, Trial, Node-Locked ou Subscription continue de fonctionner quand le serveur est injoignable (0 à 30, 7 par défaut). Les licences Floating, Concurrent, Credit-Based et Usage-Based ont toujours besoin du serveur',
+            'SDK 1.20.1 : LicenseValidationResult.OfflineGraceEndsUtc et IsOfflineGrace, ainsi que LicenseClient.OfflineGraceEndsUtc, indiquent jusqu’à quand l’app fonctionne sans internet ; Python, C++ et Java reçoivent offlineGraceEndsUtc',
+            'Assistant : répond aux questions en anglais à partir de cette documentation, aide à choisir un type de licence, explique la page ouverte et trouve une licence ou un produit',
+            'Assistant : écrivez ce que vous voulez créer (licence, produit, version, etc.) en français, en anglais ou en arabe ; il remplit le formulaire ou montre chaque étape, et c’est vous qui enregistrez',
+            'Documentation : plusieurs apps sur un même PC, et signature d’une app Windows',
+            'Page de politique de remboursement sur le site, en trois langues'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'SDK 1.20.1 : l’app réessaie de joindre le serveur toutes les quelques minutes et se reconnecte toute seule',
+            'La page de paiement est disponible en français et en arabe, s’adapte aux petits téléphones et suit le thème sombre',
+            'Les pages de documentation s’adaptent mieux aux téléphones et aux tablettes, et « Sur cette page » met en évidence la section que vous lisez'
+          ]
+        },
+        {
+          category: 'fixed',
+          items: [
+            'SDK 1.20.2 (.NET et VB.NET) : une licence enregistrée pendant que l’app tournait en administrateur ne pouvait plus être ouverte par un utilisateur standard dans Program Files',
+            'SDK 1.20.2 : après une mise à jour, l’app ne redemande plus une licence que l’utilisateur avait déjà enregistrée',
+            'La page de paiement annonçait un échec alors que le paiement était encore en cours de traitement'
+          ]
+        }
+      ]
+    },
+    {
+      version: '2.10.0',
+      date: '19 décembre 2026',
+      type: 'minor',
+      highlights: [
+        'Un seul package SDK pour .NET Framework 4.6.2 et plus, .NET Core 3.1 et .NET 6 à 10 (SDK 1.19.0)',
+        'Nouveaux SDK C++ et Java, et Python avec pip install licenpro',
+        'Les clés privées et les clés de licence sont stockées chiffrées'
+      ],
+      changes: [
+        {
+          category: 'added',
+          items: [
+            'SDK 1.19.0 : NuGet choisit la bonne version pour .NET Framework 4.6.2, 4.7.2 et 4.8, .NET Core 3.1 et .NET 6 à 9 ; .NET 10 utilise la version .NET 9',
+            'Téléchargements du SDK natif pour Windows x64, Linux x64 et macOS (Apple silicon), avec les fichiers C++, Java et Python',
+            'licenpro sur PyPI : la bibliothèque native est dans le package',
+            'Python, C++ et Java : lire le solde de crédits et utiliser des crédits (1.19.1), et passer la clé API dans les options du client',
+            'Build into your app : fichiers produit prêts à l’emploi pour C++ et Java',
+            'SDK 1.18.0 : MeterBalanceResult donne le nom du plan, l’allocation, ce qui est utilisé et ce qui reste, et le prochain renouvellement',
+            'Meter Plans : option Only activated devices can use credits (désactivée par défaut)',
+            'Audit Logs : les propriétaires de produits voient chaque action sur leurs produits et leurs institutions, avec un filtre User'
+          ]
+        },
+        {
+          category: 'improved',
+          items: [
+            'Chaque produit est réservé à ses propres clients et à son équipe : le choix Associated / Opened a disparu, et les téléchargements et la recherche de mises à jour demandent une licence valide',
+            'SDK 1.18.1 : un appareil refusé parce que la limite d’appareils est atteinte affiche une phrase claire au lieu d’un code',
+            'Le tableau de bord dit clairement qu’une licence Offline a besoin d’internet une fois par appareil, à la première activation'
+          ]
+        },
+        {
+          category: 'fixed',
+          items: [
+            'SDK 1.18.1 : la validation échouait pour les apps placées dans un dossier où elles ne peuvent pas écrire, comme Program Files',
+            'Une deuxième licence Trial de la même version n’était pas limitée à un seul appareil',
+            'La page d’analyse des tickets affichait « Not Found »',
+            'Les boutons de copie affichaient « Copied » même quand le navigateur refusait'
+          ]
+        },
+        {
+          category: 'security',
+          items: [
+            'Les clés privées des produits et les clés de licence sont chiffrées dans la base de données (AES-256-GCM)',
+            'Le compte administrateur de LicenPro ne peut pas ouvrir vos licences, vos clés de licence ni les réglages de vos produits',
+            'Les clés de licence sont masquées dans les journaux d’audit et affichées sous forme de points dans le tableau de bord jusqu’à ce que vous les affichiez',
+            'SDK 1.18.0 : les réponses sur les crédits sont signées par le serveur, et l’app refuse une réponse non signée',
+            'Les clés d’un produit sont générées une seule fois : seul le support LicenPro peut les remplacer, sur demande'
+          ]
+        }
+      ]
+    },
+    {
       version: '2.9.0',
       date: '4 décembre 2026',
       type: 'minor',
